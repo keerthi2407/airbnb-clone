@@ -1,4 +1,4 @@
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth/next";
 
@@ -14,26 +14,30 @@ export default async function getCurrentUser() {
       return null;
     }
 
-    const currentUser = await prisma.user.findUnique({
-      where: {
-        email: session.user.email as string,
-      },
-    });
+    const supabase = getSupabase();
+    const { data: currentUser, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("email", session.user.email as string)
+      .maybeSingle();
 
-    if (!currentUser) {
+    if (error || !currentUser) {
       return null;
     }
 
     return {
       ...currentUser,
-      createdAt: currentUser.createdAt.toISOString(),
-      updatedAt: currentUser.updatedAt.toISOString(),
-      emailVerified: currentUser.emailVerified?.toISOString() || null,
+      createdAt: new Date(currentUser.createdAt).toISOString(),
+      updatedAt: new Date(currentUser.updatedAt).toISOString(),
+      emailVerified: currentUser.emailVerified
+        ? new Date(currentUser.emailVerified).toISOString()
+        : null,
     };
   } catch (error: any) {
     console.log(
       "🚀 ~ file: getCurrentUser.ts:13 ~ getCurrentUser ~ error:",
       error
     );
+    return null;
   }
 }

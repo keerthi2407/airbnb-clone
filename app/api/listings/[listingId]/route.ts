@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/app/actions/getCurrentUser";
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 
 interface IParams {
   listingId?: string;
@@ -22,12 +22,17 @@ export async function DELETE(
     throw new Error("Invalid Id");
   }
 
-  const listing = await prisma.listing.deleteMany({
-    where: {
-      id: listingId,
-      userId: currentUser.id,
-    },
-  });
+  const supabase = getSupabase();
+  const { data: listing, error } = await supabase
+    .from("listings")
+    .delete()
+    .eq("id", listingId)
+    .eq("userId", currentUser.id)
+    .select("*");
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
 
   return NextResponse.json(listing);
 }

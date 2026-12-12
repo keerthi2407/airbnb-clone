@@ -1,4 +1,4 @@
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 
 interface IParams {
   listingId?: string;
@@ -10,38 +10,42 @@ export default async function getReservation(params: IParams) {
   try {
     const { listingId, userId, authorId } = params;
 
-    const query: any = {};
+    const supabase = getSupabase();
+    const selectClause = authorId
+      ? "*, listing:listings!inner(*)"
+      : "*, listing:listings(*)";
+
+    let query = supabase
+      .from("reservations")
+      .select(selectClause)
+      .order("createdAt", { ascending: false });
 
     if (listingId) {
-      query.listingId = listingId;
+      query = query.eq("listingId", listingId);
     }
 
     if (userId) {
-      query.userId = userId;
+      query = query.eq("userId", userId);
     }
 
     if (authorId) {
-      query.listing = { userId: authorId };
+      query = query.eq("listing.userId", authorId);
     }
 
-    const reservation = await prisma.reservation.findMany({
-      where: query,
-      include: {
-        listing: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+    const { data: reservations, error } = await query;
 
-    const safeReservations = reservation.map((reservation) => ({
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const safeReservations = (reservations || []).map((reservation: any) => ({
       ...reservation,
-      createdAt: reservation.createdAt.toISOString(),
-      startDate: reservation.startDate.toISOString(),
-      endDate: reservation.endDate.toISOString(),
+      createdAt: new Date(reservation.createdAt).toISOString(),
+      startDate: new Date(reservation.startDate).toISOString(),
+      endDate: new Date(reservation.endDate).toISOString(),
       listing: {
         ...reservation.listing,
-        createdAt: reservation.listing.createdAt.toISOString(),
+        createdAt: new Date(reservation.listing.createdAt).toISOString(),
       },
     }));
 

@@ -1,12 +1,12 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 
-interface IPrisma {
+interface IParams {
   listingId?: string;
 }
 
-export async function POST(request: Request, { params }: { params: IPrisma }) {
+export async function POST(request: Request, { params }: { params: IParams }) {
   const currentUser = await getCurrentUser();
 
   if (!currentUser) {
@@ -19,25 +19,30 @@ export async function POST(request: Request, { params }: { params: IPrisma }) {
     throw new Error("Invalid Id");
   }
 
-  let favoriteIds = [...(currentUser.favoriteIds || [])];
-
+  const favoriteIds = [...(currentUser.favoriteIds || [])];
   favoriteIds.push(listingId);
 
-  const user = await prisma.user.update({
-    where: {
-      id: currentUser.id,
-    },
-    data: {
+  const supabase = getSupabase();
+  const { data: user, error } = await supabase
+    .from("users")
+    .update({
       favoriteIds,
-    },
-  });
+      updatedAt: new Date().toISOString(),
+    })
+    .eq("id", currentUser.id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
 
   return NextResponse.json(user);
 }
 
 export async function DELETE(
   request: Request,
-  { params }: { params: IPrisma }
+  { params }: { params: IParams }
 ) {
   const currentUser = await getCurrentUser();
 
@@ -52,17 +57,22 @@ export async function DELETE(
   }
 
   let favoriteIds = [...(currentUser.favoriteIds || [])];
-
   favoriteIds = favoriteIds.filter((id) => id !== listingId);
 
-  const user = await prisma.user.update({
-    where: {
-      id: currentUser.id,
-    },
-    data: {
+  const supabase = getSupabase();
+  const { data: user, error } = await supabase
+    .from("users")
+    .update({
       favoriteIds,
-    },
-  });
+      updatedAt: new Date().toISOString(),
+    })
+    .eq("id", currentUser.id)
+    .select("*")
+    .single();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
 
   return NextResponse.json(user);
 }

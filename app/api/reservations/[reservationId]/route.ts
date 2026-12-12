@@ -1,5 +1,5 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 
 interface IParams {
@@ -22,12 +22,38 @@ export async function DELETE(
     throw new Error("Invalid Id");
   }
 
-  const reservation = await prisma.reservation.deleteMany({
-    where: {
-      id: reservationId,
-      OR: [{ userId: currentUser.id }, { listing: { userId: currentUser.id } }],
-    },
-  });
+  const supabase = getSupabase();
+  const { data: existing, error: fetchError } = await supabase
+    .from("reservations")
+    .select("id, userId, listing:listings(userId)")
+    .eq("id", reservationId)
+    .maybeSingle();
 
-  return NextResponse.json(reservation);
+  if (fetchError) {
+    return NextResponse.json({ error: fetchError.message }, { status: 500 });
+  }
+
+  if (!existing) {
+    return NextResponse.json(null);
+  }
+
+  const listingOwnerId = (existing as any).listing?.userId;
+  if (
+    existing.userId !== currentUser.id &&
+    listingOwnerId !== currentUser.id
+  ) {
+    return NextResponse.error();
+  }
+
+  const { data: deleted, error: deleteError } = await supabase
+    .from("reservations")
+    .delete()
+    .eq("id", reservationId)
+    .select("*");
+
+  if (deleteError) {
+    return NextResponse.json({ error: deleteError.message }, { status: 500 });
+  }
+
+  return NextResponse.json(deleted);
 }

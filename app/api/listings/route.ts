@@ -1,5 +1,5 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
@@ -28,8 +28,10 @@ export async function POST(request: Request) {
     }
   });
 
-  const listen = await prisma.listing.create({
-    data: {
+  const supabase = getSupabase();
+  const { data: listing, error } = await supabase
+    .from("listings")
+    .insert({
       title,
       description,
       imageSrc,
@@ -40,8 +42,13 @@ export async function POST(request: Request) {
       locationValue: location.value,
       price: parseInt(price, 10),
       userId: currentUser.id,
-    },
-  });
+    })
+    .select("*")
+    .single();
 
-  return NextResponse.json(listen);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  return NextResponse.json(listing);
 }

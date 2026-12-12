@@ -1,5 +1,5 @@
-import prisma from "@/lib/prismadb";
-import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import { getSupabase } from "@/lib/supabase";
+import { SupabaseAdapter } from "@/lib/supabaseNextAuthAdapter";
 import bcrypt from "bcrypt";
 import NextAuth, { AuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -7,7 +7,7 @@ import FacebookProvider from "next-auth/providers/facebook";
 import GoogleProvider from "next-auth/providers/google";
 
 export const authOptions: AuthOptions = {
-  adapter: PrismaAdapter(prisma),
+  adapter: SupabaseAdapter(),
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID as string,
@@ -28,13 +28,14 @@ export const authOptions: AuthOptions = {
           throw new Error("Invalid credentials");
         }
 
-        const user = await prisma.user.findUnique({
-          where: {
-            email: credentials.email,
-          },
-        });
+        const supabase = getSupabase();
+        const { data: user, error } = await supabase
+          .from("users")
+          .select("*")
+          .eq("email", credentials.email)
+          .maybeSingle();
 
-        if (!user || !user?.hashedPassword) {
+        if (error || !user || !user?.hashedPassword) {
           throw new Error("Invalid credentials");
         }
 

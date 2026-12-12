@@ -1,4 +1,4 @@
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 
 export interface IListingsParams {
   userId?: string;
@@ -24,67 +24,66 @@ export default async function getListings(params: IListingsParams) {
       category,
     } = params;
 
-    let query: any = {};
+    const supabase = getSupabase();
+    let query = supabase
+      .from("listings")
+      .select("*")
+      .order("createdAt", { ascending: false });
 
     if (userId) {
-      query.userId = userId;
+      query = query.eq("userId", userId);
     }
 
     if (category) {
-      query.category = category;
+      query = query.eq("category", category);
     }
 
     if (roomCount) {
-      query.roomCount = {
-        gte: +roomCount,
-      };
+      query = query.gte("roomCount", +roomCount);
     }
 
     if (guestCount) {
-      query.guestCount = {
-        gte: +guestCount,
-      };
+      query = query.gte("guestCount", +guestCount);
     }
 
     if (bathroomCount) {
-      query.bathroomCount = {
-        gte: +bathroomCount,
-      };
+      query = query.gte("bathroomCount", +bathroomCount);
     }
 
     if (locationValue) {
-      query.locationValue = locationValue;
+      query = query.eq("locationValue", locationValue);
     }
 
     if (startDate && endDate) {
-      query.NOT = {
-        reservations: {
-          some: {
-            OR: [
-              {
-                endDate: { gte: startDate },
-                startDate: { lte: startDate },
-              },
-              {
-                startDate: { lte: endDate },
-                endDate: { gte: endDate },
-              },
-            ],
-          },
-        },
-      };
+      const { data: overlapping, error: overlapError } = await supabase
+        .from("reservations")
+        .select("listingId")
+        .or(
+          `and(endDate.gte.${startDate},startDate.lte.${startDate}),and(startDate.lte.${endDate},endDate.gte.${endDate})`
+        );
+
+      if (overlapError) {
+        throw new Error(overlapError.message);
+      }
+
+      const excludedIds = Array.from(
+        new Set((overlapping || []).map((r) => r.listingId).filter(Boolean))
+      );
+
+      if (excludedIds.length > 0) {
+        query = query.not("id", "in", `(${excludedIds.join(",")})`);
+      }
     }
 
-    const listing = await prisma.listing.findMany({
-      where: query,
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+    const { data: listings, error } = await query;
 
-    const safeListings = listing.map((list) => ({
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    const safeListings = (listings || []).map((list) => ({
       ...list,
-      createdAt: list.createdAt.toISOString(),
+      createdAt: new Date(list.createdAt).toISOString(),
     }));
 
     return safeListings;

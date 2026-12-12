@@ -60,7 +60,11 @@ function LoginModal({}: Props) {
 
   const bodyContent = (
     <div className="flex flex-col gap-4">
-      <Heading title="Welcome Back" subtitle="Login to your Account!" center />
+      <Heading
+        title="Welcome Back"
+        subtitle="Login to your Euphoria account"
+        center
+      />
       <Input
         id="email"
         label="Email Address"

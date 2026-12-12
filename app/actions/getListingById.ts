@@ -1,4 +1,4 @@
-import prisma from "@/lib/prismadb";
+import { getSupabase } from "@/lib/supabase";
 
 interface IParams {
   listingId?: string;
@@ -8,27 +8,37 @@ export default async function getListingById(params: IParams) {
   try {
     const { listingId } = params;
 
-    const listing = await prisma.listing.findUnique({
-      where: {
-        id: listingId,
-      },
-      include: {
-        user: true,
-      },
-    });
+    if (!listingId) {
+      return null;
+    }
+
+    const supabase = getSupabase();
+    const { data: listing, error } = await supabase
+      .from("listings")
+      .select("*, user:users(*)")
+      .eq("id", listingId)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(error.message);
+    }
 
     if (!listing) {
       return null;
     }
 
+    const user = (listing as any).user;
+
     return {
       ...listing,
-      createdAt: listing.createdAt.toString(),
+      createdAt: new Date(listing.createdAt).toISOString(),
       user: {
-        ...listing.user,
-        createdAt: listing.user.createdAt.toString(),
-        updatedAt: listing.user.updatedAt.toString(),
-        emailVerified: listing.user.emailVerified?.toString() || null,
+        ...user,
+        createdAt: new Date(user.createdAt).toISOString(),
+        updatedAt: new Date(user.updatedAt).toISOString(),
+        emailVerified: user.emailVerified
+          ? new Date(user.emailVerified).toISOString()
+          : null,
       },
     };
   } catch (error: any) {
