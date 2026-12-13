@@ -40,14 +40,13 @@ function RegisterModal({}: Props) {
     axios
       .post("/api/register", data)
       .then(() => {
-        toast.success("Success!");
+        toast.success("Registered successfully!");
         loginModel.onOpen();
         registerModel.onClose();
       })
-      .catch((err: any) => toast.error("Something Went Wrong"))
+      .catch(() => toast.error("Something Went Wrong"))
       .finally(() => {
         setIsLoading(false);
-        toast.success("Register Successfully");
       });
   };
 
@@ -81,6 +80,7 @@ function RegisterModal({}: Props) {
       />
       <Input
         id="password"
+        type="password"
         label="Password"
         disabled={isLoading}
         register={register}

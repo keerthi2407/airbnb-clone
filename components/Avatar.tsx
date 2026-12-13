@@ -20,6 +20,7 @@ function Avatar({ src, userName }: Props) {
           src={src}
         />
       ) : userName ? (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           className="rounded-full h-[30px] w-[30px]"
           alt="nameImage"

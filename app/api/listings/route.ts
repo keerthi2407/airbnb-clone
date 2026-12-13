@@ -22,11 +22,22 @@ export async function POST(request: Request) {
     price,
   } = body;
 
-  Object.keys(body).forEach((value: any) => {
-    if (!body[value]) {
-      NextResponse.error();
-    }
-  });
+  if (
+    !title ||
+    !description ||
+    !imageSrc ||
+    !category ||
+    !roomCount ||
+    !bathroomCount ||
+    !guestCount ||
+    !location?.value ||
+    !price
+  ) {
+    return NextResponse.json(
+      { error: "All listing fields are required" },
+      { status: 400 }
+    );
+  }
 
   const supabase = getSupabase();
   const { data: listing, error } = await supabase

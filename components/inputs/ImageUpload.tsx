@@ -19,13 +19,15 @@ function ImageUpload({ onChange, value }: Props) {
     (result: any) => {
       onChange(result.info.secure_url);
     },
-    [onchange]
+    [onChange]
   );
 
   return (
     <CldUploadWidget
       onUpload={handleCallback}
-      uploadPreset="cptcecyi"
+      uploadPreset={
+        process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "cptcecyi"
+      }
       options={{
         maxFiles: 1,
       }}

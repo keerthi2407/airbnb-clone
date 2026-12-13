@@ -75,6 +75,7 @@ function LoginModal({}: Props) {
       />
       <Input
         id="password"
+        type="password"
         label="Password"
         disabled={isLoading}
         register={register}

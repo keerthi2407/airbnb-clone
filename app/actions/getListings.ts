@@ -58,9 +58,8 @@ export default async function getListings(params: IListingsParams) {
       const { data: overlapping, error: overlapError } = await supabase
         .from("reservations")
         .select("listingId")
-        .or(
-          `and(endDate.gte.${startDate},startDate.lte.${startDate}),and(startDate.lte.${endDate},endDate.gte.${endDate})`
-        );
+        .lte("startDate", endDate)
+        .gte("endDate", startDate);
 
       if (overlapError) {
         throw new Error(overlapError.message);
