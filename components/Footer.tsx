@@ -13,21 +13,29 @@ function Footer({}: Props) {
   const itemData = [
     ["ABOUT", "Newsroom", "Learn about new features", "Letter from our founders", "Careers", "Investors"],
     ["Support", "Help Center", "Guest Support", "Cancellation options", "Safety information", "Report a neighborhood concern"],
-    ["Community", "Newsroom", "Learn about new features", "Letter from our founders", "Careers", "Investors"],
-    ["Hosting","Try hosting","Host Support","Explore hosting resources","Safety information","How to host responsibly"],
+    ["Community", "Euphoria.org: disaster relief", "Support refugees", "Combating discrimination", "Community forum", "Invite friends"],
+    ["Hosting", "Try hosting", "Host Support", "Explore hosting resources", "Safety information", "How to host responsibly"],
   ];
 
   useEffect(() => {
-    fetch(
-      `https://extreme-ip-lookup.com/json/?key=${process.env.NEXT_PUBLIC_LOOKUP_KEY}`
-    )
-      .then((res) => res.json())
-      .then((data) => setCountry(data.country));
+    const lookupKey = process.env.NEXT_PUBLIC_LOOKUP_KEY;
+    if (!lookupKey) return;
+
+    fetch(`https://extreme-ip-lookup.com/json/?key=${lookupKey}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.country) {
+          setCountry(data.country);
+        }
+      })
+      .catch(() => {
+        // Keep default country if lookup fails
+      });
   }, []);
 
   const footerColumns = itemData.map((item, index) => (
-    <FooterColumn index={index} data={item} />
-  ))
+    <FooterColumn key={item[0]} index={index} data={item} />
+  ));
 
   return (
     <ClientOnly>
