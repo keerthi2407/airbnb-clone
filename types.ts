@@ -15,6 +15,7 @@ export interface Listing {
   title: string;
   description: string;
   imageSrc: string;
+  imageGallery?: string[];
   createdAt: string;
   category: string;
   roomCount: number;

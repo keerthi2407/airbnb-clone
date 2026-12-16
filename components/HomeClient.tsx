@@ -119,12 +119,18 @@ function HomeClient({ listings, currentUser }: Props) {
     [sortedListings]
   );
 
+  const suggested = useMemo(
+    () => sortedListings.filter((l: any) => l.section === "suggested"),
+    [sortedListings]
+  );
+
   const hasSections =
     sortBy === "newest" &&
     (recommended.length > 0 ||
       getaways.length > 0 ||
       popular.length > 0 ||
-      world.length > 0);
+      world.length > 0 ||
+      suggested.length > 0);
 
   return (
     <Container>
@@ -173,6 +179,11 @@ function HomeClient({ listings, currentUser }: Props) {
             <ListingCarouselSection
               title="Explore stays around the world"
               items={world}
+              currentUser={currentUser}
+            />
+            <ListingCarouselSection
+              title="More stays you may like"
+              items={suggested}
               currentUser={currentUser}
             />
             <section className="flex flex-col gap-4 pt-2 border-t border-neutral-200">

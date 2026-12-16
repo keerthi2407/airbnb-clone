@@ -1,11 +1,9 @@
 "use client";
 
 import useCountries from "@/hook/useCountries";
-import { SafeUser } from "@/types";
 import dynamic from "next/dynamic";
 import React from "react";
 import { IconType } from "react-icons";
-import Avatar from "../Avatar";
 import ListingCategory from "./ListingCategory";
 import Sleep from "../Sleep";
 import Offers from "../Offers";
@@ -15,7 +13,6 @@ const Map = dynamic(() => import("../Map"), {
 });
 
 type Props = {
-  user: SafeUser;
   description: string;
   guestCount: number;
   roomCount: number;
@@ -31,7 +28,6 @@ type Props = {
 };
 
 function ListingInfo({
-  user,
   description,
   guestCount,
   roomCount,
@@ -44,16 +40,10 @@ function ListingInfo({
 
   return (
     <div className="col-span-4 flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <div className=" text-xl font-semibold flex flex-row items-center gap-2">
-          <div>Hosted by {user?.name}</div>
-          <Avatar src={user?.image} userName={user?.name} />
-        </div>
-        <div className="flex flex-row items-center gap-4 font-light text-neutral-500">
-          <p>{guestCount} guests</p>
-          <p>{roomCount} rooms</p>
-          <p>{bathroomCount} bathrooms</p>
-        </div>
+      <div className="flex flex-row items-center gap-4 font-light text-neutral-500">
+        <p>{guestCount} guests</p>
+        <p>{roomCount} rooms</p>
+        <p>{bathroomCount} bathrooms</p>
       </div>
       <hr />
       {category && (
