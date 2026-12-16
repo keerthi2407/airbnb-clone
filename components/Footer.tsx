@@ -22,7 +22,7 @@ function Footer({}: Props) {
     <ClientOnly>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-y-10 px-32 py-14 bg-gray-100 text-gray-600">
         {footerColumns}
-        <p className="text-sm">United States</p>
+        <p className="text-sm">India · ₹ INR</p>
       </div>
     </ClientOnly>
   );

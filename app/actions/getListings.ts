@@ -1,3 +1,4 @@
+import { DEMO_LISTINGS } from "@/lib/demoListings";
 import { getSupabase } from "@/lib/supabase";
 
 export interface IListingsParams {
@@ -77,7 +78,7 @@ export default async function getListings(params: IListingsParams) {
     const { data: listings, error } = await query;
 
     if (error) {
-      throw new Error(error.message);
+      return filterDemoListings(params);
     }
 
     const safeListings = (listings || []).map((list) => ({
@@ -85,8 +86,27 @@ export default async function getListings(params: IListingsParams) {
       createdAt: new Date(list.createdAt).toISOString(),
     }));
 
+    if (safeListings.length === 0 && !userId) {
+      return filterDemoListings(params);
+    }
+
     return safeListings;
-  } catch (error: any) {
-    throw new Error(error.message);
+  } catch {
+    return filterDemoListings(params);
   }
+}
+
+function filterDemoListings(params: IListingsParams) {
+  const { category, roomCount, guestCount, bathroomCount, locationValue, userId } =
+    params;
+  if (userId) return [];
+
+  return DEMO_LISTINGS.filter((item) => {
+    if (category && item.category !== category) return false;
+    if (roomCount && item.roomCount < +roomCount) return false;
+    if (guestCount && item.guestCount < +guestCount) return false;
+    if (bathroomCount && item.bathroomCount < +bathroomCount) return false;
+    if (locationValue && item.locationValue !== locationValue) return false;
+    return true;
+  });
 }

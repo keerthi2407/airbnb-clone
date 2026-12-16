@@ -1,7 +1,7 @@
 "use client";
 
 import useLoginModel from "@/hook/useLoginModal";
-import { SafeReservation, SafeUser, safeListing } from "@/types";
+import { SafeReservation, SafeReview, SafeUser, safeListing } from "@/types";
 import axios from "axios";
 import { differenceInCalendarDays, eachDayOfInterval } from "date-fns";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ import Container from "./Container";
 import ListingHead from "./listing/ListingHead";
 import ListingInfo from "./listing/ListingInfo";
 import ListingReservation from "./listing/ListingReservation";
+import ListingReviews from "./listing/ListingReviews";
 import { categories } from "./navbar/Categories";
 
 const initialDateRange = {
@@ -23,13 +24,19 @@ const initialDateRange = {
 
 type Props = {
   reservations?: SafeReservation[];
+  reviews?: SafeReview[];
   listing: safeListing & {
     user: SafeUser;
   };
   currentUser?: SafeUser | null;
 };
 
-function ListingClient({ reservations = [], listing, currentUser }: Props) {
+function ListingClient({
+  reservations = [],
+  reviews = [],
+  listing,
+  currentUser,
+}: Props) {
   const router = useRouter();
   const loginModal = useLoginModel();
 
@@ -131,6 +138,11 @@ function ListingClient({ reservations = [], listing, currentUser }: Props) {
               />
             </div>
           </div>
+          <ListingReviews
+            listingId={listing.id}
+            reviews={reviews}
+            currentUser={currentUser}
+          />
         </div>
       </div>
     </Container>

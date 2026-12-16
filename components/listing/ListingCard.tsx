@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useMemo } from "react";
+import { AiFillStar } from "react-icons/ai";
 import Button from "../Button";
 import HeartButton from "../HeartButton";
 
@@ -64,40 +65,58 @@ function ListingCard({
     return `${format(start, "PP")} - ${format(end, "PP")}`;
   }, [reservation]);
 
+  const rating = (data as any).rating as number | undefined;
+  const isGuestFavourite = Boolean((data as any).isGuestFavourite);
+
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.5 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{
-        duration: 0.8,
-        delay: 0.5,
-        ease: [0, 0.71, 0.2, 1.01],
-      }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
       onClick={() => router.push(`/listings/${data.id}`)}
       className="col-span-1 cursor-pointer group"
     >
-      <div className="flex flex-col gap-2 w-full">
-        <div className="aspect-square w-full relative overflow-hidden rounded-xl">
+      <div className="flex flex-col gap-1.5 w-full">
+        <div className="aspect-square w-full relative overflow-hidden rounded-2xl bg-neutral-100">
           <Image
             fill
-            className="object-cover h-full w-full group-hover:scale-110 transition"
+            className="object-cover h-full w-full group-hover:scale-105 transition duration-300"
             src={data.imageSrc}
-            alt="listing"
+            alt={data.title}
           />
+          {isGuestFavourite && (
+            <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-neutral-900 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+              Guest favourite
+            </div>
+          )}
           <div className="absolute top-3 right-3">
             <HeartButton listingId={data.id} currentUser={currentUser} />
           </div>
         </div>
-        <div className="font-semibold text-lg">
-          {location?.region}, {location?.label}
-        </div>
-        <div className="font-light text-neutral-500">
-          {reservationDate || data.category}
-        </div>
-        <div className="flex flex-row items-center gap-">
-          <div className="flex gap-1 font-semibold">
-            ${price} {!reservation && <div className="font-light"> Night</div>}
+        <div className="flex items-center justify-between gap-2 mt-1">
+          <div className="font-semibold text-[15px] text-neutral-900 truncate">
+            {data.title}
           </div>
+          {rating && (
+            <div className="flex items-center gap-1 text-xs font-medium text-neutral-800 shrink-0">
+              <AiFillStar size={13} />
+              <span>{rating.toFixed(2)}</span>
+            </div>
+          )}
+        </div>
+        <div className="text-sm text-neutral-500 truncate">
+          {reservationDate ||
+            `${location?.region ? `${location.region}, ` : ""}${
+              location?.label || data.category
+            }`}
+        </div>
+        <div className="flex flex-row items-center gap-1 text-sm">
+          <span className="font-semibold text-neutral-900">
+            ₹{price.toLocaleString("en-IN")}
+          </span>
+          {!reservation && (
+            <span className="font-normal text-neutral-500">night</span>
+          )}
         </div>
         {onAction && actionLabel && (
           <Button

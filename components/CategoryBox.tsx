@@ -27,7 +27,7 @@ function CategoryBox({ icon: Icon, label, selected }: Props) {
       category: label,
     };
 
-    if (params?.get("category") === label) {
+    if (label === "All" || params?.get("category") === label) {
       delete updatedQuery.category;
     }
 

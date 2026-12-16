@@ -1,3 +1,4 @@
+import { getDemoListingById } from "@/lib/demoListings";
 import { getSupabase } from "@/lib/supabase";
 
 interface IParams {
@@ -10,6 +11,10 @@ export default async function getListingById(params: IParams) {
 
     if (!listingId) {
       return null;
+    }
+
+    if (listingId.startsWith("demo-")) {
+      return getDemoListingById(listingId);
     }
 
     const supabase = getSupabase();
@@ -41,7 +46,7 @@ export default async function getListingById(params: IParams) {
           : null,
       },
     };
-  } catch (error: any) {
-    throw new Error(error.message);
+  } catch {
+    return getDemoListingById(params.listingId || "");
   }
 }

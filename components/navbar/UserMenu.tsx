@@ -29,12 +29,21 @@ function UserMenu({ currentUser }: Props) {
   }, []);
 
   const onRent = useCallback(() => {
+    setIsOpen(false);
     if (!currentUser) {
       return loginModel.onOpen();
     }
 
     rentModel.onOpen();
   }, [currentUser, loginModel, rentModel]);
+
+  const navigateTo = useCallback(
+    (path: string) => {
+      setIsOpen(false);
+      router.push(path);
+    },
+    [router]
+  );
 
   return (
     <div className="relative">
@@ -71,29 +80,47 @@ function UserMenu({ currentUser }: Props) {
             {currentUser ? (
               <>
                 <MenuItem
-                  onClick={() => router.push("/trips")}
+                  onClick={() => navigateTo("/trips")}
                   label="My trips"
                 />
                 <MenuItem
-                  onClick={() => router.push("/favorites")}
+                  onClick={() => navigateTo("/favorites")}
                   label="My favorites"
                 />
                 <MenuItem
-                  onClick={() => router.push("/reservations")}
+                  onClick={() => navigateTo("/reservations")}
                   label="My reservations"
                 />
                 <MenuItem
-                  onClick={() => router.push("/properties")}
+                  onClick={() => navigateTo("/properties")}
                   label="My properties"
                 />
                 <MenuItem onClick={onRent} label="Host on Euphoria" />
                 <hr />
-                <MenuItem onClick={() => signOut()} label="Logout" />
+                <MenuItem
+                  onClick={() => {
+                    setIsOpen(false);
+                    signOut();
+                  }}
+                  label="Logout"
+                />
               </>
             ) : (
               <>
-                <MenuItem onClick={loginModel.onOpen} label="Login" />
-                <MenuItem onClick={registerModel.onOpen} label="Sign up" />
+                <MenuItem
+                  onClick={() => {
+                    setIsOpen(false);
+                    loginModel.onOpen();
+                  }}
+                  label="Login"
+                />
+                <MenuItem
+                  onClick={() => {
+                    setIsOpen(false);
+                    registerModel.onOpen();
+                  }}
+                  label="Sign up"
+                />
               </>
             )}
           </div>

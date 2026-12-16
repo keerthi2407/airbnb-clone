@@ -10,6 +10,10 @@ export default async function getReservation(params: IParams) {
   try {
     const { listingId, userId, authorId } = params;
 
+    if (listingId?.startsWith("demo-")) {
+      return [];
+    }
+
     const supabase = getSupabase();
     const selectClause = authorId
       ? "*, listing:listings!inner(*)"
@@ -50,7 +54,7 @@ export default async function getReservation(params: IParams) {
     }));
 
     return safeReservations;
-  } catch (error: any) {
-    throw new Error(error.message);
+  } catch {
+    return [];
   }
 }

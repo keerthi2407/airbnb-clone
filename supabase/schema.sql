@@ -55,8 +55,19 @@ create table if not exists public.reservations (
   "createdAt" timestamptz not null default now()
 );
 
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  "userId" uuid not null references public.users(id) on delete cascade,
+  "listingId" uuid not null references public.listings(id) on delete cascade,
+  rating integer not null check (rating >= 1 and rating <= 5),
+  comment text not null,
+  "createdAt" timestamptz not null default now()
+);
+
 create index if not exists idx_accounts_user_id on public.accounts("userId");
 create index if not exists idx_listings_user_id on public.listings("userId");
 create index if not exists idx_listings_category on public.listings(category);
 create index if not exists idx_reservations_user_id on public.reservations("userId");
 create index if not exists idx_reservations_listing_id on public.reservations("listingId");
+create index if not exists idx_reviews_listing_id on public.reviews("listingId");
+create index if not exists idx_reviews_user_id on public.reviews("userId");

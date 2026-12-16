@@ -36,3 +36,57 @@ export async function DELETE(
 
   return NextResponse.json(listing);
 }
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: IParams }
+) {
+  const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { listingId } = params;
+
+  if (!listingId || typeof listingId !== "string") {
+    return NextResponse.json({ error: "Invalid Id" }, { status: 400 });
+  }
+
+  const body = await request.json();
+  const { title, description, price, roomCount, bathroomCount, guestCount } =
+    body;
+
+  if (!title?.trim() || !description?.trim() || !price || Number(price) < 1) {
+    return NextResponse.json(
+      { error: "Valid title, description, and price are required" },
+      { status: 400 }
+    );
+  }
+
+  const supabase = getSupabase();
+  const { data: listing, error } = await supabase
+    .from("listings")
+    .update({
+      title: title.trim(),
+      description: description.trim(),
+      price: parseInt(price, 10),
+      roomCount: Number(roomCount) || 1,
+      bathroomCount: Number(bathroomCount) || 1,
+      guestCount: Number(guestCount) || 1,
+    })
+    .eq("id", listingId)
+    .eq("userId", currentUser.id)
+    .select("*")
+    .maybeSingle();
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  if (!listing) {
+    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+  }
+
+  return NextResponse.json(listing);
+}

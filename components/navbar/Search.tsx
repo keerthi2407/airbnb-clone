@@ -24,7 +24,7 @@ function Search({}: Props) {
       return getByValue(locationValue as string)?.label;
     }
 
-    return "Anywhere";
+    return "Search destinations";
   }, [getByValue, locationValue]);
 
   const durationLabel = useMemo(() => {
@@ -40,7 +40,7 @@ function Search({}: Props) {
       return `${diff} Days`;
     }
 
-    return "Any Week";
+    return "Add dates";
   }, [startDate, endDate]);
 
   const guessLabel = useMemo(() => {
@@ -48,22 +48,31 @@ function Search({}: Props) {
       return `${guestCount} Guests`;
     }
 
-    return "Add Guests";
+    return "Add guests";
   }, [guestCount]);
 
   return (
     <div
       onClick={searchModel.onOpen}
-      className="border-[1px] w-full md:w-auto py-2 rounded-full shadow-sm hover:shadow-md transition cursor-pointer"
+      className="border-[1px] w-full md:w-auto py-1.5 rounded-full shadow-sm hover:shadow-md transition cursor-pointer bg-white"
     >
       <div className="flex flex-row items-center justify-between">
-        <div className="text-sm font-semibold px-6">{locationLabel}</div>
-        <div className="hidden sm:block text-losm font-semibold px-6 border-x-[1px] flex-1 text-center">
-          {durationLabel}
+        <div className="px-6 flex flex-col">
+          <span className="text-[11px] font-bold text-neutral-900">Where</span>
+          <span className="text-xs text-neutral-500 truncate max-w-[140px]">
+            {locationLabel}
+          </span>
         </div>
-        <div className="text-sm pl-6 pr-2 text-gray-600 flex flex-row items-center gap-3">
-          <div className="hidden sm:block text-center">{guessLabel}</div>
-          <div className="p-2 bg-rose-500 rounded-full text-white">
+        <div className="hidden sm:flex flex-col px-6 border-x-[1px] flex-1">
+          <span className="text-[11px] font-bold text-neutral-900">When</span>
+          <span className="text-xs text-neutral-500">{durationLabel}</span>
+        </div>
+        <div className="pl-6 pr-2 flex flex-row items-center gap-4">
+          <div className="hidden sm:flex flex-col">
+            <span className="text-[11px] font-bold text-neutral-900">Who</span>
+            <span className="text-xs text-neutral-500">{guessLabel}</span>
+          </div>
+          <div className="p-2.5 bg-rose-500 rounded-full text-white">
             <BiSearch size={18} />
           </div>
         </div>
