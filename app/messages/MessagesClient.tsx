@@ -1,0 +1,207 @@
+"use client";
+
+import Avatar from "@/components/Avatar";
+import Button from "@/components/Button";
+import Container from "@/components/Container";
+import Heading from "@/components/Heading";
+import { SafeMessage, SafeUser } from "@/types";
+import axios from "axios";
+import { format } from "date-fns";
+import { useSearchParams } from "next/navigation";
+import React, { useEffect, useMemo, useState } from "react";
+import { toast } from "react-toastify";
+
+type Props = {
+  currentUser: SafeUser;
+};
+
+function MessagesClient({ currentUser }: Props) {
+  const params = useSearchParams();
+  const initialHostId = params?.get("hostId") || "";
+  const initialHostName = params?.get("hostName") || "Host";
+  const initialListingId = params?.get("listingId") || "";
+
+  const [messages, setMessages] = useState<SafeMessage[]>([]);
+  const [selectedPartnerId, setSelectedPartnerId] = useState(initialHostId);
+  const [text, setText] = useState("");
+  const [isSending, setIsSending] = useState(false);
+
+  useEffect(() => {
+    axios
+      .get("/api/messages")
+      .then((res) => setMessages(res.data || []))
+      .catch(() => setMessages([]));
+  }, []);
+
+  const partners = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; name: string; image: string | null }
+    >();
+
+    if (initialHostId && initialHostId !== currentUser.id) {
+      map.set(initialHostId, {
+        id: initialHostId,
+        name: initialHostName,
+        image: null,
+      });
+    }
+
+    messages.forEach((m) => {
+      const otherId =
+        m.senderId === currentUser.id ? m.receiverId : m.senderId;
+      const otherUser = m.senderId === currentUser.id ? m.receiver : m.sender;
+      if (otherId && !map.has(otherId)) {
+        map.set(otherId, {
+          id: otherId,
+          name: otherUser?.name || "Guest / Host",
+          image: otherUser?.image || null,
+        });
+      }
+    });
+
+    return Array.from(map.values());
+  }, [messages, currentUser.id, initialHostId, initialHostName]);
+
+  const activePartnerId = selectedPartnerId || partners[0]?.id || "";
+
+  const threadMessages = useMemo(() => {
+    return messages.filter(
+      (m) =>
+        (m.senderId === currentUser.id && m.receiverId === activePartnerId) ||
+        (m.receiverId === currentUser.id && m.senderId === activePartnerId)
+    );
+  }, [messages, currentUser.id, activePartnerId]);
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activePartnerId || !text.trim()) return;
+
+    if (activePartnerId.startsWith("demo-")) {
+      const localMsg: SafeMessage = {
+        id: `local-${Date.now()}`,
+        senderId: currentUser.id,
+        receiverId: activePartnerId,
+        listingId: initialListingId || null,
+        content: text.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, localMsg]);
+      setText("");
+      toast.success("Message sent to host!");
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const res = await axios.post("/api/messages", {
+        receiverId: activePartnerId,
+        listingId: initialListingId || null,
+        content: text.trim(),
+      });
+      setMessages((prev) => [...prev, res.data]);
+      setText("");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || "Could not send message");
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  return (
+    <Container>
+      <div className="pt-8">
+        <Heading title="Messages" subtitle="Chat with hosts and guests" />
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 border rounded-2xl overflow-hidden min-h-[55vh] bg-white">
+          <div className="border-r bg-neutral-50 p-4 flex flex-col gap-2">
+            <p className="text-xs font-semibold uppercase text-neutral-500 mb-2">
+              Conversations
+            </p>
+            {partners.length === 0 ? (
+              <p className="text-sm text-neutral-500">
+                No conversations yet. Visit a listing and click &ldquo;Message
+                Host&rdquo;.
+              </p>
+            ) : (
+              partners.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setSelectedPartnerId(p.id)}
+                  className={`flex items-center gap-3 p-3 rounded-xl text-left transition ${
+                    activePartnerId === p.id
+                      ? "bg-white shadow-sm border border-neutral-200"
+                      : "hover:bg-neutral-100"
+                  }`}
+                >
+                  <Avatar src={p.image} userName={p.name} />
+                  <span className="font-semibold text-sm truncate">
+                    {p.name}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+
+          <div className="md:col-span-2 flex flex-col justify-between p-4">
+            <div className="flex flex-col gap-3 overflow-y-auto max-h-[42vh] pr-2">
+              {threadMessages.length === 0 ? (
+                <div className="text-sm text-neutral-400 text-center my-16">
+                  Start the conversation by sending a message below.
+                </div>
+              ) : (
+                threadMessages.map((msg) => {
+                  const isMine = msg.senderId === currentUser.id;
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`flex flex-col max-w-[75%] rounded-2xl px-4 py-2.5 text-sm ${
+                        isMine
+                          ? "self-end bg-neutral-900 text-white"
+                          : "self-start bg-neutral-100 text-neutral-900"
+                      }`}
+                    >
+                      <p>{msg.content}</p>
+                      <span
+                        className={`text-[10px] mt-1 ${
+                          isMine ? "text-neutral-300" : "text-neutral-500"
+                        }`}
+                      >
+                        {format(new Date(msg.createdAt), "hh:mm a")}
+                      </span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <form onSubmit={handleSend} className="mt-4 flex gap-3 border-t pt-4">
+              <input
+                type="text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                disabled={!activePartnerId || isSending}
+                placeholder={
+                  activePartnerId
+                    ? "Write a message..."
+                    : "Select a conversation first"
+                }
+                className="flex-1 border border-neutral-300 rounded-full px-4 py-2.5 text-sm outline-none focus:border-black"
+              />
+              <div className="w-28">
+                <Button
+                  label={isSending ? "..." : "Send"}
+                  disabled={!activePartnerId || isSending}
+                  small
+                  onClick={() => {}}
+                />
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+export default MessagesClient;

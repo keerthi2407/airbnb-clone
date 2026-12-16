@@ -12,48 +12,79 @@ declare global {
 type Props = {
   onChange: (value: string) => void;
   value: string;
+  images?: string[];
+  onChangeImages?: (urls: string[]) => void;
+  maxFiles?: number;
 };
 
-function ImageUpload({ onChange, value }: Props) {
+function ImageUpload({
+  onChange,
+  value,
+  images = [],
+  onChangeImages,
+  maxFiles = 5,
+}: Props) {
   const handleCallback = useCallback(
     (result: any) => {
-      onChange(result.info.secure_url);
+      const url = result?.info?.secure_url;
+      if (!url) return;
+      onChange(url);
+      if (onChangeImages) {
+        const next = Array.from(new Set([...images, url])).slice(0, maxFiles);
+        onChangeImages(next);
+      }
     },
-    [onChange]
+    [onChange, onChangeImages, images, maxFiles]
   );
 
   return (
-    <CldUploadWidget
-      onUpload={handleCallback}
-      uploadPreset={
-        process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "cptcecyi"
-      }
-      options={{
-        maxFiles: 1,
-      }}
-    >
-      {({ open }) => {
-        return (
-          <div
-            onClick={() => open?.()}
-            className=" relative cursor-pointer hover:opacity-70 transition border-dashed border-2 p-20 border-neutral-300 flex flex-col justify-center items-center gap-4 text-neutral-600"
-          >
-            <TbPhotoPlus size={50} />
-            <div className="font-semibold text-lg">Click to upload</div>
-            {value && (
-              <div className=" absolute inset-0 w-full h-full">
-                <Image
-                  alt="uploade"
-                  fill
-                  style={{ objectFit: "cover" }}
-                  src={value}
-                />
+    <div className="flex flex-col gap-3">
+      <CldUploadWidget
+        onUpload={handleCallback}
+        uploadPreset={
+          process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "cptcecyi"
+        }
+        options={{
+          maxFiles,
+        }}
+      >
+        {({ open }) => {
+          return (
+            <div
+              onClick={() => open?.()}
+              className="relative cursor-pointer hover:opacity-70 transition border-dashed border-2 p-16 border-neutral-300 flex flex-col justify-center items-center gap-4 text-neutral-600 rounded-xl"
+            >
+              <TbPhotoPlus size={46} />
+              <div className="font-semibold text-base">
+                Click to upload (up to {maxFiles} photos)
               </div>
-            )}
-          </div>
-        );
-      }}
-    </CldUploadWidget>
+              {value && images.length <= 1 && (
+                <div className="absolute inset-0 w-full h-full rounded-xl overflow-hidden">
+                  <Image
+                    alt="uploaded"
+                    fill
+                    style={{ objectFit: "cover" }}
+                    src={value}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        }}
+      </CldUploadWidget>
+      {images.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          {images.map((img, idx) => (
+            <div
+              key={img + idx}
+              className="relative h-20 rounded-lg overflow-hidden border"
+            >
+              <Image src={img} alt={`Photo ${idx + 1}`} fill className="object-cover" />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

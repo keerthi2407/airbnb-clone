@@ -49,6 +49,8 @@ function RentModal({}: Props) {
       roomCount: 1,
       bathroomCount: 1,
       imageSrc: "",
+      images: [],
+      listingType: "Homes",
       price: 1,
       title: "",
       description: "",
@@ -61,6 +63,8 @@ function RentModal({}: Props) {
   const roomCount = watch("roomCount");
   const bathroomCount = watch("bathroomCount");
   const imageSrc = watch("imageSrc");
+  const images = watch("images");
+  const listingType = watch("listingType");
 
   const Map = useMemo(
     () =>
@@ -127,7 +131,23 @@ function RentModal({}: Props) {
   }, [step]);
 
   let bodyContent = (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
+      <div className="flex gap-2">
+        {(["Homes", "Experiences", "Services"] as const).map((type) => (
+          <button
+            key={type}
+            type="button"
+            onClick={() => setCustomValue("listingType", type)}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+              listingType === type
+                ? "bg-neutral-900 text-white border-neutral-900"
+                : "bg-white text-neutral-700 border-neutral-300"
+            }`}
+          >
+            {type}
+          </button>
+        ))}
+      </div>
       <Heading
         title="Which of these best describes your place?"
         subtitle="Pick a category"
@@ -204,6 +224,8 @@ function RentModal({}: Props) {
         <ImageUpload
           onChange={(value) => setCustomValue("imageSrc", value)}
           value={imageSrc}
+          images={images}
+          onChangeImages={(urls) => setCustomValue("images", urls)}
         />
       </div>
     );

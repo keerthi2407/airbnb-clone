@@ -84,9 +84,21 @@ function ListingCarouselSection({
 function HomeClient({ listings, currentUser }: Props) {
   const [showMap, setShowMap] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [onlyFavourite, setOnlyFavourite] = useState(false);
+
+  const filteredListings = useMemo(() => {
+    return listings.filter((item: any) => {
+      if (minPrice && item.price < Number(minPrice)) return false;
+      if (maxPrice && item.price > Number(maxPrice)) return false;
+      if (onlyFavourite && !item.isGuestFavourite) return false;
+      return true;
+    });
+  }, [listings, minPrice, maxPrice, onlyFavourite]);
 
   const sortedListings = useMemo(() => {
-    const copy = [...listings];
+    const copy = [...filteredListings];
     if (sortBy === "price_asc") {
       return copy.sort((a, b) => a.price - b.price);
     }
@@ -94,7 +106,9 @@ function HomeClient({ listings, currentUser }: Props) {
       return copy.sort((a, b) => b.price - a.price);
     }
     return copy;
-  }, [listings, sortBy]);
+  }, [filteredListings, sortBy]);
+
+  const hasActiveFilters = Boolean(minPrice || maxPrice || onlyFavourite);
 
   const recommended = useMemo(
     () =>
@@ -126,6 +140,7 @@ function HomeClient({ listings, currentUser }: Props) {
 
   const hasSections =
     sortBy === "newest" &&
+    !hasActiveFilters &&
     (recommended.length > 0 ||
       getaways.length > 0 ||
       popular.length > 0 ||
@@ -134,12 +149,54 @@ function HomeClient({ listings, currentUser }: Props) {
 
   return (
     <Container>
-      <div className="pt-24 flex flex-col gap-8">
+      <div className="pt-28 flex flex-col gap-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
-          <p className="text-sm text-neutral-600 font-medium">
-            {sortedListings.length}{" "}
-            {sortedListings.length === 1 ? "stay" : "stays"} available
-          </p>
+          <div className="flex items-center flex-wrap gap-2">
+            <p className="text-sm text-neutral-600 font-medium mr-2">
+              {sortedListings.length}{" "}
+              {sortedListings.length === 1 ? "stay" : "stays"} available
+            </p>
+            <input
+              type="number"
+              min={0}
+              placeholder="Min ₹"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              className="w-24 text-xs border border-neutral-300 rounded-full px-3 py-1.5 bg-white outline-none focus:border-black"
+            />
+            <input
+              type="number"
+              min={0}
+              placeholder="Max ₹"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              className="w-24 text-xs border border-neutral-300 rounded-full px-3 py-1.5 bg-white outline-none focus:border-black"
+            />
+            <button
+              type="button"
+              onClick={() => setOnlyFavourite((prev) => !prev)}
+              className={`text-xs font-medium px-3 py-1.5 rounded-full border transition ${
+                onlyFavourite
+                  ? "bg-neutral-900 text-white border-neutral-900"
+                  : "bg-white text-neutral-700 border-neutral-300 hover:border-black"
+              }`}
+            >
+              Guest favourite
+            </button>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMinPrice("");
+                  setMaxPrice("");
+                  setOnlyFavourite(false);
+                }}
+                className="text-xs text-rose-500 font-semibold hover:underline px-2"
+              >
+                Clear
+              </button>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <label htmlFor="sort-select" className="text-sm text-neutral-500">
               Sort by:

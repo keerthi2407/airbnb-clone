@@ -6,8 +6,8 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import React, { useCallback, useMemo } from "react";
-import { AiFillStar } from "react-icons/ai";
+import React, { useCallback, useMemo, useState } from "react";
+import { AiFillStar, AiOutlineLeft, AiOutlineRight } from "react-icons/ai";
 import Button from "../Button";
 import HeartButton from "../HeartButton";
 
@@ -67,6 +67,22 @@ function ListingCard({
 
   const rating = (data as any).rating as number | undefined;
   const isGuestFavourite = Boolean((data as any).isGuestFavourite);
+  const gallery = useMemo(() => {
+    const imgs = (data as any).images as string[] | undefined;
+    if (imgs && imgs.length > 0) return imgs;
+    return [data.imageSrc];
+  }, [data]);
+  const [imgIndex, setImgIndex] = useState(0);
+
+  const prevImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setImgIndex((prev) => (prev === 0 ? gallery.length - 1 : prev - 1));
+  };
+
+  const nextImage = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setImgIndex((prev) => (prev === gallery.length - 1 ? 0 : prev + 1));
+  };
 
   return (
     <motion.div
@@ -81,9 +97,39 @@ function ListingCard({
           <Image
             fill
             className="object-cover h-full w-full group-hover:scale-105 transition duration-300"
-            src={data.imageSrc}
+            src={gallery[imgIndex] || data.imageSrc}
             alt={data.title}
           />
+          {gallery.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={prevImage}
+                aria-label="Previous image"
+                className="opacity-0 group-hover:opacity-100 transition absolute left-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center text-neutral-800"
+              >
+                <AiOutlineLeft size={12} />
+              </button>
+              <button
+                type="button"
+                onClick={nextImage}
+                aria-label="Next image"
+                className="opacity-0 group-hover:opacity-100 transition absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center text-neutral-800"
+              >
+                <AiOutlineRight size={12} />
+              </button>
+              <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1">
+                {gallery.slice(0, 5).map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-1.5 w-1.5 rounded-full transition ${
+                      idx === imgIndex ? "bg-white" : "bg-white/50"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
           {isGuestFavourite && (
             <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-neutral-900 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
               Guest favourite

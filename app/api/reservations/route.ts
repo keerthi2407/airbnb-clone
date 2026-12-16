@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json();
-  const { listingId, startDate, endDate } = body;
+  const { listingId, startDate, endDate, paymentMethod } = body;
 
   if (!listingId || !startDate || !endDate) {
     return NextResponse.json(
@@ -62,7 +62,8 @@ export async function POST(request: Request) {
   }
 
   const dayCount = Math.max(1, differenceInCalendarDays(end, start));
-  const totalPrice = dayCount * listing.price;
+  const baseTotal = dayCount * listing.price;
+  const totalPrice = baseTotal + Math.round(baseTotal * 0.22);
 
   const { data: reservation, error } = await supabase
     .from("reservations")
@@ -72,6 +73,8 @@ export async function POST(request: Request) {
       startDate: start.toISOString(),
       endDate: end.toISOString(),
       totalPrice,
+      status: "Confirmed",
+      paymentMethod: paymentMethod || "Card",
     })
     .select("*")
     .single();

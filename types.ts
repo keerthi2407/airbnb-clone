@@ -8,6 +8,8 @@ export interface User {
   createdAt: string;
   updatedAt: string;
   favoriteIds: string[];
+  bio?: string | null;
+  phone?: string | null;
 }
 
 export interface Listing {
@@ -16,6 +18,8 @@ export interface Listing {
   description: string;
   imageSrc: string;
   imageGallery?: string[];
+  images?: string[];
+  listingType?: "Homes" | "Experiences" | "Services";
   createdAt: string;
   category: string;
   roomCount: number;
@@ -33,6 +37,8 @@ export interface Reservation {
   startDate: string;
   endDate: string;
   totalPrice: number;
+  status?: string;
+  paymentMethod?: string | null;
   createdAt: string;
   listing?: Listing;
 }
@@ -72,4 +78,23 @@ export interface SafeReview {
     name: string | null;
     image: string | null;
   };
+}
+
+export interface SafeMessage {
+  id: string;
+  senderId: string;
+  receiverId: string;
+  listingId: string | null;
+  content: string;
+  createdAt: string;
+  sender?: { id: string; name: string | null; image: string | null };
+  receiver?: { id: string; name: string | null; image: string | null };
+}
+
+export interface SafeWishlist {
+  id: string;
+  userId: string;
+  name: string;
+  listingIds: string[];
+  createdAt: string;
 }

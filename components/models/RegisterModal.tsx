@@ -43,7 +43,9 @@ function RegisterModal({}: Props) {
         loginModel.onOpen();
         registerModel.onClose();
       })
-      .catch(() => toast.error("Something Went Wrong"))
+      .catch((err: any) =>
+        toast.error(err?.response?.data?.error || "Something Went Wrong")
+      )
       .finally(() => {
         setIsLoading(false);
       });

@@ -3,7 +3,7 @@
 import { SafeReservation, SafeUser } from "@/types";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 
 import Container from "@/components/Container";
@@ -39,9 +39,63 @@ function ReservationsClient({ reservations, currentUser }: Props) {
     [router]
   );
 
+  const stats = useMemo(() => {
+    const totalEarnings = reservations.reduce(
+      (sum, r) => sum + (r.totalPrice || 0),
+      0
+    );
+    const upcomingCount = reservations.filter(
+      (r) => new Date(r.startDate) >= new Date()
+    ).length;
+    const avgBooking =
+      reservations.length > 0
+        ? Math.round(totalEarnings / reservations.length)
+        : 0;
+
+    return {
+      totalEarnings,
+      totalBookings: reservations.length,
+      upcomingCount,
+      avgBooking,
+    };
+  }, [reservations]);
+
   return (
     <Container>
-      <Heading title="Reservations" subtitle="Bookings on your properties" />
+      <Heading
+        title="Reservations & Host Analytics"
+        subtitle="Track bookings and earnings on your properties"
+      />
+      <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="border rounded-2xl p-4 bg-white shadow-sm">
+          <p className="text-xs text-neutral-500 font-medium">Total Earnings</p>
+          <p className="text-2xl font-bold text-neutral-900 mt-1">
+            ₹{stats.totalEarnings.toLocaleString("en-IN")}
+          </p>
+        </div>
+        <div className="border rounded-2xl p-4 bg-white shadow-sm">
+          <p className="text-xs text-neutral-500 font-medium">Total Bookings</p>
+          <p className="text-2xl font-bold text-neutral-900 mt-1">
+            {stats.totalBookings}
+          </p>
+        </div>
+        <div className="border rounded-2xl p-4 bg-white shadow-sm">
+          <p className="text-xs text-neutral-500 font-medium">
+            Upcoming Check-ins
+          </p>
+          <p className="text-2xl font-bold text-emerald-600 mt-1">
+            {stats.upcomingCount}
+          </p>
+        </div>
+        <div className="border rounded-2xl p-4 bg-white shadow-sm">
+          <p className="text-xs text-neutral-500 font-medium">
+            Avg. Booking Value
+          </p>
+          <p className="text-2xl font-bold text-neutral-900 mt-1">
+            ₹{stats.avgBooking.toLocaleString("en-IN")}
+          </p>
+        </div>
+      </div>
       <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
         {reservations.map((reservation) => (
           <ListingCard

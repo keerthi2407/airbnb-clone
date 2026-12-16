@@ -2,8 +2,12 @@
 
 import useCountries from "@/hook/useCountries";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import React from "react";
 import { IconType } from "react-icons";
+import { AiOutlineMessage } from "react-icons/ai";
+import { SafeUser } from "@/types";
+import Avatar from "../Avatar";
 import ListingCategory from "./ListingCategory";
 import Sleep from "../Sleep";
 import Offers from "../Offers";
@@ -13,6 +17,7 @@ const Map = dynamic(() => import("../Map"), {
 });
 
 type Props = {
+  user?: SafeUser;
   description: string;
   guestCount: number;
   roomCount: number;
@@ -28,6 +33,7 @@ type Props = {
 };
 
 function ListingInfo({
+  user,
   description,
   guestCount,
   roomCount,
@@ -35,15 +41,40 @@ function ListingInfo({
   category,
   locationValue,
 }: Props) {
+  const router = useRouter();
   const { getByValue } = useCountries();
   const coordinates = getByValue(locationValue)?.latlng;
 
   return (
     <div className="col-span-4 flex flex-col gap-8">
-      <div className="flex flex-row items-center gap-4 font-light text-neutral-500">
-        <p>{guestCount} guests</p>
-        <p>{roomCount} rooms</p>
-        <p>{bathroomCount} bathrooms</p>
+      <div className="flex flex-col gap-2">
+        {user && (
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="text-xl font-semibold flex flex-row items-center gap-2">
+              <div>Hosted by {user?.name}</div>
+              <Avatar src={user?.image} userName={user?.name} />
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                router.push(
+                  `/messages?hostId=${user?.id}&hostName=${encodeURIComponent(
+                    user?.name || "Host"
+                  )}`
+                )
+              }
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-neutral-300 hover:bg-neutral-100 transition text-sm font-semibold"
+            >
+              <AiOutlineMessage size={16} />
+              <span>Message Host</span>
+            </button>
+          </div>
+        )}
+        <div className="flex flex-row items-center gap-4 font-light text-neutral-500">
+          <p>{guestCount} guests</p>
+          <p>{roomCount} rooms</p>
+          <p>{bathroomCount} bathrooms</p>
+        </div>
       </div>
       <hr />
       {category && (

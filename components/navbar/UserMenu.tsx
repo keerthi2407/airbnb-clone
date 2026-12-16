@@ -95,6 +95,14 @@ function UserMenu({ currentUser }: Props) {
                   onClick={() => navigateTo("/properties")}
                   label="My properties"
                 />
+                <MenuItem
+                  onClick={() => navigateTo("/messages")}
+                  label="Messages"
+                />
+                <MenuItem
+                  onClick={() => navigateTo("/profile")}
+                  label="My profile"
+                />
                 <MenuItem onClick={onRent} label="Host on Euphoria" />
                 <hr />
                 <MenuItem

@@ -71,3 +71,34 @@ create index if not exists idx_reservations_user_id on public.reservations("user
 create index if not exists idx_reservations_listing_id on public.reservations("listingId");
 create index if not exists idx_reviews_listing_id on public.reviews("listingId");
 create index if not exists idx_reviews_user_id on public.reviews("userId");
+
+-- Incremental feature columns & tables
+alter table public.users add column if not exists bio text;
+alter table public.users add column if not exists phone text;
+
+alter table public.listings add column if not exists images text[] not null default '{}';
+alter table public.listings add column if not exists "listingType" text not null default 'Homes';
+
+alter table public.reservations add column if not exists status text not null default 'Confirmed';
+alter table public.reservations add column if not exists "paymentMethod" text;
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  "senderId" uuid not null references public.users(id) on delete cascade,
+  "receiverId" uuid not null references public.users(id) on delete cascade,
+  "listingId" text,
+  content text not null,
+  "createdAt" timestamptz not null default now()
+);
+
+create table if not exists public.wishlists (
+  id uuid primary key default gen_random_uuid(),
+  "userId" uuid not null references public.users(id) on delete cascade,
+  name text not null,
+  "listingIds" text[] not null default '{}',
+  "createdAt" timestamptz not null default now()
+);
+
+create index if not exists idx_messages_sender_id on public.messages("senderId");
+create index if not exists idx_messages_receiver_id on public.messages("receiverId");
+create index if not exists idx_wishlists_user_id on public.wishlists("userId");

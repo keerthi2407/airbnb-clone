@@ -10,6 +10,7 @@ export interface IListingsParams {
   endDate?: string;
   locationValue?: string;
   category?: string;
+  listingType?: string;
 }
 
 export default async function getListings(params: IListingsParams) {
@@ -23,6 +24,7 @@ export default async function getListings(params: IListingsParams) {
       startDate,
       endDate,
       category,
+      listingType,
     } = params;
 
     const supabase = getSupabase();
@@ -37,6 +39,10 @@ export default async function getListings(params: IListingsParams) {
 
     if (category) {
       query = query.eq("category", category);
+    }
+
+    if (listingType && listingType !== "All") {
+      query = query.eq("listingType", listingType);
     }
 
     if (roomCount) {
@@ -97,12 +103,26 @@ export default async function getListings(params: IListingsParams) {
 }
 
 function filterDemoListings(params: IListingsParams) {
-  const { category, roomCount, guestCount, bathroomCount, locationValue, userId } =
-    params;
+  const {
+    category,
+    roomCount,
+    guestCount,
+    bathroomCount,
+    locationValue,
+    userId,
+    listingType,
+  } = params;
   if (userId) return [];
 
   return DEMO_LISTINGS.filter((item) => {
     if (category && item.category !== category) return false;
+    if (
+      listingType &&
+      listingType !== "All" &&
+      (item.listingType || "Homes") !== listingType
+    ) {
+      return false;
+    }
     if (roomCount && item.roomCount < +roomCount) return false;
     if (guestCount && item.guestCount < +guestCount) return false;
     if (bathroomCount && item.bathroomCount < +bathroomCount) return false;

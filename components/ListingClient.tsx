@@ -14,6 +14,7 @@ import ListingHead from "./listing/ListingHead";
 import ListingInfo from "./listing/ListingInfo";
 import ListingReservation from "./listing/ListingReservation";
 import ListingReviews from "./listing/ListingReviews";
+import CheckoutModal from "./models/CheckoutModal";
 import { categories } from "./navbar/Categories";
 
 const initialDateRange = {
@@ -56,35 +57,50 @@ function ListingClient({
   }, [reservations]);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [totalPrice, setTotalPrice] = useState(listing.price);
   const [dateRange, setDateRange] = useState<Range>(initialDateRange);
 
-  const onCreateReservation = useCallback(() => {
+  const onReserveClick = useCallback(() => {
     if (!currentUser) {
       return loginModal.onOpen();
     }
+    setIsCheckoutOpen(true);
+  }, [currentUser, loginModal]);
 
-    setIsLoading(true);
+  const onConfirmReservation = useCallback(
+    (paymentMethod: string) => {
+      if (!currentUser) {
+        return loginModal.onOpen();
+      }
 
-    axios
-      .post("/api/reservations", {
-        totalPrice,
-        startDate: dateRange.startDate,
-        endDate: dateRange.endDate,
-        listingId: listing?.id,
-      })
-      .then(() => {
-        toast.success("Success!");
-        setDateRange(initialDateRange);
-        router.push("/trips");
-      })
-      .catch(() => {
-        toast.error("Something Went Wrong");
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  }, [totalPrice, dateRange, listing?.id, router, currentUser, loginModal]);
+      setIsLoading(true);
+
+      axios
+        .post("/api/reservations", {
+          totalPrice,
+          startDate: dateRange.startDate,
+          endDate: dateRange.endDate,
+          listingId: listing?.id,
+          paymentMethod,
+        })
+        .then(() => {
+          toast.success("Booking confirmed!");
+          setIsCheckoutOpen(false);
+          setDateRange(initialDateRange);
+          router.push("/trips");
+        })
+        .catch((error: any) => {
+          toast.error(
+            error?.response?.data?.error || "Could not complete booking"
+          );
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
+    },
+    [totalPrice, dateRange, listing?.id, router, currentUser, loginModal]
+  );
 
   useEffect(() => {
     if (dateRange.startDate && dateRange.endDate) {
@@ -107,12 +123,22 @@ function ListingClient({
 
   return (
     <Container>
+      <CheckoutModal
+        isOpen={isCheckoutOpen}
+        onClose={() => setIsCheckoutOpen(false)}
+        onConfirm={onConfirmReservation}
+        isLoading={isLoading}
+        listingTitle={listing.title}
+        listingImage={listing.imageSrc}
+        pricePerNight={listing.price}
+        dateRange={dateRange}
+      />
       <div className="max-w-screen-lg mx-auto">
         <div className="flex flex-col gap-6">
           <ListingHead
             title={listing.title}
             imageSrc={listing.imageSrc}
-            imageGallery={listing.imageGallery}
+            images={listing.images || listing.imageGallery}
             locationValue={listing.locationValue}
             id={listing.id}
             currentUser={currentUser}
@@ -132,7 +158,7 @@ function ListingClient({
                 totalPrice={totalPrice}
                 onChangeDate={(value) => setDateRange(value)}
                 dateRange={dateRange}
-                onSubmit={onCreateReservation}
+                onSubmit={onReserveClick}
                 disabled={isLoading}
                 disabledDates={disableDates}
               />

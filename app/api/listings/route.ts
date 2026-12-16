@@ -14,6 +14,8 @@ export async function POST(request: Request) {
     title,
     description,
     imageSrc,
+    images,
+    listingType,
     category,
     roomCount,
     bathroomCount,
@@ -22,10 +24,12 @@ export async function POST(request: Request) {
     price,
   } = body;
 
+  const finalImage = imageSrc || (Array.isArray(images) && images[0]) || "";
+
   if (
     !title ||
     !description ||
-    !imageSrc ||
+    !finalImage ||
     !category ||
     !roomCount ||
     !bathroomCount ||
@@ -45,7 +49,9 @@ export async function POST(request: Request) {
     .insert({
       title,
       description,
-      imageSrc,
+      imageSrc: finalImage,
+      images: Array.isArray(images) && images.length > 0 ? images : [finalImage],
+      listingType: listingType || "Homes",
       category,
       roomCount,
       bathroomCount,
