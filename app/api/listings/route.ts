@@ -17,10 +17,13 @@ export async function POST(request: Request) {
     images,
     listingType,
     category,
+    propertyType,
     roomCount,
     bathroomCount,
     guestCount,
     location,
+    city,
+    amenities,
     price,
   } = body;
 
@@ -53,10 +56,16 @@ export async function POST(request: Request) {
       images: Array.isArray(images) && images.length > 0 ? images : [finalImage],
       listingType: listingType || "Homes",
       category,
+      propertyType:
+        typeof propertyType === "string" && propertyType.trim()
+          ? propertyType.trim()
+          : null,
       roomCount,
       bathroomCount,
       guestCount,
       locationValue: location.value,
+      city: typeof city === "string" && city.trim() ? city.trim() : null,
+      amenities: Array.isArray(amenities) ? amenities : [],
       price: parseInt(price, 10),
       userId: currentUser.id,
     })

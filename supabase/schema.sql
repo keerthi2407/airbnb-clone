@@ -37,10 +37,14 @@ create table if not exists public.listings (
   "imageSrc" text not null,
   "createdAt" timestamptz not null default now(),
   category text not null,
+  "propertyType" text,
   "roomCount" integer not null,
   "bathroomCount" integer not null,
   "guestCount" integer not null,
   "locationValue" text not null,
+  city text,
+  amenities text[] not null default '{}',
+  rating numeric(2,1) constraint listings_rating_range_check check (rating is null or (rating >= 0 and rating <= 5)),
   "userId" uuid not null references public.users(id) on delete cascade,
   price integer not null
 );
@@ -67,6 +71,10 @@ create table if not exists public.reviews (
 create index if not exists idx_accounts_user_id on public.accounts("userId");
 create index if not exists idx_listings_user_id on public.listings("userId");
 create index if not exists idx_listings_category on public.listings(category);
+create index if not exists idx_listings_property_type on public.listings("propertyType");
+create index if not exists idx_listings_city on public.listings(city);
+create index if not exists idx_listings_price on public.listings(price);
+create index if not exists idx_listings_amenities on public.listings using gin (amenities);
 create index if not exists idx_reservations_user_id on public.reservations("userId");
 create index if not exists idx_reservations_listing_id on public.reservations("listingId");
 create index if not exists idx_reviews_listing_id on public.reviews("listingId");

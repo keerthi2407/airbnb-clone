@@ -12,6 +12,28 @@ export interface User {
   phone?: string | null;
 }
 
+export const SUPPORTED_PROPERTY_TYPES = [
+  "Apartment",
+  "House",
+  "Villa",
+  "Cabin",
+  "Condo",
+  "Studio",
+  "Bungalow",
+  "Guesthouse",
+] as const;
+
+export const SUPPORTED_AMENITIES = [
+  "Wi-Fi",
+  "Swimming Pool",
+  "Parking",
+  "Kitchen",
+  "Air Conditioning",
+  "Workspace",
+  "TV",
+  "Washer",
+] as const;
+
 export interface Listing {
   id: string;
   title: string;
@@ -22,10 +44,14 @@ export interface Listing {
   listingType?: "Homes" | "Experiences" | "Services";
   createdAt: string;
   category: string;
+  propertyType?: string | null;
   roomCount: number;
   bathroomCount: number;
   guestCount: number;
   locationValue: string;
+  city?: string | null;
+  amenities?: string[];
+  rating?: number | null;
   userId: string;
   price: number;
 }
@@ -97,4 +123,19 @@ export interface SafeWishlist {
   name: string;
   listingIds: string[];
   createdAt: string;
+}
+
+export interface StayMatchRequest {
+  destination?: string;
+  minBudget?: number;
+  maxBudget?: number;
+  guestCount?: number;
+  propertyType?: string;
+  amenities?: string[];
+}
+
+export interface StayMatchResult extends Omit<safeListing, "userId"> {
+  matchScore: number;
+  explanation: string;
+  explanationSource: "ai" | "rule-based";
 }

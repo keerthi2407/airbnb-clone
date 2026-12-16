@@ -1,5 +1,6 @@
 "use client";
 
+import useFindoraModal from "@/hook/useFindoraModal";
 import { SafeUser } from "@/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import qs from "query-string";
@@ -7,6 +8,7 @@ import { BiGlobe } from "react-icons/bi";
 import { BsBalloon, BsBell } from "react-icons/bs";
 import { MdOutlineHomeWork } from "react-icons/md";
 import Container from "../Container";
+import FindoraLogo from "../FindoraLogo";
 import Categories from "./Categories";
 import Logo from "./Logo";
 import Search from "./Search";
@@ -24,6 +26,7 @@ const listingTabs = [
 ];
 
 function Navbar({ currentUser }: Props) {
+  const findoraModal = useFindoraModal();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -73,7 +76,20 @@ function Navbar({ currentUser }: Props) {
                   })}
                 </div>
               )}
-              <Search />
+              <div className="flex flex-row items-center gap-2 sm:gap-3">
+                <Search />
+                <button
+                  type="button"
+                  onClick={findoraModal.onOpen}
+                  aria-label="Open Findora Stay Finder"
+                  className="group relative inline-flex items-center gap-2.5 rounded-full border border-rose-300/70 bg-neutral-950 px-3.5 py-1.5 text-sm font-semibold text-white shadow-[0_0_16px_rgba(244,63,94,0.28)] hover:shadow-[0_0_22px_rgba(34,211,238,0.45)] hover:border-cyan-400/70 transition-all duration-300 cursor-pointer shrink-0"
+                >
+                  <FindoraLogo size="sm" />
+                  <span className="hidden sm:inline bg-gradient-to-r from-white via-rose-100 to-cyan-200 bg-clip-text text-transparent tracking-wide">
+                    Findora
+                  </span>
+                </button>
+              </div>
             </div>
             <UserMenu currentUser={currentUser} />
           </div>

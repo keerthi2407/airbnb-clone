@@ -1,6 +1,7 @@
 import ClientOnly from "@/components/ClientOnly";
 import Footer from "@/components/Footer";
 import ToastContainerBar from "@/components/ToastContainerBar";
+import FindoraModal from "@/components/models/FindoraModal";
 import LoginModal from "@/components/models/LoginModal";
 import RegisterModal from "@/components/models/RegisterModal";
 import RentModal from "@/components/models/RentModal";
@@ -33,6 +34,7 @@ export default async function RootLayout({
         <ClientOnly>
           <ToastContainerBar />
           <SearchModal />
+          <FindoraModal currentUser={currentUser} />
           <RegisterModal />
           <LoginModal />
           <RentModal />
