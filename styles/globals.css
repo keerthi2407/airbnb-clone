@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-[#FCD5CE] !scrollbar-thin !scrollbar-track-transparent !scrollbar-thumb-[#FF5A5F];
+    @apply bg-white !scrollbar-thin !scrollbar-track-transparent !scrollbar-thumb-[#FF5A5F];
   }
 }
 
