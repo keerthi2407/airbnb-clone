@@ -1,3 +1,4 @@
+import axios from "axios";
 import countries from "world-countries";
 import {
   Listing,
@@ -21,7 +22,7 @@ export type ValidationResult =
   | { ok: false; error: string };
 
 const MAX_GEMINI_LISTINGS = 6;
-const GEMINI_TIMEOUT_MS = 6000;
+const GEMINI_TIMEOUT_MS = 30000;
 
 function parseOptionalNumber(
   value: unknown,
@@ -384,33 +385,27 @@ export async function generateAIExplanations(
     }),
   ].join("\n");
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   try {
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
-        apiKey
-      )}`,
+    const response = await axios.post(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
-        method: "POST",
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.3,
+          responseMimeType: "application/json",
+        },
+      },
+      {
         headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.3,
-            responseMimeType: "application/json",
-          },
-        }),
+        timeout: GEMINI_TIMEOUT_MS,
       }
     );
 
-    if (!response.ok) {
-      return result;
-    }
-
-    const payload = await response.json();
+    const payload = response.data;
     const rawText: string | undefined =
       payload?.candidates?.[0]?.content?.parts?.[0]?.text;
 
@@ -434,8 +429,6 @@ export async function generateAIExplanations(
     }
   } catch {
     // Automatic fallback to rule-based explanations already populated in `result`.
-  } finally {
-    clearTimeout(timer);
   }
 
   return result;

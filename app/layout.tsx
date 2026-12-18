@@ -1,6 +1,7 @@
 import ClientOnly from "@/components/ClientOnly";
 import Footer from "@/components/Footer";
 import ToastContainerBar from "@/components/ToastContainerBar";
+import TravelChatbot from "@/components/TravelChatbot";
 import FindoraModal from "@/components/models/FindoraModal";
 import LoginModal from "@/components/models/LoginModal";
 import RegisterModal from "@/components/models/RegisterModal";
@@ -42,6 +43,9 @@ export default async function RootLayout({
         </ClientOnly>
         <div className="pb-20 pt-28">{children}</div>
         <Footer />
+        <ClientOnly>
+          <TravelChatbot />
+        </ClientOnly>
       </body>
     </html>
   );

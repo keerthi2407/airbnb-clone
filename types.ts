@@ -139,3 +139,22 @@ export interface StayMatchResult extends Omit<safeListing, "userId"> {
   explanation: string;
   explanationSource: "ai" | "rule-based";
 }
+
+export const ASSISTANT_NAMES = ["Saishh", "Kushagra", "Mayur"] as const;
+export type AssistantName = (typeof ASSISTANT_NAMES)[number];
+
+export interface ChatListingCard {
+  id: string;
+  title: string;
+  imageSrc: string;
+  city: string | null;
+  country: string;
+  category: string;
+  propertyType: string | null;
+  price: number;
+  guestCount: number;
+  roomCount: number;
+  bathroomCount: number;
+  amenities: string[];
+  rating: number | null;
+}
