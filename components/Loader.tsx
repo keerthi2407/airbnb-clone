@@ -9,32 +9,55 @@ function Loader({}: Props) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      className="h-[70vh] flex flex-col justify-center items-center overflow-hidden"
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.25 }}
+      className="h-[70vh] flex flex-col justify-center items-center overflow-hidden px-4"
     >
-      <div className="px-4 py-12">
-        <div className="rounded relative bg-white py-12">
-          <div className="rounded-full bg-indigo-100 w-[177px] h-[177px] relative flex justify-center items-center mx-auto animate-spin">
-            <svg
-              className="absolute top-0 0 left-0"
-              width={177}
-              height={177}
-              viewBox="0 0 177 177"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M169.667 88.5C173.717 88.5 177.032 85.2113 176.696 81.1755C175.457 66.2542 170.448 51.8477 162.085 39.332C152.361 24.7783 138.539 13.435 122.367 6.73666C106.196 0.0383073 88.4018 -1.71429 71.2345 1.7005C54.0672 5.11529 38.298 13.5441 25.9211 25.921C13.5441 38.298 5.1153 54.0672 1.7005 71.2345C-1.71429 88.4018 0.0383044 106.196 6.73666 122.367C13.435 138.539 24.7783 152.361 39.332 162.085C51.8477 170.448 66.2542 175.457 81.1755 176.696C85.2113 177.032 88.5 173.717 88.5 169.667V169.667C88.5 165.618 85.2089 162.373 81.1792 161.971C69.1624 160.774 57.5826 156.642 47.4795 149.891C35.3374 141.778 25.8738 130.247 20.2855 116.755C14.6971 103.264 13.2349 88.4181 16.0838 74.0955C18.9328 59.773 25.9649 46.6168 36.2909 36.2908C46.6169 25.9649 59.773 18.9328 74.0955 16.0838C88.4181 13.2349 103.264 14.6971 116.755 20.2855C130.247 25.8739 141.778 35.3375 149.891 47.4795C156.642 57.5826 160.774 69.1624 161.971 81.1793C162.373 85.209 165.618 88.5 169.667 88.5V88.5Z"
-                fill="#FF5A5F"
-              />
-            </svg>
-            <div className="div rounded-full bg-white w-[150px] h-[150px]" />
-          </div>
-          <p className="mt-6 font-medium text-gray-800 text-center animate-bounce text-xl">
-            Loading ...
-          </p>
+      <div className="flex flex-col items-center justify-center rounded-3xl border border-silver bg-pearl/90 backdrop-blur-sm px-12 py-10 shadow-sm">
+        <div className="relative flex h-24 w-24 items-center justify-center">
+          <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-powder via-pearl to-lilac border border-silver/70" />
+          <svg
+            className="h-24 w-24 animate-spin"
+            viewBox="0 0 100 100"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient
+                id="euphoria-loader-grad"
+                x1="10"
+                y1="10"
+                x2="90"
+                y2="90"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#7B92C9" />
+                <stop offset="100%" stopColor="#A77BCA" />
+              </linearGradient>
+            </defs>
+            <circle
+              cx="50"
+              cy="50"
+              r="42"
+              stroke="#D9DCE5"
+              strokeWidth="5"
+            />
+            <path
+              d="M50 8 A42 42 0 0 1 92 50"
+              stroke="url(#euphoria-loader-grad)"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span className="absolute h-3 w-3 rounded-full bg-gradient-to-r from-[#7B92C9] to-[#A77BCA] animate-pulse" />
         </div>
+        <p className="mt-5 text-lg font-semibold tracking-wide bg-gradient-to-r from-[#7B92C9] to-[#A77BCA] bg-clip-text text-transparent">
+          Loading...
+        </p>
+        <p className="mt-1 text-xs text-slate-muted">
+          Preparing your stay experience
+        </p>
       </div>
     </motion.div>
   );

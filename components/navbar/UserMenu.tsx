@@ -3,13 +3,13 @@
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import useRentModal from "@/hook/useRentModal";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 
 import { SafeUser } from "@/types";
 import { signOut } from "next-auth/react";
 import { useCallback, useState } from "react";
 import { AiOutlineMenu } from "react-icons/ai";
+import { FaUser } from "react-icons/fa";
 import Avatar from "../Avatar";
 import MenuItem from "./MenuItem";
 
@@ -49,33 +49,29 @@ function UserMenu({ currentUser }: Props) {
     <div className="relative">
       <div className="flex flex-row items-center gap-3">
         <div
-          className="hidden md:block text-sm font-semibold py-3 px-4 rounded-full hover:bg-neutral-100 transition cursor-pointer"
+          className="hidden md:block text-sm font-semibold py-3 px-4 rounded-full hover:bg-powder/50 transition cursor-pointer text-neutral-800"
           onClick={onRent}
         >
           Host on Euphoria
         </div>
         <div
           onClick={toggleOpen}
-          className="p-4 md:py-1 md:px-2 border-[1px] flex flex-row items-center gap-3 rounded-full cursor-pointer hover:shadow-md transition"
+          className="p-4 md:py-1 md:px-2 border border-silver bg-pearl flex flex-row items-center gap-3 rounded-full cursor-pointer hover:bg-powder/30 hover:shadow-sm transition text-neutral-800"
         >
           <AiOutlineMenu />
           <div className="hidden md:block">
             {currentUser ? (
               <Avatar src={currentUser?.image!} userName={currentUser?.name} />
             ) : (
-              <Image
-                className="rounded-full"
-                height="30"
-                width="30"
-                alt="Avatar"
-                src="/assets/avatar.png"
-              />
+              <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-lilac border border-silver text-pearl">
+                <FaUser size={14} />
+              </span>
             )}
           </div>
         </div>
       </div>
       {isOpen && (
-        <div className="absolute rounded-xl shadow-md w-[40vw] md:w-3/4 bg-white overflow-hidden right-0 top-12 text-sm">
+        <div className="absolute rounded-xl shadow-md border border-silver w-[40vw] md:w-3/4 bg-pearl overflow-hidden right-0 top-12 text-sm">
           <div className="flex flex-col cursor-pointer">
             {currentUser ? (
               <>

@@ -62,7 +62,7 @@ function ListingHead({
         <button
           type="button"
           onClick={handleShare}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg border border-neutral-300 hover:bg-neutral-100 transition text-sm font-medium shrink-0"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg border border-silver bg-pearl hover:bg-powder/40 transition text-sm font-medium shrink-0"
         >
           <FiShare size={16} />
           <span>Share</span>
@@ -102,7 +102,7 @@ function ListingHead({
           <button
             type="button"
             onClick={() => setShowAllPhotos(true)}
-            className="absolute bottom-4 right-4 bg-white/95 hover:bg-white text-neutral-900 px-3.5 py-2 rounded-lg border border-neutral-300 shadow-sm text-xs font-semibold flex items-center gap-2 transition"
+            className="absolute bottom-4 right-4 bg-pearl/95 hover:bg-powder/70 text-neutral-900 px-3.5 py-2 rounded-lg border border-silver shadow-sm text-xs font-semibold flex items-center gap-2 transition"
           >
             <BsGrid3X3Gap size={14} />
             <span>Show all {gallery.length} photos</span>

@@ -1,5 +1,6 @@
 import ClientOnly from "@/components/ClientOnly";
 import Footer from "@/components/Footer";
+import NavigationProgress from "@/components/NavigationProgress";
 import ToastContainerBar from "@/components/ToastContainerBar";
 import TravelChatbot from "@/components/TravelChatbot";
 import FindoraModal from "@/components/models/FindoraModal";
@@ -13,9 +14,9 @@ import "../styles/globals.css";
 import getCurrentUser from "./actions/getCurrentUser";
 
 export const metadata = {
-  title: "Euphoria",
+  title: "Euphoria - Escape. Explore. Embrace.",
   description: "Euphoria — Book unique stays and experiences",
-  icons: "/favicon.svg",
+  icons: "/favicon.png?v=4",
 };
 
 const font = Nunito({
@@ -32,7 +33,18 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={font.className}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none fixed inset-x-0 top-28 bottom-0 z-0 flex items-center justify-center overflow-hidden"
+        >
+          <img
+            src="/euphoria-bg.jpg"
+            alt=""
+            className="w-[90vw] max-w-4xl h-auto object-contain opacity-[0.15] mix-blend-multiply"
+          />
+        </div>
         <ClientOnly>
+          <NavigationProgress />
           <ToastContainerBar />
           <SearchModal />
           <FindoraModal currentUser={currentUser} />
@@ -41,8 +53,10 @@ export default async function RootLayout({
           <RentModal />
           <Navbar currentUser={currentUser} />
         </ClientOnly>
-        <div className="pb-20 pt-28">{children}</div>
-        <Footer />
+        <div className="relative z-[1] pb-20 pt-28">{children}</div>
+        <div className="relative z-[1]">
+          <Footer />
+        </div>
         <ClientOnly>
           <TravelChatbot />
         </ClientOnly>

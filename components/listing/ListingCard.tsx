@@ -93,7 +93,7 @@ function ListingCard({
       className="col-span-1 cursor-pointer group"
     >
       <div className="flex flex-col gap-1.5 w-full">
-        <div className="aspect-square w-full relative overflow-hidden rounded-2xl bg-neutral-100">
+        <div className="aspect-square w-full relative overflow-hidden rounded-2xl bg-powder/30 border border-silver/60">
           <Image
             fill
             className="object-cover h-full w-full group-hover:scale-105 transition duration-300"
@@ -106,7 +106,7 @@ function ListingCard({
                 type="button"
                 onClick={prevImage}
                 aria-label="Previous image"
-                className="opacity-0 group-hover:opacity-100 transition absolute left-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center text-neutral-800"
+                className="opacity-0 group-hover:opacity-100 transition absolute left-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-pearl/95 hover:bg-pearl shadow flex items-center justify-center text-neutral-800"
               >
                 <AiOutlineLeft size={12} />
               </button>
@@ -114,7 +114,7 @@ function ListingCard({
                 type="button"
                 onClick={nextImage}
                 aria-label="Next image"
-                className="opacity-0 group-hover:opacity-100 transition absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center text-neutral-800"
+                className="opacity-0 group-hover:opacity-100 transition absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-pearl/95 hover:bg-pearl shadow flex items-center justify-center text-neutral-800"
               >
                 <AiOutlineRight size={12} />
               </button>
@@ -123,7 +123,7 @@ function ListingCard({
                   <span
                     key={idx}
                     className={`h-1.5 w-1.5 rounded-full transition ${
-                      idx === imgIndex ? "bg-white" : "bg-white/50"
+                      idx === imgIndex ? "bg-pearl" : "bg-pearl/50"
                     }`}
                   />
                 ))}
@@ -131,7 +131,7 @@ function ListingCard({
             </>
           )}
           {isGuestFavourite && (
-            <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-neutral-900 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            <div className="absolute top-3 left-3 bg-pearl/95 backdrop-blur-sm border border-silver/70 text-neutral-900 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
               Guest favourite
             </div>
           )}

@@ -48,8 +48,8 @@ function Navbar({ currentUser }: Props) {
   };
 
   return (
-    <div className="fixed w-full bg-white z-10 shadow-sm">
-      <div className="py-3 border-b-[1px]">
+    <div className="fixed w-full bg-pearl/95 backdrop-blur-sm z-10 shadow-sm border-b border-silver/70">
+      <div className="py-3 border-b border-silver">
         <Container>
           <div className="flex flex-row items-center justify-between gap-3 md:gap-0">
             <Logo />
@@ -63,10 +63,10 @@ function Navbar({ currentUser }: Props) {
                         key={tab.label}
                         type="button"
                         onClick={() => handleTabClick(tab.label)}
-                        className={`flex items-center gap-1.5 pb-1 text-sm font-semibold border-b-2 transition ${
+                        className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-semibold border transition ${
                           isActive
-                            ? "border-neutral-900 text-neutral-900"
-                            : "border-transparent text-neutral-500 hover:text-neutral-800"
+                            ? "bg-powder/70 border-silver text-neutral-900"
+                            : "border-transparent text-slate-muted hover:text-neutral-900 hover:bg-powder/30"
                         }`}
                       >
                         <tab.icon size={16} />
@@ -82,10 +82,10 @@ function Navbar({ currentUser }: Props) {
                   type="button"
                   onClick={findoraModal.onOpen}
                   aria-label="Open Findora Stay Finder"
-                  className="group relative inline-flex items-center gap-2.5 rounded-full border border-rose-300/70 bg-neutral-950 px-3.5 py-1.5 text-sm font-semibold text-white shadow-[0_0_16px_rgba(244,63,94,0.28)] hover:shadow-[0_0_22px_rgba(34,211,238,0.45)] hover:border-cyan-400/70 transition-all duration-300 cursor-pointer shrink-0"
+                  className="group relative inline-flex items-center gap-2.5 rounded-full border border-silver bg-gradient-to-r from-powder/80 via-pearl to-lilac/80 px-3.5 py-1.5 text-sm font-semibold text-neutral-900 shadow-sm hover:from-powder hover:to-lilac transition-all duration-300 cursor-pointer shrink-0"
                 >
                   <FindoraLogo size="sm" />
-                  <span className="hidden sm:inline bg-gradient-to-r from-white via-rose-100 to-cyan-200 bg-clip-text text-transparent tracking-wide">
+                  <span className="hidden sm:inline tracking-wide text-neutral-900">
                     Findora
                   </span>
                 </button>

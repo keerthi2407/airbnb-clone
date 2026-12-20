@@ -165,14 +165,14 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
   return (
     <div
       onClick={findoraModal.onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/60 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/45 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl border border-neutral-200"
+        className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-3xl bg-pearl shadow-xl border border-silver"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-neutral-200 bg-white/95 backdrop-blur px-6 py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-silver bg-pearl/95 backdrop-blur px-6 py-4">
           <div className="flex items-center gap-3">
             <FindoraLogo size="md" />
             <div>
@@ -196,7 +196,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
         </div>
 
         {/* Body */}
-        <div className="p-6 flex flex-col gap-6 bg-neutral-50/40">
+        <div className="p-6 flex flex-col gap-6 bg-gradient-to-b from-powder/25 via-pearl to-lilac/20">
           {hasSearched && !showForm && (
             <div className="flex justify-end">
               <button
@@ -214,7 +214,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
             <form
               ref={formRef}
               onSubmit={handleSubmit}
-              className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-sm"
+              className="rounded-2xl border border-silver bg-pearl p-5 sm:p-6 shadow-sm"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Destination / City Dropdown */}
@@ -261,7 +261,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                       <FiDollarSign className="text-rose-500" size={14} />
                       <span>Budget / Night</span>
                     </label>
-                    <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+                    <span className="rounded-full bg-powder/70 px-2.5 py-0.5 text-xs font-bold text-neutral-800">
                       ${minBudget} –{" "}
                       {maxBudget >= BUDGET_CEILING
                         ? `$${BUDGET_CEILING}+`
@@ -386,8 +386,8 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                         aria-pressed={active}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
                           active
-                            ? "border-rose-500 bg-rose-500 text-white shadow-sm"
-                            : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400 hover:bg-white"
+                            ? "border-slate-muted bg-powder text-neutral-900 shadow-sm"
+                            : "border-silver bg-pearl text-neutral-700 hover:bg-powder/40"
                         } disabled:opacity-60`}
                       >
                         {active && <BsCheckLg size={11} />}
@@ -429,7 +429,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-rose-600 transition disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-6 py-2.5 text-sm font-bold text-pearl shadow-sm hover:bg-neutral-800 transition disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     <BsStars size={15} />
                     <span>{isLoading ? "Finding stays..." : "Find My Stay"}</span>

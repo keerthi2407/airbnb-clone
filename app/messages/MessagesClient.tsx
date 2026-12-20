@@ -112,8 +112,8 @@ function MessagesClient({ currentUser }: Props) {
     <Container>
       <div className="pt-8">
         <Heading title="Messages" subtitle="Chat with hosts and guests" />
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 border rounded-2xl overflow-hidden min-h-[55vh] bg-white">
-          <div className="border-r bg-neutral-50 p-4 flex flex-col gap-2">
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 border border-silver rounded-2xl overflow-hidden min-h-[55vh] bg-pearl shadow-sm">
+          <div className="border-r border-silver bg-powder/25 p-4 flex flex-col gap-2">
             <p className="text-xs font-semibold uppercase text-neutral-500 mb-2">
               Conversations
             </p>
@@ -130,8 +130,8 @@ function MessagesClient({ currentUser }: Props) {
                   onClick={() => setSelectedPartnerId(p.id)}
                   className={`flex items-center gap-3 p-3 rounded-xl text-left transition ${
                     activePartnerId === p.id
-                      ? "bg-white shadow-sm border border-neutral-200"
-                      : "hover:bg-neutral-100"
+                      ? "bg-pearl shadow-sm border border-silver"
+                      : "hover:bg-powder/40"
                   }`}
                 >
                   <Avatar src={p.image} userName={p.name} />
@@ -157,8 +157,8 @@ function MessagesClient({ currentUser }: Props) {
                       key={msg.id}
                       className={`flex flex-col max-w-[75%] rounded-2xl px-4 py-2.5 text-sm ${
                         isMine
-                          ? "self-end bg-neutral-900 text-white"
-                          : "self-start bg-neutral-100 text-neutral-900"
+                          ? "self-end bg-powder text-neutral-900 border border-silver"
+                          : "self-start bg-lilac/60 text-neutral-900"
                       }`}
                     >
                       <p>{msg.content}</p>

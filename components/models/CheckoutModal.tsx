@@ -63,7 +63,7 @@ function CheckoutModal({
 
   const bodyContent = (
     <div className="flex flex-col gap-5">
-      <div className="flex items-center gap-3 p-3 border rounded-xl bg-neutral-50">
+      <div className="flex items-center gap-3 p-3 border border-silver rounded-xl bg-powder/25">
         <div className="relative h-16 w-20 rounded-lg overflow-hidden shrink-0">
           <Image
             src={listingImage}
@@ -112,8 +112,8 @@ function CheckoutModal({
             onClick={() => setPaymentMethod(method.id)}
             className={`flex items-center gap-3 p-3 rounded-xl border text-left text-sm transition ${
               paymentMethod === method.id
-                ? "border-neutral-900 bg-neutral-50 font-semibold"
-                : "border-neutral-200 hover:border-neutral-400"
+                ? "border-slate-muted bg-powder/50 font-semibold"
+                : "border-silver bg-pearl hover:bg-powder/25"
             }`}
           >
             <method.icon size={20} className="text-rose-500 shrink-0" />

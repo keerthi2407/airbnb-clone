@@ -10,7 +10,7 @@ type Props = {
 function MenuItem({ onClick, label }: Props) {
   return (
     <div
-      className=" px-4 py-3 hover:bg-neutral-100 transition font-semibold"
+      className="px-4 py-3 hover:bg-powder/50 transition font-semibold text-neutral-800"
       onClick={onClick}
     >
       {label}

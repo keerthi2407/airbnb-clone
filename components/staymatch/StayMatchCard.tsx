@@ -37,17 +37,17 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
         onSelect?.();
         router.push(`/listings/${data.id}`);
       }}
-      className="col-span-1 cursor-pointer group flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-3 shadow-sm hover:shadow-md transition"
+      className="col-span-1 cursor-pointer group flex flex-col justify-between rounded-2xl border border-silver bg-pearl p-3 shadow-sm hover:shadow-md transition"
     >
       <div className="flex flex-col gap-2.5 w-full">
-        <div className="aspect-square w-full relative overflow-hidden rounded-xl bg-neutral-100">
+        <div className="aspect-square w-full relative overflow-hidden rounded-xl bg-powder/30">
           <Image
             fill
             className="object-cover h-full w-full group-hover:scale-105 transition duration-300"
             src={data.imageSrc}
             alt={data.title}
           />
-          <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-rose-500 px-3 py-1 text-xs font-bold text-white shadow">
+          <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-powder/95 border border-silver px-3 py-1 text-xs font-bold text-neutral-900 shadow-sm">
             <BsStars size={13} />
             <span>{data.matchScore}% Match</span>
           </div>
@@ -62,7 +62,7 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
           </div>
           {data.rating !== null && data.rating !== undefined && (
             <div className="flex items-center gap-1 text-sm font-medium text-neutral-800 shrink-0">
-              <AiFillStar className="text-rose-500" size={15} />
+              <AiFillStar className="text-slate-muted" size={15} />
               <span>{Number(data.rating).toFixed(1)}</span>
             </div>
           )}
@@ -78,7 +78,7 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
             {data.guestCount} {data.guestCount === 1 ? "guest" : "guests"}
           </span>
           {data.propertyType && (
-            <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 font-medium text-neutral-700">
+            <span className="rounded-full bg-powder/60 px-2.5 py-0.5 font-medium text-neutral-800">
               {data.propertyType}
             </span>
           )}
@@ -89,13 +89,13 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
             {visibleAmenities.map((amenity) => (
               <span
                 key={amenity}
-                className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] text-neutral-600"
+                className="rounded-md border border-silver bg-powder/30 px-2 py-0.5 text-[11px] text-neutral-700"
               >
                 {amenity}
               </span>
             ))}
             {extraAmenitiesCount > 0 && (
-              <span className="rounded-md border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] text-neutral-500">
+              <span className="rounded-md border border-silver bg-lilac/40 px-2 py-0.5 text-[11px] text-slate-muted">
                 +{extraAmenitiesCount} more
               </span>
             )}
@@ -103,13 +103,13 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
         )}
 
         {data.explanation && (
-          <p className="mt-1 rounded-xl bg-rose-50/70 border border-rose-100 p-2.5 text-xs leading-relaxed text-neutral-700">
+          <p className="mt-1 rounded-xl bg-lilac/40 border border-silver p-2.5 text-xs leading-relaxed text-neutral-700">
             {data.explanation}
           </p>
         )}
       </div>
 
-      <div className="mt-3 pt-2 border-t border-neutral-100 flex items-baseline gap-1">
+      <div className="mt-3 pt-2 border-t border-silver flex items-baseline gap-1">
         <span className="font-semibold text-neutral-900">${data.price}</span>
         <span className="text-xs font-light text-neutral-500">/ night</span>
       </div>

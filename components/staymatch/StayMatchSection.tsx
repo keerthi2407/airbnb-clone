@@ -149,12 +149,12 @@ function StayMatchSection({ currentUser, availableCities = [] }: Props) {
     ((maxBudget - BUDGET_FLOOR) / (BUDGET_CEILING - BUDGET_FLOOR)) * 100;
 
   return (
-    <section className="border-t border-neutral-200 bg-gradient-to-b from-rose-50/50 via-neutral-50/60 to-white py-14 mt-12">
+    <section className="border-t border-silver bg-gradient-to-b from-powder/35 via-pearl to-lilac/25 py-14 mt-12">
       <Container>
         <div className="flex flex-col gap-7">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
-              <div className="inline-flex items-center gap-1.5 self-start rounded-full bg-rose-100/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-rose-600">
+              <div className="inline-flex items-center gap-1.5 self-start rounded-full bg-lilac/70 border border-silver px-3 py-1 text-xs font-bold uppercase tracking-wider text-neutral-800">
                 <BsStars size={13} />
                 <span>Findora</span>
               </div>
@@ -170,7 +170,7 @@ function StayMatchSection({ currentUser, availableCities = [] }: Props) {
               <button
                 type="button"
                 onClick={handleEditPreferences}
-                className="inline-flex items-center gap-2 self-start sm:self-auto rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm hover:bg-neutral-100 transition"
+                className="inline-flex items-center gap-2 self-start sm:self-auto rounded-xl border border-silver bg-pearl px-4 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm hover:bg-powder/40 transition"
               >
                 <BsSliders size={14} />
                 <span>Edit Preferences</span>
@@ -182,7 +182,7 @@ function StayMatchSection({ currentUser, availableCities = [] }: Props) {
             <form
               ref={formRef}
               onSubmit={handleSubmit}
-              className="rounded-3xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-md shadow-neutral-200/50"
+              className="rounded-3xl border border-silver bg-pearl p-6 sm:p-8 shadow-sm"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                 {/* Destination / City Dropdown */}
@@ -229,7 +229,7 @@ function StayMatchSection({ currentUser, availableCities = [] }: Props) {
                       <FiDollarSign className="text-rose-500" size={14} />
                       <span>Budget / Night</span>
                     </label>
-                    <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-600">
+                    <span className="rounded-full bg-powder/70 px-2.5 py-0.5 text-xs font-bold text-neutral-800">
                       ${minBudget} –{" "}
                       {maxBudget >= BUDGET_CEILING
                         ? `$${BUDGET_CEILING}+`
@@ -354,8 +354,8 @@ function StayMatchSection({ currentUser, availableCities = [] }: Props) {
                         aria-pressed={active}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition ${
                           active
-                            ? "border-rose-500 bg-rose-500 text-white shadow-sm"
-                            : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400 hover:bg-white"
+                            ? "border-slate-muted bg-powder text-neutral-900 shadow-sm"
+                            : "border-silver bg-pearl text-neutral-700 hover:bg-powder/40"
                         } disabled:opacity-60`}
                       >
                         {active && <BsCheckLg size={11} />}
@@ -369,7 +369,7 @@ function StayMatchSection({ currentUser, availableCities = [] }: Props) {
               {error && (
                 <div
                   role="alert"
-                  className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                  className="mt-5 rounded-xl border border-silver bg-lilac/40 px-4 py-3 text-sm text-neutral-800"
                 >
                   {error}
                 </div>
@@ -397,7 +397,7 @@ function StayMatchSection({ currentUser, availableCities = [] }: Props) {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-500 px-7 py-3 text-sm font-bold text-white shadow-sm hover:bg-rose-600 transition disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-7 py-3 text-sm font-bold text-pearl shadow-sm hover:bg-neutral-800 transition disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     <BsStars size={15} />
                     <span>{isLoading ? "Finding stays..." : "Find My Stay"}</span>

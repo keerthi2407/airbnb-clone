@@ -52,7 +52,7 @@ function ProfileClient({ currentUser }: Props) {
       <div className="pt-8 max-w-3xl mx-auto">
         <Heading title="My Profile" subtitle="Manage your Euphoria account" />
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="border rounded-2xl p-6 flex flex-col items-center text-center gap-3 bg-white shadow-sm h-fit">
+          <div className="border border-silver rounded-2xl p-6 flex flex-col items-center text-center gap-3 bg-pearl shadow-sm h-fit">
             <Avatar src={currentUser.image} userName={name || currentUser.name} />
             <div>
               <p className="font-bold text-lg">{name || currentUser.name}</p>
@@ -69,7 +69,7 @@ function ProfileClient({ currentUser }: Props) {
 
           <form
             onSubmit={handleSave}
-            className="md:col-span-2 border rounded-2xl p-6 flex flex-col gap-5 bg-white shadow-sm"
+            className="md:col-span-2 border border-silver rounded-2xl p-6 flex flex-col gap-5 bg-pearl shadow-sm"
           >
             <div>
               <label className="block text-sm font-semibold mb-1.5">

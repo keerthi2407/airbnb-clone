@@ -84,7 +84,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
 
       <form
         onSubmit={handleSubmit}
-        className="border rounded-xl p-4 flex flex-col gap-4 bg-neutral-50"
+        className="border border-silver rounded-xl p-4 flex flex-col gap-4 bg-powder/25"
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
           <span className="font-semibold text-sm">Leave a review</span>
@@ -116,7 +116,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
               ? "Share your experience about this stay..."
               : "Log in to leave a review..."
           }
-          className="w-full rounded-lg border border-neutral-300 bg-white p-3 text-sm outline-none focus:border-black transition"
+          className="w-full rounded-lg border border-silver bg-pearl p-3 text-sm outline-none focus:border-slate-muted transition"
         />
         <div className="w-40">
           <Button
@@ -133,7 +133,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
           {reviews.map((review) => (
             <div
               key={review.id}
-              className="border rounded-xl p-4 flex flex-col gap-3 bg-white"
+              className="border border-silver rounded-xl p-4 flex flex-col gap-3 bg-pearl"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">

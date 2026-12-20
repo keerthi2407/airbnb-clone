@@ -101,8 +101,8 @@ function FavoritesClient({ listings, currentUser }: Props) {
             onClick={() => setActiveWishlistId("all")}
             className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition shrink-0 ${
               activeWishlistId === "all"
-                ? "bg-neutral-900 text-white border-neutral-900"
-                : "bg-white text-neutral-700 border-neutral-300"
+                ? "bg-powder text-neutral-900 border-slate-muted"
+                : "bg-pearl text-neutral-700 border-silver hover:bg-powder/35"
             }`}
           >
             All Favorites ({listings.length})
@@ -114,8 +114,8 @@ function FavoritesClient({ listings, currentUser }: Props) {
               onClick={() => setActiveWishlistId(w.id)}
               className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition shrink-0 ${
                 activeWishlistId === w.id
-                  ? "bg-neutral-900 text-white border-neutral-900"
-                  : "bg-white text-neutral-700 border-neutral-300"
+                  ? "bg-powder text-neutral-900 border-slate-muted"
+                  : "bg-pearl text-neutral-700 border-silver hover:bg-powder/35"
               }`}
             >
               {w.name} ({w.listingIds.length})
@@ -136,7 +136,7 @@ function FavoritesClient({ listings, currentUser }: Props) {
                       handleToggleInWishlist(e.target.value, listing.id);
                     }
                   }}
-                  className="text-xs border border-neutral-300 rounded-lg px-2.5 py-1.5 bg-white text-neutral-700 outline-none"
+                  className="text-xs border border-silver rounded-lg px-2.5 py-1.5 bg-pearl text-neutral-700 outline-none"
                 >
                   <option value="">+ Add / remove from collection</option>
                   {wishlists.map((w) => (

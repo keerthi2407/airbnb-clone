@@ -41,7 +41,7 @@ function ListingCarouselSection({
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-neutral-900 flex items-center gap-2">
           <span>{title}</span>
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-neutral-100 text-xs">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-powder/70 text-neutral-800 text-xs">
             →
           </span>
         </h2>
@@ -50,7 +50,7 @@ function ListingCarouselSection({
             type="button"
             onClick={() => scrollBy(-500)}
             aria-label="Scroll left"
-            className="h-8 w-8 rounded-full border border-neutral-300 flex items-center justify-center hover:shadow-sm transition bg-white"
+            className="h-8 w-8 rounded-full border border-silver flex items-center justify-center hover:bg-powder/40 hover:shadow-sm transition bg-pearl"
           >
             <AiOutlineLeft size={14} />
           </button>
@@ -58,7 +58,7 @@ function ListingCarouselSection({
             type="button"
             onClick={() => scrollBy(500)}
             aria-label="Scroll right"
-            className="h-8 w-8 rounded-full border border-neutral-300 flex items-center justify-center hover:shadow-sm transition bg-white"
+            className="h-8 w-8 rounded-full border border-silver flex items-center justify-center hover:bg-powder/40 hover:shadow-sm transition bg-pearl"
           >
             <AiOutlineRight size={14} />
           </button>
@@ -162,7 +162,7 @@ function HomeClient({ listings, currentUser }: Props) {
               placeholder="Min ₹"
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
-              className="w-24 text-xs border border-neutral-300 rounded-full px-3 py-1.5 bg-white outline-none focus:border-black"
+              className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted focus:bg-powder/25 transition"
             />
             <input
               type="number"
@@ -170,15 +170,15 @@ function HomeClient({ listings, currentUser }: Props) {
               placeholder="Max ₹"
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-24 text-xs border border-neutral-300 rounded-full px-3 py-1.5 bg-white outline-none focus:border-black"
+              className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted focus:bg-powder/25 transition"
             />
             <button
               type="button"
               onClick={() => setOnlyFavourite((prev) => !prev)}
               className={`text-xs font-medium px-3 py-1.5 rounded-full border transition ${
                 onlyFavourite
-                  ? "bg-neutral-900 text-white border-neutral-900"
-                  : "bg-white text-neutral-700 border-neutral-300 hover:border-black"
+                  ? "bg-powder text-neutral-900 border-slate-muted"
+                  : "bg-pearl text-neutral-700 border-silver hover:bg-powder/40"
               }`}
             >
               Guest favourite
@@ -191,21 +191,21 @@ function HomeClient({ listings, currentUser }: Props) {
                   setMaxPrice("");
                   setOnlyFavourite(false);
                 }}
-                className="text-xs text-rose-500 font-semibold hover:underline px-2"
+                className="text-xs text-slate-muted font-semibold hover:text-neutral-900 hover:underline px-2"
               >
                 Clear
               </button>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <label htmlFor="sort-select" className="text-sm text-neutral-500">
+            <label htmlFor="sort-select" className="text-sm text-slate-muted">
               Sort by:
             </label>
             <select
               id="sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="text-sm border border-neutral-300 rounded-lg px-3 py-1.5 bg-white outline-none focus:border-black cursor-pointer"
+              className="text-sm border border-silver rounded-lg px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted cursor-pointer"
             >
               <option value="newest">Featured</option>
               <option value="price_asc">Price: Low to High</option>
@@ -243,7 +243,7 @@ function HomeClient({ listings, currentUser }: Props) {
               items={suggested}
               currentUser={currentUser}
             />
-            <section className="flex flex-col gap-4 pt-2 border-t border-neutral-200">
+            <section className="flex flex-col gap-4 pt-2 border-t border-silver">
               <h2 className="text-xl font-bold text-neutral-900">
                 All destinations ({sortedListings.length})
               </h2>

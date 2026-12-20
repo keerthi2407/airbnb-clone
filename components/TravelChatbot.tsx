@@ -160,19 +160,19 @@ function TravelChatbot() {
         <div
           role="dialog"
           aria-label={`${assistantName} - Euphoria AI Assistant`}
-          className="flex h-[540px] max-h-[82vh] w-[calc(100vw-2.5rem)] sm:w-[390px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+          className="flex h-[540px] max-h-[82vh] w-[calc(100vw-2.5rem)] sm:w-[390px] flex-col overflow-hidden rounded-2xl border border-silver bg-pearl shadow-xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between bg-gradient-to-r from-rose-500 to-pink-600 px-4 py-3.5 text-white">
+          <div className="flex items-center justify-between border-b border-silver bg-gradient-to-r from-powder via-pearl to-lilac px-4 py-3.5 text-neutral-900">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-pearl/80 border border-silver">
                 <BsStars size={16} />
               </div>
               <div>
                 <h3 className="text-sm font-bold leading-tight">
                   {assistantName}
                 </h3>
-                <p className="text-[11px] text-rose-100">
+                <p className="text-[11px] text-slate-muted">
                   Euphoria AI Travel Assistant
                 </p>
               </div>
@@ -183,7 +183,7 @@ function TravelChatbot() {
                 onClick={handleClear}
                 title="Start new conversation"
                 aria-label="Start new conversation"
-                className="rounded-full p-1.5 text-white/90 hover:bg-white/20 transition"
+                className="rounded-full p-1.5 text-neutral-700 hover:bg-powder/60 transition"
               >
                 <FiRotateCcw size={15} />
               </button>
@@ -191,7 +191,7 @@ function TravelChatbot() {
                 type="button"
                 onClick={() => setIsOpen(false)}
                 aria-label="Close travel chat"
-                className="rounded-full p-1.5 text-white/90 hover:bg-white/20 transition"
+                className="rounded-full p-1.5 text-neutral-700 hover:bg-powder/60 transition"
               >
                 <IoMdClose size={18} />
               </button>
@@ -199,7 +199,7 @@ function TravelChatbot() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto bg-neutral-50/70 p-4 space-y-3">
+          <div className="flex-1 overflow-y-auto bg-pearl p-4 space-y-3">
             {messages.map((msg) => {
               const isUser = msg.role === "user";
               return (
@@ -210,8 +210,8 @@ function TravelChatbot() {
                     <div
                       className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                         isUser
-                          ? "rounded-br-sm bg-rose-500 text-white shadow-sm"
-                          : "rounded-bl-sm border border-neutral-200 bg-white text-neutral-800 shadow-sm"
+                          ? "rounded-br-sm bg-powder border border-silver text-neutral-900 shadow-sm"
+                          : "rounded-bl-sm border border-silver bg-lilac/35 text-neutral-800 shadow-sm"
                       }`}
                     >
                       {msg.content}
@@ -336,7 +336,7 @@ function TravelChatbot() {
           {/* Input */}
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t border-neutral-200 bg-white p-3"
+            className="flex items-center gap-2 border-t border-silver bg-gradient-to-r from-powder via-pearl to-lilac p-3"
           >
             <input
               ref={inputRef}
@@ -346,13 +346,13 @@ function TravelChatbot() {
               placeholder={`Ask ${assistantName} about stays or destinations...`}
               maxLength={1000}
               disabled={isLoading}
-              className="flex-1 rounded-full border border-neutral-300 bg-neutral-50 px-4 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-rose-500 focus:bg-white focus:outline-none disabled:opacity-60"
+              className="flex-1 rounded-full border border-silver bg-pearl/90 px-4 py-2 text-sm text-neutral-900 placeholder:text-slate-muted focus:border-slate-muted focus:bg-pearl focus:outline-none disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
               aria-label="Send message"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500 text-white hover:bg-rose-600 transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-pearl hover:bg-neutral-800 transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
             >
               <FiSend size={15} />
             </button>
@@ -365,7 +365,7 @@ function TravelChatbot() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Close travel assistant" : "Open travel assistant"}
-        className="flex items-center gap-2 rounded-full bg-rose-500 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-rose-600 hover:shadow-xl transition cursor-pointer"
+        className="flex items-center gap-2 rounded-full border border-silver bg-gradient-to-r from-powder to-lilac px-4 py-3 text-sm font-semibold text-neutral-900 shadow-md hover:shadow-lg transition cursor-pointer"
       >
         {isOpen ? <IoMdClose size={18} /> : <BsChatDotsFill size={17} />}
         <span className="hidden sm:inline">

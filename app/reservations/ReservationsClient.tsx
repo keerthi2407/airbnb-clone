@@ -67,28 +67,28 @@ function ReservationsClient({ reservations, currentUser }: Props) {
         subtitle="Track bookings and earnings on your properties"
       />
       <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="border rounded-2xl p-4 bg-white shadow-sm">
-          <p className="text-xs text-neutral-500 font-medium">Total Earnings</p>
+        <div className="border border-silver rounded-2xl p-4 bg-pearl shadow-sm">
+          <p className="text-xs text-slate-muted font-medium">Total Earnings</p>
           <p className="text-2xl font-bold text-neutral-900 mt-1">
             ₹{stats.totalEarnings.toLocaleString("en-IN")}
           </p>
         </div>
-        <div className="border rounded-2xl p-4 bg-white shadow-sm">
-          <p className="text-xs text-neutral-500 font-medium">Total Bookings</p>
+        <div className="border border-silver rounded-2xl p-4 bg-powder/35 shadow-sm">
+          <p className="text-xs text-slate-muted font-medium">Total Bookings</p>
           <p className="text-2xl font-bold text-neutral-900 mt-1">
             {stats.totalBookings}
           </p>
         </div>
-        <div className="border rounded-2xl p-4 bg-white shadow-sm">
-          <p className="text-xs text-neutral-500 font-medium">
+        <div className="border border-silver rounded-2xl p-4 bg-lilac/35 shadow-sm">
+          <p className="text-xs text-slate-muted font-medium">
             Upcoming Check-ins
           </p>
-          <p className="text-2xl font-bold text-emerald-600 mt-1">
+          <p className="text-2xl font-bold text-emerald-700 mt-1">
             {stats.upcomingCount}
           </p>
         </div>
-        <div className="border rounded-2xl p-4 bg-white shadow-sm">
-          <p className="text-xs text-neutral-500 font-medium">
+        <div className="border border-silver rounded-2xl p-4 bg-pearl shadow-sm">
+          <p className="text-xs text-slate-muted font-medium">
             Avg. Booking Value
           </p>
           <p className="text-2xl font-bold text-neutral-900 mt-1">

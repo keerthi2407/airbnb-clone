@@ -63,7 +63,7 @@ function ListingInfo({
                   )}`
                 )
               }
-              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-neutral-300 hover:bg-neutral-100 transition text-sm font-semibold"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border border-silver bg-pearl hover:bg-powder/40 transition text-sm font-semibold"
             >
               <AiOutlineMessage size={16} />
               <span>Message Host</span>

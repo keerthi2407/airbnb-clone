@@ -140,8 +140,8 @@ function RentModal({}: Props) {
             onClick={() => setCustomValue("listingType", type)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
               listingType === type
-                ? "bg-neutral-900 text-white border-neutral-900"
-                : "bg-white text-neutral-700 border-neutral-300"
+                ? "bg-powder text-neutral-900 border-slate-muted"
+                : "bg-pearl text-neutral-700 border-silver hover:bg-powder/30"
             }`}
           >
             {type}
@@ -152,7 +152,7 @@ function RentModal({}: Props) {
         title="Which of these best describes your place?"
         subtitle="Pick a category"
       />
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto scrollbar-thin scrollbar-thumb-[#FF5A5F]">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto scrollbar-thin scrollbar-thumb-[#8D91A8]">
         {categories.map((item, index) => (
           <div key={index} className="col-span-1">
             <CategoryInput

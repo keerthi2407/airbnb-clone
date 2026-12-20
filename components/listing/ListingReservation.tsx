@@ -34,7 +34,7 @@ function ListingReservation({
       : 1;
 
   return (
-    <div className="bg-white rounded-xl border-[1px] border-neutral-200 overflow-hidden">
+    <div className="bg-pearl rounded-xl border border-silver overflow-hidden shadow-sm">
       <div className="flex flex-row items-center gap-1 p-4">
         <div className="flex items-baseline gap-1 text-2xl font-semibold">
           <span>₹ {price.toLocaleString("en-IN")}</span>

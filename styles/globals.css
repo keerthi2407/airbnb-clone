@@ -2,9 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --euphoria-pearl: #F7F6F3;
+  --euphoria-powder: #DCE8F1;
+  --euphoria-lilac: #E6E0EE;
+  --euphoria-silver: #D9DCE5;
+  --euphoria-slate: #8D91A8;
+}
+
 @layer base {
+  html,
   body {
-    @apply bg-white !scrollbar-thin !scrollbar-track-transparent !scrollbar-thumb-[#FF5A5F];
+    background-color: var(--euphoria-pearl);
+  }
+
+  body {
+    @apply bg-[#F7F6F3] text-neutral-900 !scrollbar-thin !scrollbar-track-transparent !scrollbar-thumb-[#8D91A8];
   }
 }
 

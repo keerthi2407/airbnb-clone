@@ -13,14 +13,9 @@ function FindoraLogo({ size = "sm" }: Props) {
 
   return (
     <span className={`relative inline-flex ${boxSize} items-center justify-center shrink-0`}>
-      {/* Outer technical neon glow */}
+      {/* Subtle Powder Blue / Soft Lilac badge */}
       <span
-        aria-hidden="true"
-        className="absolute inset-0 rounded-full bg-gradient-to-tr from-rose-500 via-fuchsia-500 to-cyan-400 opacity-75 blur-[5px] animate-pulse"
-      />
-      {/* Precision dark-tech badge */}
-      <span
-        className={`relative flex ${boxSize} items-center justify-center rounded-full bg-neutral-950 ring-1 ring-white/30 shadow-[0_0_14px_rgba(244,63,94,0.65)]`}
+        className={`relative flex ${boxSize} items-center justify-center rounded-full bg-gradient-to-tr from-powder via-pearl to-lilac border border-silver shadow-sm`}
       >
         <svg
           width={svgSize}
@@ -32,9 +27,8 @@ function FindoraLogo({ size = "sm" }: Props) {
         >
           <defs>
             <linearGradient id="findora-tech-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#22D3EE" />
-              <stop offset="50%" stopColor="#F43F5E" />
-              <stop offset="100%" stopColor="#E879F9" />
+              <stop offset="0%" stopColor="#5C7699" />
+              <stop offset="100%" stopColor="#8D91A8" />
             </linearGradient>
           </defs>
           {/* Outer hexagonal/orbital circuit ring */}
@@ -52,12 +46,12 @@ function FindoraLogo({ size = "sm" }: Props) {
             strokeLinecap="round"
             opacity="0.85"
           />
-          {/* Glowing AI core spark */}
+          {/* AI core spark */}
           <path
             d="M12 7.2L13.3 10.7L16.8 12L13.3 13.3L12 16.8L10.7 13.3L7.2 12L10.7 10.7L12 7.2Z"
-            fill="#FFFFFF"
+            fill="#475569"
           />
-          <circle cx="12" cy="12" r="1.4" fill="#22D3EE" />
+          <circle cx="12" cy="12" r="1.4" fill="#DCE8F1" />
         </svg>
       </span>
     </span>
