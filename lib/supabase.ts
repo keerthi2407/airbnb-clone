@@ -23,6 +23,10 @@ export function getSupabase(): SupabaseClient {
       persistSession: false,
       autoRefreshToken: false,
     },
+    realtime: {
+      transport:
+        typeof WebSocket !== "undefined" ? WebSocket : (class {} as any),
+    },
   });
 
   return client;

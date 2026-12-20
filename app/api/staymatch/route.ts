@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DEMO_LISTINGS } from "@/lib/demoListings";
 import { getSupabase } from "@/lib/supabase";
 import {
   CountryMatchResult,
@@ -81,11 +82,35 @@ export async function POST(request: Request) {
 
     const { data, error } = await query;
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    let listings: Listing[] = [];
+    if (!error && data && data.length > 0) {
+      listings = data as Listing[];
+    } else {
+      listings = (DEMO_LISTINGS as unknown as Listing[]).filter((item) => {
+        if (prefs.destination) {
+          const dest = prefs.destination.toLowerCase();
+          const matchCountry =
+            countryMatch?.allCodes.includes(item.locationValue) ?? false;
+          const matchTitle = item.title.toLowerCase().includes(dest);
+          const matchDesc = item.description.toLowerCase().includes(dest);
+          if (!matchCountry && !matchTitle && !matchDesc) return false;
+        }
+        if (prefs.minBudget !== undefined && item.price < prefs.minBudget) {
+          return false;
+        }
+        if (prefs.maxBudget !== undefined && item.price > prefs.maxBudget) {
+          return false;
+        }
+        if (
+          prefs.guestCount !== undefined &&
+          item.guestCount < prefs.guestCount
+        ) {
+          return false;
+        }
+        return true;
+      });
     }
 
-    const listings = (data || []) as Listing[];
     if (listings.length === 0) {
       return NextResponse.json({ results: [] });
     }

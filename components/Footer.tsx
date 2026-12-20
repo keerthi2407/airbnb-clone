@@ -22,7 +22,6 @@ function Footer({}: Props) {
     <ClientOnly>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-y-10 px-8 md:px-32 py-14 border-t border-silver bg-gradient-to-b from-pearl via-powder/35 to-lilac/40 text-neutral-700">
         {footerColumns}
-        <p className="text-sm text-slate-muted">India · ₹ INR</p>
       </div>
     </ClientOnly>
   );

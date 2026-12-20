@@ -1,16 +1,10 @@
 "use client";
 
 import { SafeUser, safeListing } from "@/types";
-import dynamic from "next/dynamic";
 import React, { useMemo, useRef, useState } from "react";
 import { AiOutlineLeft, AiOutlineRight } from "react-icons/ai";
-import { BsListUl, BsMap } from "react-icons/bs";
 import Container from "./Container";
 import ListingCard from "./listing/ListingCard";
-
-const ListingsMap = dynamic(() => import("./ListingsMap"), {
-  ssr: false,
-});
 
 type SortOption = "newest" | "price_asc" | "price_desc";
 
@@ -82,7 +76,6 @@ function ListingCarouselSection({
 }
 
 function HomeClient({ listings, currentUser }: Props) {
-  const [showMap, setShowMap] = useState(false);
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -214,9 +207,7 @@ function HomeClient({ listings, currentUser }: Props) {
           </div>
         </div>
 
-        {showMap ? (
-          <ListingsMap listings={sortedListings} />
-        ) : hasSections ? (
+        {hasSections ? (
           <div className="flex flex-col gap-10">
             <ListingCarouselSection
               title="Recommended for you"
@@ -269,26 +260,6 @@ function HomeClient({ listings, currentUser }: Props) {
             ))}
           </div>
         )}
-      </div>
-
-      <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-20">
-        <button
-          type="button"
-          onClick={() => setShowMap((prev) => !prev)}
-          className="flex items-center gap-2 bg-neutral-900 hover:bg-neutral-800 text-white px-5 py-3 rounded-full shadow-lg transition font-semibold text-sm hover:scale-105"
-        >
-          {showMap ? (
-            <>
-              <span>Show list</span>
-              <BsListUl size={16} />
-            </>
-          ) : (
-            <>
-              <span>Show map</span>
-              <BsMap size={16} />
-            </>
-          )}
-        </button>
       </div>
     </Container>
   );
