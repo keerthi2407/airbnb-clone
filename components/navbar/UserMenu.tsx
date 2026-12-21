@@ -59,9 +59,16 @@ function UserMenu({ currentUser }: Props) {
           className="p-4 md:py-1 md:px-2 border border-silver bg-pearl flex flex-row items-center gap-3 rounded-full cursor-pointer hover:bg-powder/30 hover:shadow-sm transition text-neutral-800"
         >
           <AiOutlineMenu />
-          <div className="hidden md:block">
+          <div className="hidden md:flex items-center gap-2">
             {currentUser ? (
-              <Avatar src={currentUser?.image!} userName={currentUser?.name} />
+              <>
+                <Avatar src={currentUser?.image!} userName={currentUser?.name} />
+                {currentUser?.name && (
+                  <span className="text-xs font-semibold text-neutral-800 max-w-[100px] truncate pr-1">
+                    {currentUser.name.split(" ")[0]}
+                  </span>
+                )}
+              </>
             ) : (
               <span className="flex h-[30px] w-[30px] items-center justify-center rounded-full bg-lilac border border-silver text-pearl">
                 <FaUser size={14} />
@@ -75,6 +82,14 @@ function UserMenu({ currentUser }: Props) {
           <div className="flex flex-col cursor-pointer">
             {currentUser ? (
               <>
+                <div className="px-4 py-3 border-b border-silver/60 bg-white/60">
+                  <p className="font-bold text-xs text-neutral-900 truncate">
+                    {currentUser.name || "Euphoria User"}
+                  </p>
+                  <p className="text-[11px] text-neutral-500 truncate">
+                    {currentUser.email}
+                  </p>
+                </div>
                 <MenuItem
                   onClick={() => navigateTo("/trips")}
                   label="My trips"
