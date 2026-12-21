@@ -1,6 +1,8 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
+import { getDemoListingById } from "@/lib/demoListings";
 import { getSupabase } from "@/lib/supabase";
 import { differenceInCalendarDays } from "date-fns";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
@@ -24,6 +26,46 @@ export async function POST(request: Request) {
   const end = new Date(endDate);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end < start) {
     return NextResponse.json({ error: "Invalid date range" }, { status: 400 });
+  }
+
+  const dayCount = Math.max(1, differenceInCalendarDays(end, start));
+
+  if (typeof listingId === "string" && listingId.startsWith("demo-")) {
+    const demoListing = getDemoListingById(listingId);
+    if (!demoListing) {
+      return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+    }
+    const baseTotal = dayCount * demoListing.price;
+    const totalPrice = baseTotal + Math.round(baseTotal * 0.22);
+    const newReservation = {
+      id: `demo-res-${Date.now()}`,
+      listingId,
+      userId: currentUser.id,
+      startDate: start.toISOString(),
+      endDate: end.toISOString(),
+      totalPrice,
+      status: "Confirmed",
+      paymentMethod: paymentMethod || "UPI / QR",
+      createdAt: new Date().toISOString(),
+    };
+
+    let existing: any[] = [];
+    try {
+      const raw = cookies().get("euphoria_demo_trips")?.value;
+      if (raw) existing = JSON.parse(raw);
+      if (!Array.isArray(existing)) existing = [];
+    } catch {
+      existing = [];
+    }
+
+    const nextTrips = [newReservation, ...existing].slice(0, 20);
+    const res = NextResponse.json(newReservation);
+    res.cookies.set("euphoria_demo_trips", JSON.stringify(nextTrips), {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax",
+    });
+    return res;
   }
 
   const supabase = getSupabase();
@@ -61,7 +103,6 @@ export async function POST(request: Request) {
     );
   }
 
-  const dayCount = Math.max(1, differenceInCalendarDays(end, start));
   const baseTotal = dayCount * listing.price;
   const totalPrice = baseTotal + Math.round(baseTotal * 0.22);
 

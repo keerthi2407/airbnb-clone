@@ -1,5 +1,6 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
 import { getSupabase } from "@/lib/supabase";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 interface IParams {
@@ -20,6 +21,25 @@ export async function DELETE(
 
   if (!reservationId || typeof reservationId !== "string") {
     throw new Error("Invalid Id");
+  }
+
+  if (reservationId.startsWith("demo-res-")) {
+    let existing: any[] = [];
+    try {
+      const raw = cookies().get("euphoria_demo_trips")?.value;
+      if (raw) existing = JSON.parse(raw);
+      if (!Array.isArray(existing)) existing = [];
+    } catch {
+      existing = [];
+    }
+    const filtered = existing.filter((r) => r.id !== reservationId);
+    const res = NextResponse.json({ deleted: true });
+    res.cookies.set("euphoria_demo_trips", JSON.stringify(filtered), {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+      sameSite: "lax",
+    });
+    return res;
   }
 
   const supabase = getSupabase();

@@ -3,7 +3,6 @@
 import useCountries from "@/hook/useCountries";
 import { SafeReservation, SafeUser, safeListing } from "@/types";
 import { format } from "date-fns";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useMemo, useState } from "react";
@@ -85,10 +84,7 @@ function ListingCard({
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
+    <div
       onClick={() => router.push(`/listings/${data.id}`)}
       className="col-span-1 cursor-pointer group"
     >
@@ -96,6 +92,8 @@ function ListingCard({
         <div className="aspect-square w-full relative overflow-hidden rounded-2xl bg-powder/30 border border-silver/60">
           <Image
             fill
+            loading="lazy"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 250px"
             className="object-cover h-full w-full group-hover:scale-105 transition duration-300"
             src={gallery[imgIndex] || data.imageSrc}
             alt={data.title}
@@ -173,8 +171,8 @@ function ListingCard({
           />
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-export default ListingCard;
+export default React.memo(ListingCard);

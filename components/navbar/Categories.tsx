@@ -12,6 +12,7 @@ import {
   GiCaveEntrance,
   GiForestCamp,
   GiIsland,
+  GiTempleGate,
   GiWindmill,
 } from "react-icons/gi";
 import { IoDiamond } from "react-icons/io5";
@@ -95,6 +96,11 @@ export const categories = [
     label: "Lux",
     icon: IoDiamond,
     description: "This property is brand new and luxurious!",
+  },
+  {
+    label: "Pilgrimage",
+    icon: GiTempleGate,
+    description: "Sacred pilgrimage stays across India!",
   },
 ];
 

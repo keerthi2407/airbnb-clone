@@ -3,7 +3,7 @@
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import useRentModal from "@/hook/useRentModal";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 import { SafeUser } from "@/types";
 import { signOut } from "next-auth/react";
@@ -18,7 +18,6 @@ type Props = {
 };
 
 function UserMenu({ currentUser }: Props) {
-  const router = useRouter();
   const registerModel = useRegisterModal();
   const loginModel = useLoginModel();
   const rentModel = useRentModal();
@@ -58,14 +57,6 @@ function UserMenu({ currentUser }: Props) {
 
     rentModel.onOpen();
   }, [currentUser, loginModel, rentModel]);
-
-  const navigateTo = useCallback(
-    (path: string) => {
-      setIsOpen(false);
-      router.push(path);
-    },
-    [router]
-  );
 
   return (
     <div className="relative">
@@ -112,30 +103,24 @@ function UserMenu({ currentUser }: Props) {
                     {activeUser.email}
                   </p>
                 </div>
-                <MenuItem
-                  onClick={() => navigateTo("/trips")}
-                  label="My trips"
-                />
-                <MenuItem
-                  onClick={() => navigateTo("/favorites")}
-                  label="My favorites"
-                />
-                <MenuItem
-                  onClick={() => navigateTo("/reservations")}
-                  label="My reservations"
-                />
-                <MenuItem
-                  onClick={() => navigateTo("/properties")}
-                  label="My properties"
-                />
-                <MenuItem
-                  onClick={() => navigateTo("/messages")}
-                  label="Messages"
-                />
-                <MenuItem
-                  onClick={() => navigateTo("/profile")}
-                  label="My profile"
-                />
+                <Link href="/trips" onClick={() => setIsOpen(false)}>
+                  <MenuItem onClick={() => {}} label="My trips" />
+                </Link>
+                <Link href="/favorites" onClick={() => setIsOpen(false)}>
+                  <MenuItem onClick={() => {}} label="My favorites" />
+                </Link>
+                <Link href="/reservations" onClick={() => setIsOpen(false)}>
+                  <MenuItem onClick={() => {}} label="My reservations" />
+                </Link>
+                <Link href="/properties" onClick={() => setIsOpen(false)}>
+                  <MenuItem onClick={() => {}} label="My properties" />
+                </Link>
+                <Link href="/messages" onClick={() => setIsOpen(false)}>
+                  <MenuItem onClick={() => {}} label="Messages" />
+                </Link>
+                <Link href="/profile" onClick={() => setIsOpen(false)}>
+                  <MenuItem onClick={() => {}} label="My profile" />
+                </Link>
                 <div className="md:hidden">
                   <MenuItem onClick={onRent} label="Host on Euphoria" />
                 </div>

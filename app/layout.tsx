@@ -42,7 +42,7 @@ export default async function RootLayout({
           <img
             src="/euphoria-bg.jpg"
             alt=""
-            className="w-[90vw] max-w-4xl h-auto object-contain opacity-[0.15] mix-blend-multiply"
+            className="w-[90vw] max-w-4xl h-auto object-contain opacity-[0.12]"
           />
         </div>
         <ClientOnly>

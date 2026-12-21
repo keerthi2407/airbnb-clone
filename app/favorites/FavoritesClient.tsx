@@ -23,7 +23,7 @@ function FavoritesClient({ listings, currentUser }: Props) {
   useEffect(() => {
     axios
       .get("/api/wishlists")
-      .then((res) => setWishlists(res.data || []))
+      .then((res) => setWishlists(Array.isArray(res.data) ? res.data : []))
       .catch(() => setWishlists([]));
   }, []);
 

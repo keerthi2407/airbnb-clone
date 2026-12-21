@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { AiOutlineCar, AiOutlineWifi } from "react-icons/ai";
 import { BiCctv } from "react-icons/bi";
 import { BsFire } from "react-icons/bs";
@@ -66,37 +65,25 @@ function Offers({}: Props) {
       <div className="flex justify-start space-x-12 pt-6">
         <div className="flex flex-col gap-2">
           {offersRowOne.map((item, index) => (
-            <motion.div
-              initial={{
-                x: -200,
-                opacity: 0,
-              }}
-              transition={{ duration: 1 }}
-              whileInView={{ opacity: 1, x: 0 }}
+            <div
               key={index}
               className="flex justify-start items-center text-center gap-4 my-1 cursor-pointer"
             >
               <item.icon size={25} className="text-gray-700" />
               <p className="text-neutral-500">{item.label}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
         {/* another row */}
         <div className="flex flex-col gap-2">
           {offersRowTwo.map((item, index) => (
-            <motion.div
-              initial={{
-                x: 200,
-                opacity: 0,
-              }}
-              transition={{ duration: 1 }}
-              whileInView={{ opacity: 1, x: 0 }}
+            <div
               key={index}
               className="flex justify-start items-center text-center gap-4 my-1 cursor-pointer"
             >
               <item.icon size={25} className="text-gray-700" />
               <p className="text-neutral-500">{item.label}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -12,120 +12,35 @@ interface InfoPageData {
 }
 
 const INFO_PAGES: Record<string, InfoPageData> = {
-  newsroom: {
-    category: "ABOUT",
-    title: "Euphoria Newsroom",
-    subtitle: "Latest stories, travel trends, and platform updates from Euphoria.",
+  "learn-about-new-features": {
+    category: "EUPHORIA",
+    title: "What's New on Euphoria",
+    subtitle: "Explore the latest features built into Euphoria.",
     sections: [
       {
-        heading: "Expanding Curated Stays Across India & the World",
-        body: "Euphoria now connects travelers with unique cabins, villas, heritage homes, experiences, and local services across India and 15+ international destinations—all priced transparently in INR (₹).",
+        heading: "Homes, Experiences, Services & Findora",
+        body: "Filter between Homes, Experiences, and Services from the top bar, or use Findora and the AI Travel Assistant to match stays to your budget and preferences.",
       },
       {
-        heading: "Introducing Findora & AI Travel Assistant",
-        body: "Our smart stay-matching and travel assistant tools help guests discover tailored properties by budget, destination, and amenities in seconds.",
+        heading: "Multi-Photo Galleries, Wishlists & Checkout",
+        body: "Browse 5-photo listing galleries, organize saved stays into custom Wishlist collections, and review itemized INR (₹) pricing with service fee and GST before confirming.",
       },
     ],
     ctaLabel: "Explore stays",
     ctaHref: "/",
   },
-  "learn-about-new-features": {
-    category: "ABOUT",
-    title: "New Features on Euphoria",
-    subtitle: "Discover what's new to make booking and hosting effortless.",
-    sections: [
-      {
-        heading: "Homes, Experiences & Services",
-        body: "Browse stays alongside guided local treks, workshops, private chefs, and wellness services—all from the top navigation bar.",
-      },
-      {
-        heading: "Interactive Map View, Wishlists & Checkout",
-        body: "Toggle between list and map views, organize favorites into custom trip collections, and complete bookings with transparent fee and GST breakdowns.",
-      },
-    ],
-    ctaLabel: "Try it on Home",
-    ctaHref: "/",
-  },
-  "letter-from-our-founders": {
-    category: "ABOUT",
-    title: "Letter from Our Founders",
-    subtitle: "Building a warmer, more transparent way to travel and host.",
-    sections: [
-      {
-        heading: "Belong Anywhere, Effortlessly",
-        body: "When we started Euphoria, our goal was simple: make every stay—from a Himalayan treehouse to a coastal villa—feel personal, trustworthy, and easy to book.",
-      },
-      {
-        heading: "Powered by Community",
-        body: "Every review, message, and hosted property helps shape a community built on mutual respect, hospitality, and shared discovery.",
-      },
-    ],
-    ctaLabel: "Browse destinations",
-    ctaHref: "/",
-  },
-  careers: {
-    category: "ABOUT",
-    title: "Careers at Euphoria",
-    subtitle: "Join us in reimagining how people explore and host around the world.",
-    sections: [
-      {
-        heading: "Engineering, Design & Hospitality",
-        body: "We're a team of builders, designers, and travelers passionate about crafting fast, reliable web experiences with Next.js, Supabase, and modern AI.",
-      },
-      {
-        heading: "Remote-First Culture",
-        body: "Work from anywhere with flexible hours, annual travel credits, and collaborative product sprints.",
-      },
-    ],
-    ctaLabel: "Explore Euphoria",
-    ctaHref: "/",
-  },
-  investors: {
-    category: "ABOUT",
-    title: "Investor Relations",
-    subtitle: "Growth metrics, governance, and long-term vision.",
-    sections: [
-      {
-        heading: "Sustainable Marketplace Growth",
-        body: "Euphoria focuses on high-trust guest bookings, verified host tools, and expanding domestic & international travel inventory.",
-      },
-      {
-        heading: "Transparency & Governance",
-        body: "We are committed to clear financial reporting, data security, and responsible marketplace practices.",
-      },
-    ],
-    ctaLabel: "Back to Home",
-    ctaHref: "/",
-  },
-  "help-center": {
-    category: "SUPPORT",
-    title: "Euphoria Help Center",
-    subtitle: "Answers to common questions about bookings, payments, and hosting.",
-    sections: [
-      {
-        heading: "Managing Reservations",
-        body: "Visit My Trips to view booking confirmations, payment methods, or cancel an upcoming reservation anytime before check-in.",
-      },
-      {
-        heading: "Contacting Your Host",
-        body: "Use the Message Host button on any listing page or open your Messages inbox to ask about check-in times, directions, or amenities.",
-      },
-    ],
-    ctaLabel: "View My Trips",
-    ctaHref: "/trips",
-  },
   "guest-support": {
     category: "SUPPORT",
     title: "Guest Support",
-    subtitle: "24/7 assistance for your stays, check-ins, and experiences.",
+    subtitle: "Help with reservations, check-ins, and contacting your host.",
     sections: [
       {
-        heading: "AirCover Protection",
-        body: "Every booking includes protection against host cancellations, listing inaccuracies, and check-in issues.",
+        heading: "Managing Your Bookings",
+        body: "View confirmed bookings, payment methods, and check-in dates anytime in My Trips. You can cancel a reservation directly from My Trips to release the dates immediately.",
       },
       {
-        heading: "Direct Host Communication",
-        body: "Need help during your stay? Message your host directly from your Messages inbox for the fastest response.",
+        heading: "Message Your Host Directly",
+        body: "Click 'Message Host' on any listing page or open your Messages inbox to ask about check-in instructions, amenities, or local recommendations.",
       },
     ],
     ctaLabel: "Open Messages",
@@ -134,135 +49,79 @@ const INFO_PAGES: Record<string, InfoPageData> = {
   "cancellation-options": {
     category: "SUPPORT",
     title: "Cancellation Options",
-    subtitle: "Flexible plans designed around changing travel schedules.",
+    subtitle: "Clear booking management and itemized pricing.",
     sections: [
       {
         heading: "Cancel Directly from My Trips",
-        body: "Plans changed? Go to My Trips and click Cancel reservation on any active booking to release your dates immediately.",
+        body: "Plans changed? Go to My Trips and click 'Cancel reservation' on any active booking to remove it and free up the dates immediately.",
       },
       {
-        heading: "Transparent Refunds",
-        body: "All nightly rates, service fees, and taxes are itemized before you confirm payment so there are never any surprises.",
+        heading: "Itemized Pricing Before Checkout",
+        body: "Before confirming a booking, the Checkout modal itemizes your nightly rate × nights, 10% Euphoria service fee, and 12% GST in INR (₹).",
       },
     ],
     ctaLabel: "Manage My Trips",
     ctaHref: "/trips",
   },
   "safety-information": {
-    category: "SUPPORT & HOSTING",
+    category: "SUPPORT",
     title: "Safety Information",
-    subtitle: "Keeping guests, hosts, and neighborhoods safe on every stay.",
+    subtitle: "Keeping guests, hosts, and properties safe.",
     sections: [
       {
-        heading: "Verified Accounts & Reviews",
-        body: "Guest reviews, host profiles, and authenticated accounts help ensure every stay meets community standards.",
+        heading: "Verified Accounts & Guest Reviews",
+        body: "Users sign in via authenticated accounts, and verified guests can leave 1–5 star ratings and reviews on listing pages.",
       },
       {
         heading: "Property Safety Essentials",
-        body: "Hosts are encouraged to provide smoke detectors, fire extinguishers, first-aid kits, and clear emergency contact details.",
+        body: "Listings highlight key safety amenities such as security cameras and fire extinguishers, and hosts should keep emergency details clear for guests.",
       },
     ],
-    ctaLabel: "Explore verified stays",
-    ctaHref: "/",
-  },
-  "report-a-neighborhood-concern": {
-    category: "SUPPORT",
-    title: "Report a Neighborhood Concern",
-    subtitle: "Help us keep local communities respectful and welcoming.",
-    sections: [
-      {
-        heading: "Community Standards",
-        body: "We take noise, parking, and neighborhood safety seriously. Guests and hosts are expected to follow house rules and local regulations.",
-      },
-      {
-        heading: "Submit Feedback",
-        body: "If you notice an issue with a listing or stay, reach out through Messages or leave an honest review after your stay.",
-      },
-    ],
-    ctaLabel: "Open Messages",
-    ctaHref: "/messages",
-  },
-  "euphoria-org-disaster-relief": {
-    category: "COMMUNITY",
-    title: "Euphoria.org: Disaster Relief",
-    subtitle: "Connecting displaced families and relief workers with temporary housing.",
-    sections: [
-      {
-        heading: "Emergency Stays",
-        body: "During natural disasters and crises, Euphoria partners with volunteer hosts to offer free or subsidized temporary shelter.",
-      },
-      {
-        heading: "How You Can Help",
-        body: "Hosts can list spare rooms or properties on Euphoria to support community relief efforts when needed.",
-      },
-    ],
-    ctaLabel: "Host on Euphoria",
-    ctaHref: "/properties",
-  },
-  "support-refugees": {
-    category: "COMMUNITY",
-    title: "Support Refugees",
-    subtitle: "Providing safe, welcoming spaces for people rebuilding their lives.",
-    sections: [
-      {
-        heading: "Temporary Housing Initiative",
-        body: "Together with local nonprofits and generous hosts, we help provide short-term stays for newcomers transitioning into permanent homes.",
-      },
-    ],
-    ctaLabel: "Explore Community",
-    ctaHref: "/",
-  },
-  "combating-discrimination": {
-    category: "COMMUNITY",
-    title: "Combating Discrimination",
-    subtitle: "Everyone belongs on Euphoria—without bias or exclusion.",
-    sections: [
-      {
-        heading: "Our Nondiscrimination Commitment",
-        body: "Every member of the Euphoria community agrees to treat all guests and hosts with respect regardless of race, religion, nationality, gender, or background.",
-      },
-    ],
-    ctaLabel: "Back to Home",
+    ctaLabel: "Browse verified stays",
     ctaHref: "/",
   },
   "community-forum": {
-    category: "COMMUNITY",
-    title: "Community Forum",
-    subtitle: "Connect with fellow travelers and hosts across India and beyond.",
+    category: "EUPHORIA",
+    title: "Community & Reviews",
+    subtitle: "Connect through honest reviews and direct messaging.",
     sections: [
       {
-        heading: "Share Tips & Recommendations",
-        body: "Read verified guest reviews on listing pages or message hosts directly to learn about hidden local gems and travel tips.",
+        heading: "Share Your Stay Experience",
+        body: "Leave star ratings and written reviews on any listing page to help future travelers choose the right stay.",
+      },
+      {
+        heading: "Direct Host-Guest Chat",
+        body: "Use the Messages inbox to coordinate check-ins, special requests, and local tips directly with hosts.",
       },
     ],
     ctaLabel: "Open Messages",
     ctaHref: "/messages",
   },
-  "invite-friends": {
-    category: "COMMUNITY",
-    title: "Invite Friends to Euphoria",
-    subtitle: "Share your favorite stays and plan trips together.",
+  "report-a-neighborhood-concern": {
+    category: "EUPHORIA",
+    title: "Report a Concern",
+    subtitle: "Help keep stays respectful and accurate.",
     sections: [
       {
-        heading: "Share Any Listing in One Click",
-        body: "Use the Share button on any listing page to copy the link and send it to friends and family, or organize group stays in your Wishlists.",
+        heading: "Contact Support or Your Host",
+        body: "If you experience an issue with a booking or listing, message the host directly or submit a support ticket in the Help Center.",
       },
     ],
-    ctaLabel: "View Wishlists",
-    ctaHref: "/favorites",
+    ctaLabel: "Go to Help Center",
+    ctaHref: "/info/help-center",
   },
   "try-hosting": {
     category: "HOSTING",
     title: "Try Hosting on Euphoria",
-    subtitle: "Turn your space, experience, or local service into extra income.",
+    subtitle: "List your home, experience, or service in minutes.",
     sections: [
       {
-        heading: "List Your Property in Minutes",
-        body: "Click 'Host on Euphoria' in the top bar to upload up to 5 photos, set your nightly INR (₹) price, and publish your listing.",
+        heading: "Create a Listing",
+        body: "Click 'Host on Euphoria' in the top navigation bar to select Homes, Experiences, or Services, choose a category, pin your location, upload up to 5 photos, and set your nightly INR (₹) price.",
       },
       {
-        heading: "Track Bookings & Earnings",
-        body: "Manage your listings on My Properties and monitor total earnings and upcoming check-ins on My Reservations.",
+        heading: "Full Host Control",
+        body: "Edit your listing details anytime in My Properties and track bookings and earnings in My Reservations.",
       },
     ],
     ctaLabel: "Go to My Properties",
@@ -271,15 +130,15 @@ const INFO_PAGES: Record<string, InfoPageData> = {
   "host-support": {
     category: "HOSTING",
     title: "Host Support",
-    subtitle: "Dedicated tools and guidance for Euphoria hosts.",
+    subtitle: "Tools to manage your listings and bookings.",
     sections: [
       {
-        heading: "Edit Listings Anytime",
-        body: "Update titles, descriptions, guest capacity, or nightly pricing directly from My Properties.",
+        heading: "Edit or Remove Properties",
+        body: "Visit My Properties to update your listing's title, description, price, or guest/room counts, or delete a property.",
       },
       {
-        heading: "Reservation Analytics",
-        body: "View total earnings, booking counts, and upcoming check-ins in your Host Analytics dashboard.",
+        heading: "Host Earnings & Analytics",
+        body: "Open My Reservations to view Total Earnings (₹), Total Bookings, Upcoming Check-ins, and Average Booking Value.",
       },
     ],
     ctaLabel: "Open Host Analytics",
@@ -287,16 +146,16 @@ const INFO_PAGES: Record<string, InfoPageData> = {
   },
   "explore-hosting-resources": {
     category: "HOSTING",
-    title: "Explore Hosting Resources",
-    subtitle: "Tips for great photography, pricing, and 5-star hospitality.",
+    title: "Hosting Resources",
+    subtitle: "Best practices for higher bookings and great reviews.",
     sections: [
       {
-        heading: "Stand Out with Multi-Photo Galleries",
-        body: "Listings with bright, clear photos and accurate amenity details attract more bookings and higher ratings.",
+        heading: "Upload Multiple Clear Photos",
+        body: "Listings with 3–5 photos automatically display a 5-photo collage grid on their listing page and a hover image slider on cards.",
       },
       {
-        heading: "Responsive Communication",
-        body: "Reply quickly to guest questions via Messages to build trust and earn Guest Favourite status.",
+        heading: "Respond Promptly in Messages",
+        body: "Quick replies to guest inquiries in Messages help convert interest into confirmed reservations.",
       },
     ],
     ctaLabel: "Manage Properties",
@@ -305,11 +164,11 @@ const INFO_PAGES: Record<string, InfoPageData> = {
   "how-to-host-responsibly": {
     category: "HOSTING",
     title: "How to Host Responsibly",
-    subtitle: "Best practices for safety, local compliance, and great guest stays.",
+    subtitle: "Guidelines for accurate listings and smooth stays.",
     sections: [
       {
-        heading: "Clear House Rules & Local Guidelines",
-        body: "Set clear expectations around check-in, guest count, and quiet hours, and follow local tourism and safety guidelines.",
+        heading: "Accurate Details & Capacity",
+        body: "Keep your guest, bedroom, and bathroom counts, pricing, and location accurate so guests know exactly what to expect.",
       },
     ],
     ctaLabel: "Go to My Properties",

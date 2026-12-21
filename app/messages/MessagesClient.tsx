@@ -29,7 +29,7 @@ function MessagesClient({ currentUser }: Props) {
   useEffect(() => {
     axios
       .get("/api/messages")
-      .then((res) => setMessages(res.data || []))
+      .then((res) => setMessages(Array.isArray(res.data) ? res.data : []))
       .catch(() => setMessages([]));
   }, []);
 
@@ -47,7 +47,7 @@ function MessagesClient({ currentUser }: Props) {
       });
     }
 
-    messages.forEach((m) => {
+    (Array.isArray(messages) ? messages : []).forEach((m) => {
       const otherId =
         m.senderId === currentUser.id ? m.receiverId : m.senderId;
       const otherUser = m.senderId === currentUser.id ? m.receiver : m.sender;

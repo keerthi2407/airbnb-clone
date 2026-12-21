@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import Link from "next/link";
 
 type Props = {
@@ -15,7 +14,7 @@ function toSlug(label: string): string {
     .replace(/(^-|-$)/g, "");
 }
 
-function FooterColumn({ index, data }: Props) {
+function FooterColumn({ data }: Props) {
   const columnItems = data.map((item, itemIndex) =>
     itemIndex === 0 ? (
       <h5 key={item} className="font-bold text-neutral-900">
@@ -32,19 +31,7 @@ function FooterColumn({ index, data }: Props) {
     )
   );
 
-  return (
-    <motion.div
-      initial={{
-        x: index % 2 === 0 ? -200 : 200,
-        opacity: 0,
-      }}
-      transition={{ duration: 1 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      className="space-y-4 text-xs text-gray-800"
-    >
-      {columnItems}
-    </motion.div>
-  );
+  return <div className="space-y-4 text-xs text-gray-800">{columnItems}</div>;
 }
 
 export default FooterColumn;

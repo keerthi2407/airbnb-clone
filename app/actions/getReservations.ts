@@ -1,4 +1,6 @@
+import { getDemoListingById } from "@/lib/demoListings";
 import { getSupabase } from "@/lib/supabase";
+import { cookies } from "next/headers";
 
 interface IParams {
   listingId?: string;
@@ -7,11 +9,40 @@ interface IParams {
 }
 
 export default async function getReservation(params: IParams) {
-  try {
-    const { listingId, userId, authorId } = params;
+  const { listingId, userId, authorId } = params;
 
-    if (listingId?.startsWith("demo-")) {
+  const getCookieDemoReservations = () => {
+    if (authorId) return [];
+    try {
+      const raw = cookies().get("euphoria_demo_trips")?.value;
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((r: any) => {
+          if (listingId && r.listingId !== listingId) return false;
+          if (userId && r.userId !== userId) return false;
+          return true;
+        })
+        .map((r: any) => {
+          const demoListing = getDemoListingById(r.listingId);
+          if (!demoListing) return null;
+          return {
+            ...r,
+            listing: demoListing,
+          };
+        })
+        .filter(Boolean);
+    } catch {
       return [];
+    }
+  };
+
+  const demoReservations = getCookieDemoReservations();
+
+  try {
+    if (listingId?.startsWith("demo-")) {
+      return demoReservations;
     }
 
     const supabase = getSupabase();
@@ -39,7 +70,7 @@ export default async function getReservation(params: IParams) {
     const { data: reservations, error } = await query;
 
     if (error) {
-      throw new Error(error.message);
+      return demoReservations;
     }
 
     const safeReservations = (reservations || []).map((reservation: any) => ({
@@ -53,8 +84,8 @@ export default async function getReservation(params: IParams) {
       },
     }));
 
-    return safeReservations;
+    return [...demoReservations, ...safeReservations];
   } catch {
-    return [];
+    return demoReservations;
   }
 }

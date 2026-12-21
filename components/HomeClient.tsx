@@ -80,6 +80,7 @@ function HomeClient({ listings, currentUser }: Props) {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [onlyFavourite, setOnlyFavourite] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const filteredListings = useMemo(() => {
     return listings.filter((item: any) => {
@@ -105,29 +106,46 @@ function HomeClient({ listings, currentUser }: Props) {
 
   const recommended = useMemo(
     () =>
-      sortedListings.filter(
-        (l: any) => l.isGuestFavourite && (l.rating ?? 0) >= 4.94
-      ),
+      sortedListings
+        .filter((l: any) => l.isGuestFavourite && (l.rating ?? 0) >= 4.94)
+        .slice(0, 8),
+    [sortedListings]
+  );
+
+  const indiaHolidays = useMemo(
+    () =>
+      sortedListings.filter((l: any) => l.section === "india").slice(0, 8),
+    [sortedListings]
+  );
+
+  const pilgrimageStays = useMemo(
+    () =>
+      sortedListings
+        .filter((l: any) => l.section === "pilgrimage")
+        .slice(0, 8),
     [sortedListings]
   );
 
   const getaways = useMemo(
-    () => sortedListings.filter((l: any) => l.section === "getaways"),
+    () =>
+      sortedListings.filter((l: any) => l.section === "getaways").slice(0, 8),
     [sortedListings]
   );
 
   const popular = useMemo(
-    () => sortedListings.filter((l: any) => l.section === "popular"),
+    () =>
+      sortedListings.filter((l: any) => l.section === "popular").slice(0, 8),
     [sortedListings]
   );
 
   const world = useMemo(
-    () => sortedListings.filter((l: any) => l.section === "world"),
+    () => sortedListings.filter((l: any) => l.section === "world").slice(0, 8),
     [sortedListings]
   );
 
   const suggested = useMemo(
-    () => sortedListings.filter((l: any) => l.section === "suggested"),
+    () =>
+      sortedListings.filter((l: any) => l.section === "suggested").slice(0, 8),
     [sortedListings]
   );
 
@@ -135,10 +153,17 @@ function HomeClient({ listings, currentUser }: Props) {
     sortBy === "newest" &&
     !hasActiveFilters &&
     (recommended.length > 0 ||
+      indiaHolidays.length > 0 ||
+      pilgrimageStays.length > 0 ||
       getaways.length > 0 ||
       popular.length > 0 ||
       world.length > 0 ||
       suggested.length > 0);
+
+  const visibleGridListings = useMemo(
+    () => sortedListings.slice(0, visibleCount),
+    [sortedListings, visibleCount]
+  );
 
   return (
     <Container>
@@ -215,13 +240,13 @@ function HomeClient({ listings, currentUser }: Props) {
               currentUser={currentUser}
             />
             <ListingCarouselSection
-              title="Weekend getaways near you"
-              items={getaways}
+              title="Relaxing Holidays Across India"
+              items={indiaHolidays}
               currentUser={currentUser}
             />
             <ListingCarouselSection
-              title="Popular destinations"
-              items={popular}
+              title="Pilgrimage & Sacred Stays in India"
+              items={pilgrimageStays}
               currentUser={currentUser}
             />
             <ListingCarouselSection
@@ -229,17 +254,12 @@ function HomeClient({ listings, currentUser }: Props) {
               items={world}
               currentUser={currentUser}
             />
-            <ListingCarouselSection
-              title="More stays you may like"
-              items={suggested}
-              currentUser={currentUser}
-            />
             <section className="flex flex-col gap-4 pt-2 border-t border-silver">
               <h2 className="text-xl font-bold text-neutral-900">
                 All destinations ({sortedListings.length})
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6 overflow-x-hidden">
-                {sortedListings.map((list) => (
+                {visibleGridListings.map((list) => (
                   <ListingCard
                     key={list.id}
                     data={list}
@@ -247,17 +267,42 @@ function HomeClient({ listings, currentUser }: Props) {
                   />
                 ))}
               </div>
+              {visibleCount < sortedListings.length && (
+                <div className="flex justify-center pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 24)}
+                    className="px-6 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold transition shadow-sm"
+                  >
+                    Show more destinations ({sortedListings.length - visibleCount}{" "}
+                    remaining)
+                  </button>
+                </div>
+              )}
             </section>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6 overflow-x-hidden">
-            {sortedListings.map((list) => (
-              <ListingCard
-                key={list.id}
-                data={list}
-                currentUser={currentUser}
-              />
-            ))}
+          <div className="flex flex-col gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6 overflow-x-hidden">
+              {visibleGridListings.map((list) => (
+                <ListingCard
+                  key={list.id}
+                  data={list}
+                  currentUser={currentUser}
+                />
+              ))}
+            </div>
+            {visibleCount < sortedListings.length && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 24)}
+                  className="px-6 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold transition shadow-sm"
+                >
+                  Show more ({sortedListings.length - visibleCount} remaining)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

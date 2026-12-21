@@ -10,9 +10,9 @@ import {
 } from "@/types";
 import axios from "axios";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { BiRupee } from "react-icons/bi";
 import { BsCheckLg, BsSliders, BsStars } from "react-icons/bs";
 import {
-  FiDollarSign,
   FiHome,
   FiMapPin,
   FiMinus,
@@ -29,20 +29,20 @@ type Props = {
 };
 
 const BUDGET_FLOOR = 0;
-const BUDGET_CEILING = 1000;
-const BUDGET_STEP = 10;
+const BUDGET_CEILING = 35000;
+const BUDGET_STEP = 500;
 
 const POPULAR_CITIES = [
-  "Bali",
-  "Paris",
-  "London",
-  "New York",
-  "Tokyo",
-  "Dubai",
-  "Barcelona",
-  "Rome",
-  "Sydney",
-  "Miami",
+  "Goa",
+  "Jaipur",
+  "Manali",
+  "Udaipur",
+  "Rishikesh",
+  "Varanasi",
+  "Munnar",
+  "Coorg",
+  "Shimla",
+  "Darjeeling",
 ];
 
 function FindoraModal({ currentUser, availableCities = [] }: Props) {
@@ -64,8 +64,8 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
   }, [getAll]);
 
   const [destination, setDestination] = useState("");
-  const [minBudget, setMinBudget] = useState<number>(50);
-  const [maxBudget, setMaxBudget] = useState<number>(500);
+  const [minBudget, setMinBudget] = useState<number>(2000);
+  const [maxBudget, setMaxBudget] = useState<number>(15000);
   const [guestCount, setGuestCount] = useState<number>(2);
   const [propertyType, setPropertyType] = useState("");
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
@@ -111,8 +111,8 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
 
   const handleReset = () => {
     setDestination("");
-    setMinBudget(50);
-    setMaxBudget(500);
+    setMinBudget(2000);
+    setMaxBudget(15000);
     setGuestCount(2);
     setPropertyType("");
     setSelectedAmenities([]);
@@ -258,14 +258,14 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                      <FiDollarSign className="text-rose-500" size={14} />
+                      <BiRupee className="text-rose-500" size={15} />
                       <span>Budget / Night</span>
                     </label>
                     <span className="rounded-full bg-powder/70 px-2.5 py-0.5 text-xs font-bold text-neutral-800">
-                      ${minBudget} –{" "}
+                      ₹{minBudget.toLocaleString("en-IN")} –{" "}
                       {maxBudget >= BUDGET_CEILING
-                        ? `$${BUDGET_CEILING}+`
-                        : `$${maxBudget}`}
+                        ? `₹${BUDGET_CEILING.toLocaleString("en-IN")}+`
+                        : `₹${maxBudget.toLocaleString("en-IN")}`}
                     </span>
                   </div>
                   <div className="flex flex-col justify-center rounded-xl border border-neutral-300 bg-neutral-50/50 px-3.5 py-2 h-[42px]">

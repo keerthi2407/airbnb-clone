@@ -1,9 +1,17 @@
 import { SafeReview, SafeUser, safeListing } from "@/types";
+import { INDIA_EXPANDED_LISTINGS } from "./indiaListingsData";
+import { WORLD_EXPANDED_LISTINGS } from "./worldListingsData";
 
 export interface DemoListing extends safeListing {
   rating?: number;
   isGuestFavourite?: boolean;
-  section?: "getaways" | "popular" | "world" | "suggested";
+  section?:
+    | "getaways"
+    | "popular"
+    | "world"
+    | "suggested"
+    | "india"
+    | "pilgrimage";
 }
 
 const demoHost: SafeUser = {
@@ -719,6 +727,8 @@ export const DEMO_LISTINGS: DemoListing[] = [
     isGuestFavourite: false,
     section: "getaways",
   },
+  ...INDIA_EXPANDED_LISTINGS,
+  ...WORLD_EXPANDED_LISTINGS,
 ];
 
 const DEMO_GALLERY_PHOTO_IDS: Record<string, [string, string]> = {
@@ -756,10 +766,20 @@ const DEMO_GALLERY_PHOTO_IDS: Record<string, [string, string]> = {
   "demo-32": ["1520483601560-389dff434fdf", "1532883787514-07059df09653"],
 };
 
-export function getDemoGallery(listing: Pick<DemoListing, "id" | "imageSrc">) {
+export function getDemoGallery(
+  listing: Pick<DemoListing, "id" | "imageSrc" | "images">
+) {
+  if (listing.images && listing.images.length > 0) {
+    return listing.images;
+  }
+
   const photoIds = DEMO_GALLERY_PHOTO_IDS[listing.id];
   if (!photoIds) {
-    throw new Error(`Missing demo photo gallery for listing "${listing.id}"`);
+    return [
+      listing.imageSrc,
+      "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1400&q=85",
+      "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1400&q=85",
+    ];
   }
 
   return [

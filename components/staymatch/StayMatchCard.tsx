@@ -110,7 +110,9 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
       </div>
 
       <div className="mt-3 pt-2 border-t border-silver flex items-baseline gap-1">
-        <span className="font-semibold text-neutral-900">${data.price}</span>
+        <span className="font-semibold text-neutral-900">
+          ₹{data.price.toLocaleString("en-IN")}
+        </span>
         <span className="text-xs font-light text-neutral-500">/ night</span>
       </div>
     </div>

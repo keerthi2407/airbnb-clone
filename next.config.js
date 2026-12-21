@@ -4,10 +4,13 @@ const nextConfig = {
     appDir: true,
   },
   images: {
+    unoptimized: true,
     domains: [
       "lh3.googleusercontent.com",
       "res.cloudinary.com",
       "images.unsplash.com",
+      "thumb.wikimedia.org",
+      "upload.wikimedia.org",
     ],
   },
 };
