@@ -13,6 +13,8 @@ import { Nunito } from "next/font/google";
 import "../styles/globals.css";
 import getCurrentUser from "./actions/getCurrentUser";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Euphoria - Escape. Explore. Embrace.",
   description: "Euphoria — Book unique stays and experiences",

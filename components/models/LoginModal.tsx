@@ -3,8 +3,8 @@
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import { FcGoogle } from "react-icons/fc";
 import { toast } from "react-toastify";
@@ -18,9 +18,17 @@ type Props = {};
 
 function LoginModal({}: Props) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const registerModel = useRegisterModal();
   const loginModel = useLoginModel();
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const authError = searchParams?.get("error");
+    if (authError) {
+      toast.error(`Login failed (${authError}). Please check Supabase tables & auth config.`);
+    }
+  }, [searchParams]);
 
   const {
     register,

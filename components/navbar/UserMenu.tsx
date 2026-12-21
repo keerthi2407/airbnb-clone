@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 
 import { SafeUser } from "@/types";
 import { signOut } from "next-auth/react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AiOutlineMenu } from "react-icons/ai";
 import { FaUser } from "react-icons/fa";
 import Avatar from "../Avatar";
@@ -23,6 +23,28 @@ function UserMenu({ currentUser }: Props) {
   const loginModel = useLoginModel();
   const rentModel = useRentModal();
   const [isOpen, setIsOpen] = useState(false);
+  const [sessionUser, setSessionUser] = useState<{
+    name?: string | null;
+    email?: string | null;
+    image?: string | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (currentUser) {
+      setSessionUser(null);
+      return;
+    }
+    fetch("/api/auth/session")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user?.email) {
+          setSessionUser(data.user);
+        }
+      })
+      .catch(() => {});
+  }, [currentUser]);
+
+  const activeUser = currentUser || sessionUser;
 
   const toggleOpen = useCallback(() => {
     setIsOpen((value) => !value);
@@ -60,12 +82,12 @@ function UserMenu({ currentUser }: Props) {
         >
           <AiOutlineMenu />
           <div className="hidden md:flex items-center gap-2">
-            {currentUser ? (
+            {activeUser ? (
               <>
-                <Avatar src={currentUser?.image!} userName={currentUser?.name} />
-                {currentUser?.name && (
+                <Avatar src={activeUser?.image!} userName={activeUser?.name} />
+                {activeUser?.name && (
                   <span className="text-xs font-semibold text-neutral-800 max-w-[100px] truncate pr-1">
-                    {currentUser.name.split(" ")[0]}
+                    {activeUser.name.split(" ")[0]}
                   </span>
                 )}
               </>
@@ -80,14 +102,14 @@ function UserMenu({ currentUser }: Props) {
       {isOpen && (
         <div className="absolute rounded-xl shadow-md border border-silver w-[40vw] md:w-3/4 bg-pearl overflow-hidden right-0 top-12 text-sm">
           <div className="flex flex-col cursor-pointer">
-            {currentUser ? (
+            {activeUser ? (
               <>
                 <div className="px-4 py-3 border-b border-silver/60 bg-white/60">
                   <p className="font-bold text-xs text-neutral-900 truncate">
-                    {currentUser.name || "Euphoria User"}
+                    {activeUser.name || "Euphoria User"}
                   </p>
                   <p className="text-[11px] text-neutral-500 truncate">
-                    {currentUser.email}
+                    {activeUser.email}
                   </p>
                 </div>
                 <MenuItem
@@ -114,7 +136,9 @@ function UserMenu({ currentUser }: Props) {
                   onClick={() => navigateTo("/profile")}
                   label="My profile"
                 />
-                <MenuItem onClick={onRent} label="Host on Euphoria" />
+                <div className="md:hidden">
+                  <MenuItem onClick={onRent} label="Host on Euphoria" />
+                </div>
                 <hr />
                 <MenuItem
                   onClick={() => {
