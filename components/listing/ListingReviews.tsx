@@ -73,7 +73,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
   return (
     <div className="mt-8 border-t pt-8 flex flex-col gap-6">
       <div className="flex items-center gap-2 text-2xl font-semibold">
-        <AiFillStar className="text-rose-500" size={24} />
+        <AiFillStar className="text-[#7B92C9]" size={24} />
         {averageRating ? (
           <span>
             {t("reviewSummary", { avg: averageRating, count: reviews.length })}
@@ -99,7 +99,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
                 aria-label={`Rate ${star} stars`}
               >
                 {star <= rating ? (
-                  <AiFillStar className="text-rose-500" size={22} />
+                  <AiFillStar className="text-[#7B92C9]" size={22} />
                 ) : (
                   <AiOutlineStar className="text-neutral-400" size={22} />
                 )}
@@ -152,7 +152,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
                   </div>
                 </div>
                 <div className="flex items-center gap-1 text-sm font-semibold">
-                  <AiFillStar className="text-rose-500" size={16} />
+                  <AiFillStar className="text-[#7B92C9]" size={16} />
                   <span>{review.rating}</span>
                 </div>
               </div>
@@ -163,7 +163,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
                 <button
                   type="button"
                   onClick={() => handleDelete(review.id)}
-                  className="self-start text-xs text-rose-500 hover:underline"
+                  className="self-start text-xs text-[#7B92C9] hover:underline"
                 >
                   {t("deleteReview")}
                 </button>

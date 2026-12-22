@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
-import { BiGlobe } from "react-icons/bi";
 import { BsSnow } from "react-icons/bs";
 import { FaSkiing } from "react-icons/fa";
 import {
@@ -121,13 +120,7 @@ function Categories({}: Props) {
 
   return (
     <Container>
-      <div className="pt-4 flex flex-row items-center justify-between overflow-x-auto">
-        <CategoryBox
-          icon={BiGlobe}
-          label="All"
-          displayLabel={t("All.label")}
-          selected={!category}
-        />
+      <div className="py-1.5 flex flex-row items-center justify-between gap-6 sm:gap-8 overflow-x-auto">
         {categories.map((items, index) => (
           <CategoryBox
             key={index}

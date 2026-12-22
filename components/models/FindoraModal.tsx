@@ -281,7 +281,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     htmlFor="findora-destination"
                     className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600"
                   >
-                    <FiMapPin className="text-rose-500" size={14} />
+                    <FiMapPin className="text-[#7B92C9]" size={14} />
                     <span>{t("destinationCity")}</span>
                   </label>
                   <select
@@ -289,7 +289,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
                     disabled={isLoading}
-                    className="w-full rounded-xl border border-neutral-300 bg-neutral-50/50 px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-rose-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition disabled:opacity-60"
+                    className="w-full rounded-xl border border-silver bg-pearl px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-[#7B92C9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7B92C9]/20 transition disabled:opacity-60"
                   >
                     <option value="">{t("anywhereOption")}</option>
                     <optgroup label={t("popularDestinations")}>
@@ -316,7 +316,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between gap-2">
                     <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                      <BiRupee className="text-rose-500" size={15} />
+                      <BiRupee className="text-[#7B92C9]" size={15} />
                       <span>{t("budgetNight")}</span>
                     </label>
                     <span className="rounded-full bg-powder/70 px-2.5 py-0.5 text-xs font-bold text-neutral-800">
@@ -330,7 +330,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     <div className="relative h-5 flex items-center">
                       <div className="absolute left-0 right-0 h-1.5 rounded-full bg-neutral-200" />
                       <div
-                        className="absolute h-1.5 rounded-full bg-rose-500"
+                        className="absolute h-1.5 rounded-full bg-gradient-to-r from-[#7B92C9] to-[#A77BCA]"
                         style={{
                           left: `${minPercent}%`,
                           right: `${100 - maxPercent}%`,
@@ -347,7 +347,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                         onChange={(e) =>
                           handleMinBudgetChange(Number(e.target.value))
                         }
-                        className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-rose-500 [&::-webkit-slider-thumb]:shadow cursor-pointer"
+                        className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#7B92C9] [&::-webkit-slider-thumb]:shadow cursor-pointer"
                       />
                       <input
                         aria-label="Maximum budget"
@@ -360,7 +360,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                         onChange={(e) =>
                           handleMaxBudgetChange(Number(e.target.value))
                         }
-                        className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-rose-500 [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow cursor-pointer"
+                        className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#A77BCA] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow cursor-pointer"
                       />
                     </div>
                   </div>
@@ -369,7 +369,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                 {/* Guest Stepper */}
                 <div className="flex flex-col gap-2">
                   <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600">
-                    <FiUsers className="text-rose-500" size={14} />
+                    <FiUsers className="text-[#7B92C9]" size={14} />
                     <span>{t("guests")}</span>
                   </label>
                   <div className="flex items-center justify-between rounded-xl border border-neutral-300 bg-neutral-50/50 px-3 py-2 h-[42px]">
@@ -407,7 +407,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     htmlFor="findora-property-type"
                     className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600"
                   >
-                    <FiHome className="text-rose-500" size={14} />
+                    <FiHome className="text-[#7B92C9]" size={14} />
                     <span>{t("propertyType")}</span>
                   </label>
                   <select
@@ -415,7 +415,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     value={propertyType}
                     onChange={(e) => setPropertyType(e.target.value)}
                     disabled={isLoading}
-                    className="w-full rounded-xl border border-neutral-300 bg-neutral-50/50 px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-rose-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition disabled:opacity-60"
+                    className="w-full rounded-xl border border-silver bg-pearl px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-[#7B92C9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#7B92C9]/20 transition disabled:opacity-60"
                   >
                     <option value="">{t("anyPropertyType")}</option>
                     {SUPPORTED_PROPERTY_TYPES.map((type) => (
@@ -459,7 +459,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
               {error && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
+                  className="mt-4 rounded-xl border border-silver bg-lilac/40 px-4 py-2.5 text-sm text-neutral-800"
                 >
                   {error}
                 </div>
@@ -541,7 +541,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                 <button
                   type="button"
                   onClick={handleEditPreferences}
-                  className="text-sm font-semibold text-rose-500 hover:text-rose-600 transition"
+                  className="text-sm font-semibold text-[#7B92C9] hover:text-[#A77BCA] transition"
                 >
                   {t("modifyPreferences")}
                 </button>

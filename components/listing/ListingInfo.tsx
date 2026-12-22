@@ -89,7 +89,7 @@ function ListingInfo({
       )}
       <hr />
       <div className="flex flex-col">
-        <p className="text-4xl font-bold text-[#FF5A5F]">
+        <p className="text-4xl font-bold text-[#7B92C9]">
           air<span className="text-black">cover</span>
         </p>
         <p className="text-neutral-500 pt-3">{t("aircoverDesc")}</p>

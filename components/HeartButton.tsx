@@ -27,7 +27,7 @@ function HeartButton({ listingId, currentUser }: Props) {
       />
       <AiFillHeart
         size={24}
-        className={hasFavorite ? "fill-rose-500" : "fill-neutral-500/70"}
+        className={hasFavorite ? "fill-[#A77BCA]" : "fill-neutral-500/70"}
       />
     </div>
   );

@@ -53,13 +53,13 @@ function Navbar({ currentUser }: Props) {
 
   return (
     <div className="fixed w-full bg-pearl/95 backdrop-blur-sm z-10 shadow-sm border-b border-silver/70">
-      <div className="py-3 border-b border-silver">
+      <div className="py-2.5 border-b border-silver">
         <Container>
-          <div className="flex flex-row items-center justify-between gap-3 md:gap-0">
+          <div className="flex flex-row items-center justify-between gap-6 md:gap-10">
             <Logo />
             <div className="flex flex-col items-center gap-2">
               {pathname === "/" && (
-                <div className="hidden md:flex items-center gap-6">
+                <div className="hidden md:flex items-center gap-8">
                   {listingTabs.map((tab) => {
                     const isActive = activeType === tab.label;
                     return (
@@ -80,7 +80,7 @@ function Navbar({ currentUser }: Props) {
                   })}
                 </div>
               )}
-              <div className="flex flex-row items-center gap-2 sm:gap-3">
+              <div className="flex flex-row items-center gap-4 sm:gap-5">
                 <Search />
                 <button
                   type="button"

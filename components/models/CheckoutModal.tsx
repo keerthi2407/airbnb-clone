@@ -126,7 +126,7 @@ function CheckoutModal({
                 : "border-silver bg-pearl hover:bg-powder/25"
             }`}
           >
-            <method.icon size={20} className="text-rose-500 shrink-0" />
+            <method.icon size={20} className="text-[#7B92C9] shrink-0" />
             <span>{t(method.key)}</span>
           </button>
         ))}

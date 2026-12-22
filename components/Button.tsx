@@ -29,7 +29,7 @@ function Button({
       className={`relative disabled:opacity-70 disabled:cursor-not-allowed rounded-lg hover:opacity-90 transition w-full ${
         outline
           ? "bg-pearl border-silver text-neutral-900 hover:bg-powder/40"
-          : "bg-neutral-900 border-neutral-900 text-pearl"
+          : "bg-gradient-to-r from-[#7B92C9] to-[#A77BCA] border-transparent text-white shadow-sm"
       } ${small ? "text-sm" : "text-md"} ${small ? "py-1" : "py-3"} ${
         small ? "font-light" : "font-semibold"
       } ${small ? "border-[1px]" : "border-2"}`}

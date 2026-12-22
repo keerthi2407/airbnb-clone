@@ -46,13 +46,13 @@ function CategoryBox({ icon: Icon, label, displayLabel, selected }: Props) {
   return (
     <div
       onClick={handleClick}
-      className={`flex flex-col items-center justify-center gap-2 px-3 py-2.5 rounded-xl border-b-2 hover:text-neutral-900 hover:bg-powder/35 transition cursor-pointer ${
+      className={`flex flex-col items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl border-b-2 hover:text-neutral-900 hover:bg-powder/35 transition cursor-pointer ${
         selected
           ? "border-b-neutral-800 bg-powder/60 text-neutral-900"
           : "border-transparent text-slate-muted"
       }`}
     >
-      <Icon size={26} />
+      <Icon size={22} />
       <div className="font-medium text-xs">{displayLabel ?? label}</div>
     </div>
   );

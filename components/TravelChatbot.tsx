@@ -380,7 +380,7 @@ function TravelChatbot() {
                         return (
                           <div
                             key={item.id}
-                            className="flex gap-3 rounded-xl border border-neutral-200 bg-white p-2.5 shadow-sm hover:border-rose-300 hover:shadow transition"
+                            className="flex gap-3 rounded-xl border border-silver bg-pearl p-2.5 shadow-sm hover:border-[#7B92C9] hover:shadow transition"
                           >
                             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
                               <Image
@@ -399,7 +399,7 @@ function TravelChatbot() {
                                   {item.rating !== null && (
                                     <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-neutral-700 shrink-0">
                                       <AiFillStar
-                                        className="text-rose-500"
+                                        className="text-[#7B92C9]"
                                         size={12}
                                       />
                                       {item.rating.toFixed(1)}
@@ -476,7 +476,7 @@ function TravelChatbot() {
                       key={prompt}
                       type="button"
                       onClick={() => sendMessage(prompt)}
-                      className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:border-rose-300 hover:text-rose-600 transition text-left"
+                      className="rounded-full border border-silver bg-pearl px-3 py-1.5 text-xs font-medium text-neutral-700 hover:border-[#7B92C9] hover:text-[#7B92C9] transition text-left"
                     >
                       {prompt}
                     </button>
@@ -496,7 +496,7 @@ function TravelChatbot() {
             {error && (
               <div
                 role="alert"
-                className="flex flex-col gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+                className="flex flex-col gap-2 rounded-xl border border-silver bg-lilac/40 px-3.5 py-2.5 text-xs text-neutral-800"
               >
                 <span>{error}</span>
                 {failedMessages && (
@@ -504,7 +504,7 @@ function TravelChatbot() {
                     type="button"
                     onClick={handleRetry}
                     disabled={isLoading}
-                    className="inline-flex items-center gap-1.5 self-start rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 self-start rounded-lg border border-silver bg-pearl px-2.5 py-1 text-xs font-semibold text-[#7B92C9] hover:bg-powder/40 transition disabled:opacity-50"
                   >
                     <FiRefreshCw size={12} />
                     <span>{t("retry")}</span>

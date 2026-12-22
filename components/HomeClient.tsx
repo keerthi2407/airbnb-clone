@@ -32,7 +32,7 @@ function ListingCarouselSection({
   if (items.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-neutral-900 flex items-center gap-2">
           <span>{title}</span>
@@ -61,7 +61,7 @@ function ListingCarouselSection({
       </div>
       <div
         ref={scrollRef}
-        className="flex gap-5 overflow-x-auto pb-2 scrollbar-none"
+        className="flex gap-7 overflow-x-auto pb-4 scrollbar-none"
       >
         {items.map((item) => (
           <div
@@ -169,9 +169,9 @@ function HomeClient({ listings, currentUser }: Props) {
 
   return (
     <Container>
-      <div className="pt-10 flex flex-col gap-6">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center flex-wrap gap-2">
+      <div className="pt-10 flex flex-col gap-10">
+        <div className="flex items-center justify-between flex-wrap gap-5">
+          <div className="flex items-center flex-wrap gap-4">
             <p className="text-sm text-neutral-600 font-medium mr-2">
               {t("stayCount", { count: sortedListings.length })}
             </p>
@@ -234,7 +234,7 @@ function HomeClient({ listings, currentUser }: Props) {
         </div>
 
         {hasSections ? (
-          <div className="flex flex-col gap-10">
+          <div className="flex flex-col gap-16">
             <ListingCarouselSection
               title={t("recommendedForYou")}
               items={recommended}
@@ -255,11 +255,11 @@ function HomeClient({ listings, currentUser }: Props) {
               items={world}
               currentUser={currentUser}
             />
-            <section className="flex flex-col gap-4 pt-2 border-t border-silver">
+            <section className="flex flex-col gap-6 pt-6 border-t border-silver">
               <h2 className="text-xl font-bold text-neutral-900">
                 {t("allDestinations", { count: sortedListings.length })}
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6 overflow-x-hidden">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-8 overflow-x-hidden">
                 {visibleGridListings.map((list) => (
                   <ListingCard
                     key={list.id}
@@ -285,7 +285,7 @@ function HomeClient({ listings, currentUser }: Props) {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6 overflow-x-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-8 overflow-x-hidden">
               {visibleGridListings.map((list) => (
                 <ListingCard
                   key={list.id}
