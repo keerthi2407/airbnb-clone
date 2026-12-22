@@ -14,6 +14,7 @@ export interface NormalizedStayMatchInput {
   maxBudget?: number;
   guestCount?: number;
   propertyType?: string;
+  category?: string;
   amenities: string[];
 }
 
@@ -153,6 +154,17 @@ export function validateStayMatchInput(body: unknown): ValidationResult {
     }
   }
 
+  let category: string | undefined;
+  if (raw.category !== undefined && raw.category !== null) {
+    if (typeof raw.category !== "string") {
+      return { ok: false, error: "Category must be a string." };
+    }
+    const trimmedCat = raw.category.trim();
+    if (trimmedCat.length > 0 && trimmedCat.toLowerCase() !== "all") {
+      category = trimmedCat;
+    }
+  }
+
   return {
     ok: true,
     data: {
@@ -161,6 +173,7 @@ export function validateStayMatchInput(body: unknown): ValidationResult {
       maxBudget: maxParsed.value,
       guestCount,
       propertyType,
+      category,
       amenities,
     },
   };

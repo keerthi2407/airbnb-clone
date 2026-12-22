@@ -137,6 +137,7 @@ export interface StayMatchRequest {
   maxBudget?: number;
   guestCount?: number;
   propertyType?: string;
+  category?: string;
   amenities?: string[];
 }
 

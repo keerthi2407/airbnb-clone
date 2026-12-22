@@ -76,6 +76,10 @@ export async function POST(request: Request) {
       query = query.ilike("propertyType", prefs.propertyType);
     }
 
+    if (prefs.category) {
+      query = query.ilike("category", prefs.category);
+    }
+
     if (prefs.amenities.length > 0) {
       query = query.contains("amenities", prefs.amenities);
     }
@@ -104,6 +108,12 @@ export async function POST(request: Request) {
         if (
           prefs.guestCount !== undefined &&
           item.guestCount < prefs.guestCount
+        ) {
+          return false;
+        }
+        if (
+          prefs.category &&
+          item.category.toLowerCase() !== prefs.category.toLowerCase()
         ) {
           return false;
         }

@@ -12,8 +12,9 @@ import {
 } from "@/types";
 import axios from "axios";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { BiRupee } from "react-icons/bi";
+import { BiGlobe, BiRupee } from "react-icons/bi";
 import { BsCheckLg, BsSliders, BsStars } from "react-icons/bs";
+import { categories } from "../navbar/Categories";
 import {
   FiHome,
   FiMapPin,
@@ -49,6 +50,7 @@ const POPULAR_CITIES = [
 
 function FindoraModal({ currentUser, availableCities = [] }: Props) {
   const t = useTranslations("Findora");
+  const tCat = useTranslations("Categories");
   const locale = useAppLocale();
   const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const findoraModal = useFindoraModal();
@@ -73,6 +75,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
   const [maxBudget, setMaxBudget] = useState<number>(15000);
   const [guestCount, setGuestCount] = useState<number>(2);
   const [propertyType, setPropertyType] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
 
   const [isLoading, setIsLoading] = useState(false);
@@ -120,6 +123,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
     setMaxBudget(15000);
     setGuestCount(2);
     setPropertyType("");
+    setSelectedCategory("All");
     setSelectedAmenities([]);
     setError(null);
     setHasSearched(false);
@@ -146,6 +150,10 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
           maxBudget: maxBudget >= BUDGET_CEILING ? undefined : maxBudget,
           guestCount,
           propertyType: propertyType || undefined,
+          category:
+            selectedCategory && selectedCategory !== "All"
+              ? selectedCategory
+              : undefined,
           amenities: selectedAmenities,
         }
       );
@@ -220,6 +228,52 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
               onSubmit={handleSubmit}
               className="rounded-2xl border border-silver bg-pearl p-5 sm:p-6 shadow-sm"
             >
+              {/* Categories Bar */}
+              <div className="mb-5 pb-4 border-b border-silver/70">
+                <div className="flex flex-row items-center gap-2 overflow-x-auto pb-1">
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => setSelectedCategory("All")}
+                    className={`flex flex-col items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-b-2 shrink-0 transition cursor-pointer ${
+                      selectedCategory === "All"
+                        ? "border-b-neutral-800 bg-powder/60 text-neutral-900"
+                        : "border-transparent text-slate-muted hover:text-neutral-900 hover:bg-powder/35"
+                    }`}
+                  >
+                    <BiGlobe size={22} />
+                    <span className="font-medium text-xs">
+                      {tCat("All.label")}
+                    </span>
+                  </button>
+                  {categories.map((item) => {
+                    const isSelected = selectedCategory === item.label;
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        disabled={isLoading}
+                        onClick={() =>
+                          setSelectedCategory(
+                            isSelected ? "All" : item.label
+                          )
+                        }
+                        className={`flex flex-col items-center justify-center gap-1.5 px-3 py-2 rounded-xl border-b-2 shrink-0 transition cursor-pointer ${
+                          isSelected
+                            ? "border-b-neutral-800 bg-powder/60 text-neutral-900"
+                            : "border-transparent text-slate-muted hover:text-neutral-900 hover:bg-powder/35"
+                        }`}
+                      >
+                        <item.icon size={22} />
+                        <span className="font-medium text-xs">
+                          {tCat(`${item.label}.label`)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Destination / City Dropdown */}
                 <div className="flex flex-col gap-2">
