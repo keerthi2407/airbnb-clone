@@ -7,7 +7,10 @@ export async function POST(request: Request) {
   const currentUser = await getCurrentUser();
 
   if (!currentUser) {
-    return NextResponse.error();
+    return NextResponse.json(
+      { error: "Please log in to create a listing" },
+      { status: 401 }
+    );
   }
 
   const parsed = await safeParseJson(request);
@@ -34,19 +37,17 @@ export async function POST(request: Request) {
 
   const finalImage = imageSrc || (Array.isArray(images) && images[0]) || "";
 
-  if (
-    !title ||
-    !description ||
-    !finalImage ||
-    !category ||
-    !roomCount ||
-    !bathroomCount ||
-    !guestCount ||
-    !location?.value ||
-    !price
-  ) {
+  const missing: string[] = [];
+  if (!category) missing.push("category");
+  if (!location?.value) missing.push("location");
+  if (!finalImage) missing.push("photo");
+  if (!title) missing.push("title");
+  if (!description) missing.push("description");
+  if (!price || Number(price) <= 0) missing.push("price");
+
+  if (missing.length > 0) {
     return NextResponse.json(
-      { error: "All listing fields are required" },
+      { error: `Missing required field(s): ${missing.join(", ")}` },
       { status: 400 }
     );
   }

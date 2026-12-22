@@ -111,8 +111,8 @@ function RentModal({}: Props) {
         setStep(STEPS.CATEGORY);
         rentModel.onClose();
       })
-      .catch(() => {
-        toast.error(tAuth("somethingWrong"));
+      .catch((err: any) => {
+        toast.error(err?.response?.data?.error || tAuth("somethingWrong"));
       })
       .finally(() => {
         setIsLoading(false);
