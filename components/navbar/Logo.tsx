@@ -23,7 +23,7 @@ function Logo({}: Props) {
   return (
     <div
       onClick={() => router.push("/")}
-      className="hidden md:flex items-center gap-1 cursor-pointer select-none"
+      className="hidden md:flex items-center gap-1.5 cursor-pointer select-none shrink-0"
       aria-label="Euphoria"
     >
       <Image
@@ -31,17 +31,17 @@ function Logo({}: Props) {
         alt="Euphoria logo"
         width={112}
         height={56}
-        className="h-12 w-auto object-contain mix-blend-multiply"
+        className="h-12 w-auto object-contain mix-blend-multiply shrink-0"
         priority
       />
-      <div className="flex flex-col leading-none">
+      <div className="flex flex-col leading-none whitespace-nowrap">
         <span
           className={`${cursiveFont.className} italic text-3xl leading-none tracking-tight bg-gradient-to-r from-[#7B92C9] to-[#A77BCA] bg-clip-text text-transparent pr-1`}
         >
           Euphoria
         </span>
         <span
-          className={`${alluraFont.className} text-base leading-none mt-0.5 tracking-wide bg-gradient-to-r from-[#7B92C9] to-[#A77BCA] bg-clip-text text-transparent pr-1`}
+          className={`${alluraFont.className} text-base leading-none mt-0.5 tracking-wide bg-gradient-to-r from-[#7B92C9] to-[#A77BCA] bg-clip-text text-transparent pr-1 whitespace-nowrap`}
         >
           Escape. Explore. Embrace.
         </span>

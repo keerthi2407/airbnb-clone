@@ -169,7 +169,7 @@ function HomeClient({ listings, currentUser }: Props) {
 
   return (
     <Container>
-      <div className="pt-10 flex flex-col gap-10">
+      <div className="pt-4 flex flex-col gap-6">
         <div className="flex items-center justify-between flex-wrap gap-5">
           <div className="flex items-center flex-wrap gap-4">
             <p className="text-sm text-neutral-600 font-medium mr-2">

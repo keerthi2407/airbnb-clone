@@ -56,32 +56,32 @@ function Search({}: Props) {
   return (
     <div
       onClick={searchModel.onOpen}
-      className="border border-silver w-full md:w-auto py-1 rounded-full shadow-sm hover:shadow-md transition cursor-pointer bg-powder/40 hover:bg-powder/60"
+      className="border border-silver w-full md:w-auto py-1.5 rounded-full shadow-sm hover:shadow-md transition cursor-pointer bg-powder/40 hover:bg-powder/60 shrink-0"
     >
       <div className="flex flex-row items-center justify-between">
-        <div className="px-6 flex flex-col">
+        <div className="px-5 flex flex-col">
           <span className="text-[11px] font-bold text-neutral-900">
             {t("where")}
           </span>
-          <span className="text-xs text-slate-muted truncate max-w-[140px]">
+          <span className="text-xs text-slate-muted truncate max-w-[130px] whitespace-nowrap">
             {locationLabel}
           </span>
         </div>
-        <div className="hidden sm:flex flex-col px-6 border-x border-silver flex-1">
+        <div className="hidden sm:flex flex-col px-5 border-x border-silver whitespace-nowrap">
           <span className="text-[11px] font-bold text-neutral-900">
             {t("when")}
           </span>
-          <span className="text-xs text-slate-muted">{durationLabel}</span>
+          <span className="text-xs text-slate-muted whitespace-nowrap">{durationLabel}</span>
         </div>
-        <div className="pl-6 pr-2 flex flex-row items-center gap-4">
+        <div className="pl-5 pr-2 flex flex-row items-center gap-3 whitespace-nowrap">
           <div className="hidden sm:flex flex-col">
             <span className="text-[11px] font-bold text-neutral-900">
               {t("who")}
             </span>
-            <span className="text-xs text-slate-muted">{guessLabel}</span>
+            <span className="text-xs text-slate-muted whitespace-nowrap">{guessLabel}</span>
           </div>
-          <div className="p-2.5 bg-neutral-900 rounded-full text-pearl">
-            <BiSearch size={18} />
+          <div className="p-2 bg-neutral-900 rounded-full text-pearl shrink-0">
+            <BiSearch size={16} />
           </div>
         </div>
       </div>

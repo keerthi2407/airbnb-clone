@@ -42,7 +42,7 @@ export default async function RootLayout({
         <IntlProvider locale={locale} messages={messages}>
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none fixed inset-x-0 top-28 bottom-0 z-0 flex items-center justify-center overflow-hidden"
+            className="pointer-events-none select-none fixed inset-x-0 top-20 bottom-0 z-0 flex items-center justify-center overflow-hidden"
           >
             <img
               src="/euphoria-bg.jpg"
@@ -60,7 +60,7 @@ export default async function RootLayout({
             <RentModal />
             <Navbar currentUser={currentUser} />
           </ClientOnly>
-          <div className="relative z-[1] pb-20 pt-28">{children}</div>
+          <div className="relative z-[1] pb-20 pt-20">{children}</div>
           <div className="relative z-[1]">
             <Footer />
           </div>
