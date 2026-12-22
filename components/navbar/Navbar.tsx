@@ -12,7 +12,6 @@ import { FiHome } from "react-icons/fi";
 import { MdOutlineHomeWork } from "react-icons/md";
 import Container from "../Container";
 import FindoraLogo from "../FindoraLogo";
-import Categories from "./Categories";
 import LanguageSelector from "./LanguageSelector";
 import Logo from "./Logo";
 import Search from "./Search";
@@ -115,7 +114,6 @@ function Navbar({ currentUser }: Props) {
           </div>
         </Container>
       </div>
-      <Categories />
     </div>
   );
 }
