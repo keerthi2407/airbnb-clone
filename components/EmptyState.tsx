@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import React from "react";
 import Button from "./Button";
@@ -13,11 +14,12 @@ type Props = {
 };
 
 function EmptyState({
-  title = "No exact matches",
-  subtitle = "Try changing or removing some of your filters.",
+  title,
+  subtitle,
   showReset,
 }: Props) {
   const router = useRouter();
+  const t = useTranslations("EmptyState");
 
   return (
     <motion.div
@@ -26,12 +28,16 @@ function EmptyState({
       viewport={{ once: true }}
       className="h-[60vh] flex flex-col gap-2 justify-center items-center"
     >
-      <Heading center title={title} subtitle={subtitle} />
+      <Heading
+        center
+        title={title ?? t("noMatchesTitle")}
+        subtitle={subtitle ?? t("noMatchesSubtitle")}
+      />
       <div className="w-48 mt-4">
         {showReset && (
           <Button
             outline
-            label="Remove all filters"
+            label={t("removeFilters")}
             onClick={() => router.push("/")}
           />
         )}

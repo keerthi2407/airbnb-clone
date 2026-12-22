@@ -8,10 +8,11 @@ import { IconType } from "react-icons";
 type Props = {
   icon: IconType;
   label: string;
+  displayLabel?: string;
   selected?: boolean;
 };
 
-function CategoryBox({ icon: Icon, label, selected }: Props) {
+function CategoryBox({ icon: Icon, label, displayLabel, selected }: Props) {
   const router = useRouter();
   const params = useSearchParams();
 
@@ -52,7 +53,7 @@ function CategoryBox({ icon: Icon, label, selected }: Props) {
       }`}
     >
       <Icon size={26} />
-      <div className="font-medium text-xs">{label}</div>
+      <div className="font-medium text-xs">{displayLabel ?? label}</div>
     </div>
   );
 }

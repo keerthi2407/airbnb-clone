@@ -1,3 +1,4 @@
+import { getServerTranslations } from "@/i18n/server";
 import ClientOnly from "@/components/ClientOnly";
 import EmptyState from "@/components/EmptyState";
 import React from "react";
@@ -9,11 +10,15 @@ type Props = {};
 
 const ReservationsPage = async (props: Props) => {
   const currentUser = await getCurrentUser();
+  const t = getServerTranslations("EmptyState");
 
   if (!currentUser) {
     return (
       <ClientOnly>
-        <EmptyState title="Unauthorized" subtitle="Please login" />
+        <EmptyState
+          title={t("unauthorizedTitle")}
+          subtitle={t("unauthorizedSubtitle")}
+        />
       </ClientOnly>
     );
   }
@@ -26,8 +31,8 @@ const ReservationsPage = async (props: Props) => {
     return (
       <ClientOnly>
         <EmptyState
-          title="No Reservation found"
-          subtitle="Looks like you have no reservations on your properties."
+          title={t("noReservationsTitle")}
+          subtitle={t("noReservationsSubtitle")}
         />
       </ClientOnly>
     );

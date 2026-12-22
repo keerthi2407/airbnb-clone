@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useCountries from "@/hook/useCountries";
 import { SafeUser } from "@/types";
 import { motion } from "framer-motion";
@@ -31,6 +32,7 @@ function ListingHead({
   id,
   currentUser,
 }: Props) {
+  const t = useTranslations("Listing");
   const { getByValue } = useCountries();
   const location = getByValue(locationValue);
   const [showAllPhotos, setShowAllPhotos] = useState(false);
@@ -46,9 +48,9 @@ function ListingHead({
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      toast.success("Link copied to clipboard!");
+      toast.success(t("linkCopied"));
     } catch {
-      toast.error("Could not copy link");
+      toast.error(t("copyFailed"));
     }
   };
 
@@ -65,7 +67,7 @@ function ListingHead({
           className="flex items-center gap-2 px-3 py-2 rounded-lg border border-silver bg-pearl hover:bg-powder/40 transition text-sm font-medium shrink-0"
         >
           <FiShare size={16} />
-          <span>Share</span>
+          <span>{t("share")}</span>
         </button>
       </div>
 
@@ -105,7 +107,7 @@ function ListingHead({
             className="absolute bottom-4 right-4 bg-pearl/95 hover:bg-powder/70 text-neutral-900 px-3.5 py-2 rounded-lg border border-silver shadow-sm text-xs font-semibold flex items-center gap-2 transition"
           >
             <BsGrid3X3Gap size={14} />
-            <span>Show all {gallery.length} photos</span>
+            <span>{t("showAllPhotos", { count: gallery.length })}</span>
           </button>
         </div>
       ) : (
@@ -131,14 +133,16 @@ function ListingHead({
         <div className="fixed inset-0 z-50 bg-black/95 overflow-y-auto p-6">
           <div className="max-w-4xl mx-auto flex flex-col gap-6">
             <div className="flex items-center justify-between text-white sticky top-0 py-2">
-              <h3 className="font-semibold text-lg">{title} — Photos</h3>
+              <h3 className="font-semibold text-lg">
+                {title} — {t("photos")}
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowAllPhotos(false)}
                 className="flex items-center gap-1.5 bg-white text-black px-3 py-1.5 rounded-lg text-sm font-semibold"
               >
                 <AiOutlineClose size={16} />
-                <span>Close</span>
+                <span>{t("close")}</span>
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

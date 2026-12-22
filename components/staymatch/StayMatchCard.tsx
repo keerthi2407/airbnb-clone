@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useAppLocale } from "@/components/IntlProvider";
 import useCountries from "@/hook/useCountries";
 import { SafeUser, StayMatchResult } from "@/types";
 import Image from "next/image";
@@ -17,6 +19,11 @@ type Props = {
 };
 
 function StayMatchCard({ data, currentUser, onSelect }: Props) {
+  const t = useTranslations("Findora");
+  const tHome = useTranslations("Home");
+  const tListing = useTranslations("Listing");
+  const locale = useAppLocale();
+  const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const router = useRouter();
   const { getByValue } = useCountries();
   const country = getByValue(data.locationValue);
@@ -49,7 +56,7 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
           />
           <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-powder/95 border border-silver px-3 py-1 text-xs font-bold text-neutral-900 shadow-sm">
             <BsStars size={13} />
-            <span>{data.matchScore}% Match</span>
+            <span>{t("matchBadge", { score: data.matchScore })}</span>
           </div>
           <div className="absolute top-3 right-3">
             <HeartButton listingId={data.id} currentUser={currentUser} />
@@ -75,7 +82,7 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
         <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
           <span className="inline-flex items-center gap-1">
             <MdPeopleOutline size={15} />
-            {data.guestCount} {data.guestCount === 1 ? "guest" : "guests"}
+            {tListing("guests", { count: data.guestCount })}
           </span>
           {data.propertyType && (
             <span className="rounded-full bg-powder/60 px-2.5 py-0.5 font-medium text-neutral-800">
@@ -111,9 +118,11 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
 
       <div className="mt-3 pt-2 border-t border-silver flex items-baseline gap-1">
         <span className="font-semibold text-neutral-900">
-          ₹{data.price.toLocaleString("en-IN")}
+          ₹{data.price.toLocaleString(numLocale)}
         </span>
-        <span className="text-xs font-light text-neutral-500">/ night</span>
+        <span className="text-xs font-light text-neutral-500">
+          / {tHome("night")}
+        </span>
       </div>
     </div>
   );

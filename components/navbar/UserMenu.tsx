@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import useRentModal from "@/hook/useRentModal";
@@ -18,6 +19,7 @@ type Props = {
 };
 
 function UserMenu({ currentUser }: Props) {
+  const t = useTranslations("Navbar");
   const registerModel = useRegisterModal();
   const loginModel = useLoginModel();
   const rentModel = useRentModal();
@@ -65,7 +67,7 @@ function UserMenu({ currentUser }: Props) {
           className="hidden md:block text-sm font-semibold py-3 px-4 rounded-full hover:bg-powder/50 transition cursor-pointer text-neutral-800"
           onClick={onRent}
         >
-          Host on Euphoria
+          {t("hostOnEuphoria")}
         </div>
         <div
           onClick={toggleOpen}
@@ -97,32 +99,32 @@ function UserMenu({ currentUser }: Props) {
               <>
                 <div className="px-4 py-3 border-b border-silver/60 bg-white/60">
                   <p className="font-bold text-xs text-neutral-900 truncate">
-                    {activeUser.name || "Euphoria User"}
+                    {activeUser.name || t("defaultUser")}
                   </p>
                   <p className="text-[11px] text-neutral-500 truncate">
                     {activeUser.email}
                   </p>
                 </div>
                 <Link href="/trips" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label="My trips" />
+                  <MenuItem onClick={() => {}} label={t("myTrips")} />
                 </Link>
                 <Link href="/favorites" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label="My favorites" />
+                  <MenuItem onClick={() => {}} label={t("myFavorites")} />
                 </Link>
                 <Link href="/reservations" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label="My reservations" />
+                  <MenuItem onClick={() => {}} label={t("myReservations")} />
                 </Link>
                 <Link href="/properties" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label="My properties" />
+                  <MenuItem onClick={() => {}} label={t("myProperties")} />
                 </Link>
                 <Link href="/messages" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label="Messages" />
+                  <MenuItem onClick={() => {}} label={t("messages")} />
                 </Link>
                 <Link href="/profile" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label="My profile" />
+                  <MenuItem onClick={() => {}} label={t("myProfile")} />
                 </Link>
                 <div className="md:hidden">
-                  <MenuItem onClick={onRent} label="Host on Euphoria" />
+                  <MenuItem onClick={onRent} label={t("hostOnEuphoria")} />
                 </div>
                 <hr />
                 <MenuItem
@@ -130,7 +132,7 @@ function UserMenu({ currentUser }: Props) {
                     setIsOpen(false);
                     signOut();
                   }}
-                  label="Logout"
+                  label={t("logout")}
                 />
               </>
             ) : (
@@ -140,14 +142,14 @@ function UserMenu({ currentUser }: Props) {
                     setIsOpen(false);
                     loginModel.onOpen();
                   }}
-                  label="Login"
+                  label={t("login")}
                 />
                 <MenuItem
                   onClick={() => {
                     setIsOpen(false);
                     registerModel.onOpen();
                   }}
-                  label="Sign up"
+                  label={t("signUp")}
                 />
               </>
             )}

@@ -1,3 +1,4 @@
+import { getServerTranslations } from "@/i18n/server";
 import getCurrentUser from "@/app/actions/getCurrentUser";
 import ClientOnly from "@/components/ClientOnly";
 import EmptyState from "@/components/EmptyState";
@@ -7,11 +8,15 @@ export const dynamic = "force-dynamic";
 
 export default async function MessagesPage() {
   const currentUser = await getCurrentUser();
+  const t = getServerTranslations("EmptyState");
 
   if (!currentUser) {
     return (
       <ClientOnly>
-        <EmptyState title="Unauthorized" subtitle="Please login" />
+        <EmptyState
+          title={t("unauthorizedTitle")}
+          subtitle={t("unauthorizedSubtitle")}
+        />
       </ClientOnly>
     );
   }

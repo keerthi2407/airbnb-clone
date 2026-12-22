@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useSearchModal from "@/hook/useSearchModal";
 import { formatISO } from "date-fns";
 import dynamic from "next/dynamic";
@@ -23,6 +24,7 @@ enum STEPS {
 type Props = {};
 
 function SearchModal({}: Props) {
+  const t = useTranslations("Modals");
   const router = useRouter();
   const params = useSearchParams();
   const searchModel = useSearchModal();
@@ -108,25 +110,25 @@ function SearchModal({}: Props) {
 
   const actionLabel = useMemo(() => {
     if (step === STEPS.INFO) {
-      return "Search";
+      return t("search");
     }
 
-    return "Next";
-  }, [step]);
+    return t("next");
+  }, [step, t]);
 
   const secondActionLabel = useMemo(() => {
     if (step === STEPS.LOCATION) {
       return undefined;
     }
 
-    return "Back";
-  }, [step]);
+    return t("back");
+  }, [step, t]);
 
   let bodyContent = (
     <div className="flex flex-col gap-8">
       <Heading
-        title="Where do you wanna go?"
-        subtitle="Find the perfect location!"
+        title={t("whereWannaGo")}
+        subtitle={t("findPerfectLocation")}
       />
       <CountrySelect
         value={location}
@@ -141,8 +143,8 @@ function SearchModal({}: Props) {
     bodyContent = (
       <div className="flex flex-col gap-8">
         <Heading
-          title="When do you plan to go?"
-          subtitle="Make sure everyone is free!"
+          title={t("whenPlanToGo")}
+          subtitle={t("makeSureFree")}
         />
         <Calendar
           onChange={(value) => setDateRange(value.selection)}
@@ -155,19 +157,19 @@ function SearchModal({}: Props) {
   if (step === STEPS.INFO) {
     bodyContent = (
       <div className="flex flex-col gap-8">
-        <Heading title="More information" subtitle="Find your perfect place!" />
+        <Heading title={t("moreInfo")} subtitle={t("findPerfectPlace")} />
         <Counter
           onChange={(value) => setGuestCount(value)}
           value={guestCount}
-          title="Guests"
-          subtitle="How many guests are coming?"
+          title={t("guestsTitle")}
+          subtitle={t("guestsSearchSub")}
         />
         <hr />
         <Counter
           onChange={(value) => setRoomCount(value)}
           value={roomCount}
-          title="Rooms"
-          subtitle="How many rooms do you need?"
+          title={t("roomsTitle")}
+          subtitle={t("roomsSearchSub")}
         />
         <hr />
         <Counter
@@ -175,8 +177,8 @@ function SearchModal({}: Props) {
             setBathroomCount(value);
           }}
           value={bathroomCount}
-          title="Bathrooms"
-          subtitle="How many bahtrooms do you need?"
+          title={t("bathroomsTitle")}
+          subtitle={t("bathroomsSearchSub")}
         />
       </div>
     );

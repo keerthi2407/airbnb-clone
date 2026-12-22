@@ -3,7 +3,7 @@
 import useLoginModel from "@/hook/useLoginModal";
 import { SafeReview, SafeUser } from "@/types";
 import axios from "axios";
-import { format } from "date-fns";
+import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import React, { useMemo, useState } from "react";
 import { AiFillStar, AiOutlineStar } from "react-icons/ai";
@@ -18,6 +18,8 @@ type Props = {
 };
 
 function ListingReviews({ listingId, reviews, currentUser }: Props) {
+  const t = useTranslations("Reviews");
+  const format = useFormatter();
   const router = useRouter();
   const loginModal = useLoginModel();
   const [rating, setRating] = useState(5);
@@ -36,7 +38,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
       return loginModal.onOpen();
     }
     if (!comment.trim()) {
-      toast.error("Please write a review comment");
+      toast.error(t("writeCommentError"));
       return;
     }
 
@@ -49,10 +51,10 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
       });
       setComment("");
       setRating(5);
-      toast.success("Review submitted!");
+      toast.success(t("reviewSubmitted"));
       router.refresh();
     } catch (error: any) {
-      toast.error(error?.response?.data?.error || "Could not submit review");
+      toast.error(error?.response?.data?.error || t("reviewFailed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -61,10 +63,10 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
   const handleDelete = async (reviewId: string) => {
     try {
       await axios.delete(`/api/reviews?reviewId=${reviewId}`);
-      toast.info("Review deleted");
+      toast.info(t("reviewDeleted"));
       router.refresh();
     } catch {
-      toast.error("Could not delete review");
+      toast.error(t("deleteFailed"));
     }
   };
 
@@ -74,11 +76,10 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
         <AiFillStar className="text-rose-500" size={24} />
         {averageRating ? (
           <span>
-            {averageRating} · {reviews.length}{" "}
-            {reviews.length === 1 ? "review" : "reviews"}
+            {t("reviewSummary", { avg: averageRating, count: reviews.length })}
           </span>
         ) : (
-          <span>No reviews yet</span>
+          <span>{t("noReviewsYet")}</span>
         )}
       </div>
 
@@ -87,7 +88,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
         className="border border-silver rounded-xl p-4 flex flex-col gap-4 bg-powder/25"
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <span className="font-semibold text-sm">Leave a review</span>
+          <span className="font-semibold text-sm">{t("leaveReview")}</span>
           <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
               <button
@@ -113,14 +114,14 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
           disabled={isSubmitting}
           placeholder={
             currentUser
-              ? "Share your experience about this stay..."
-              : "Log in to leave a review..."
+              ? t("placeholderSignedIn")
+              : t("placeholderSignedOut")
           }
           className="w-full rounded-lg border border-silver bg-pearl p-3 text-sm outline-none focus:border-slate-muted transition"
         />
         <div className="w-40">
           <Button
-            label={isSubmitting ? "Submitting..." : "Post Review"}
+            label={isSubmitting ? t("submitting") : t("postReview")}
             disabled={isSubmitting}
             small
             onClick={() => {}}
@@ -140,10 +141,13 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
                   <Avatar src={review.user.image} userName={review.user.name} />
                   <div>
                     <p className="font-semibold text-sm">
-                      {review.user.name || "Guest"}
+                      {review.user.name || t("guest")}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      {format(new Date(review.createdAt), "MMM yyyy")}
+                      {format.dateTime(new Date(review.createdAt), {
+                        month: "short",
+                        year: "numeric",
+                      })}
                     </p>
                   </div>
                 </div>
@@ -161,7 +165,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
                   onClick={() => handleDelete(review.id)}
                   className="self-start text-xs text-rose-500 hover:underline"
                 >
-                  Delete review
+                  {t("deleteReview")}
                 </button>
               )}
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useFindoraModal from "@/hook/useFindoraModal";
 import { SafeUser } from "@/types";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -10,6 +11,7 @@ import { MdOutlineHomeWork } from "react-icons/md";
 import Container from "../Container";
 import FindoraLogo from "../FindoraLogo";
 import Categories from "./Categories";
+import LanguageSelector from "./LanguageSelector";
 import Logo from "./Logo";
 import Search from "./Search";
 import UserMenu from "./UserMenu";
@@ -19,13 +21,14 @@ type Props = {
 };
 
 const listingTabs = [
-  { label: "All", icon: BiGlobe },
-  { label: "Homes", icon: MdOutlineHomeWork },
-  { label: "Experiences", icon: BsBalloon },
-  { label: "Services", icon: BsBell },
+  { label: "All", key: "all" as const, icon: BiGlobe },
+  { label: "Homes", key: "homes" as const, icon: MdOutlineHomeWork },
+  { label: "Experiences", key: "experiences" as const, icon: BsBalloon },
+  { label: "Services", key: "services" as const, icon: BsBell },
 ];
 
 function Navbar({ currentUser }: Props) {
+  const t = useTranslations("Navbar");
   const findoraModal = useFindoraModal();
   const router = useRouter();
   const pathname = usePathname();
@@ -70,7 +73,7 @@ function Navbar({ currentUser }: Props) {
                         }`}
                       >
                         <tab.icon size={16} />
-                        <span>{tab.label}</span>
+                        <span>{t(tab.key)}</span>
                       </button>
                     );
                   })}
@@ -86,12 +89,15 @@ function Navbar({ currentUser }: Props) {
                 >
                   <FindoraLogo size="sm" />
                   <span className="hidden sm:inline tracking-wide text-neutral-900">
-                    Findora
+                    {t("findora")}
                   </span>
                 </button>
               </div>
             </div>
-            <UserMenu currentUser={currentUser} />
+            <div className="flex flex-row items-center gap-2 sm:gap-3">
+              <LanguageSelector />
+              <UserMenu currentUser={currentUser} />
+            </div>
           </div>
         </Container>
       </div>

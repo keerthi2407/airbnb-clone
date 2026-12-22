@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormatter, useTranslations } from "next-intl";
 import Avatar from "@/components/Avatar";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
@@ -17,6 +18,9 @@ type Props = {
 };
 
 function ProfileClient({ currentUser }: Props) {
+  const t = useTranslations("Pages");
+  const tModals = useTranslations("Modals");
+  const formatDate = useFormatter();
   const router = useRouter();
   const [name, setName] = useState(currentUser.name || "");
   const [phone, setPhone] = useState(currentUser.phone || "");
@@ -26,7 +30,7 @@ function ProfileClient({ currentUser }: Props) {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error("Name is required");
+      toast.error(t("nameRequired"));
       return;
     }
 
@@ -38,7 +42,7 @@ function ProfileClient({ currentUser }: Props) {
         bio,
         image: currentUser.image,
       });
-      toast.success("Profile updated!");
+      toast.success(t("profileUpdated"));
       router.refresh();
     } catch (error: any) {
       toast.error(error?.response?.data?.error || "Could not update profile");
@@ -50,7 +54,7 @@ function ProfileClient({ currentUser }: Props) {
   return (
     <Container>
       <div className="pt-8 max-w-3xl mx-auto">
-        <Heading title="My Profile" subtitle="Manage your Euphoria account" />
+        <Heading title={t("profileTitle")} subtitle={t("profileSubtitle")} />
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="border border-silver rounded-2xl p-6 flex flex-col items-center text-center gap-3 bg-pearl shadow-sm h-fit">
             <Avatar src={currentUser.image} userName={name || currentUser.name} />
@@ -60,10 +64,15 @@ function ProfileClient({ currentUser }: Props) {
             </div>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
               <BsPatchCheckFill size={14} />
-              <span>Verified member</span>
+              <span>{t("verifiedMember")}</span>
             </div>
             <p className="text-xs text-neutral-400">
-              Joined {format(new Date(currentUser.createdAt), "MMMM yyyy")}
+              {t("joined", {
+                date: formatDate.dateTime(new Date(currentUser.createdAt), {
+                  month: "long",
+                  year: "numeric",
+                }),
+              })}
             </p>
           </div>
 
@@ -73,7 +82,7 @@ function ProfileClient({ currentUser }: Props) {
           >
             <div>
               <label className="block text-sm font-semibold mb-1.5">
-                Full Name
+                {t("fullName")}
               </label>
               <input
                 type="text"
@@ -86,7 +95,7 @@ function ProfileClient({ currentUser }: Props) {
 
             <div>
               <label className="block text-sm font-semibold mb-1.5">
-                Phone Number
+                {t("phoneNumber")}
               </label>
               <input
                 type="tel"
@@ -100,21 +109,21 @@ function ProfileClient({ currentUser }: Props) {
 
             <div>
               <label className="block text-sm font-semibold mb-1.5">
-                About You
+                {t("aboutYou")}
               </label>
               <textarea
                 rows={4}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 disabled={isSaving}
-                placeholder="Tell hosts and guests a little about yourself..."
+                placeholder={t("aboutPlaceholder")}
                 className="w-full border border-neutral-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-black"
               />
             </div>
 
             <div className="w-40">
               <Button
-                label={isSaving ? "Saving..." : "Save Profile"}
+                label={isSaving ? tModals("saving") : t("saveProfile")}
                 disabled={isSaving}
                 onClick={() => {}}
               />

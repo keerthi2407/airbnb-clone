@@ -6,11 +6,18 @@ import { IconType } from "react-icons";
 type Props = {
   icon: IconType;
   label: string;
+  displayLabel?: string;
   selected?: boolean;
   onClick: (value: string) => void;
 };
 
-function CategoryInput({ icon: Icon, label, selected, onClick }: Props) {
+function CategoryInput({
+  icon: Icon,
+  label,
+  displayLabel,
+  selected,
+  onClick,
+}: Props) {
   return (
     <div
       onClick={() => onClick(label)}
@@ -19,7 +26,7 @@ function CategoryInput({ icon: Icon, label, selected, onClick }: Props) {
       }`}
     >
       <Icon size={30} />
-      <div className="font-semibold">{label}</div>
+      <div className="font-semibold">{displayLabel ?? label}</div>
     </div>
   );
 }

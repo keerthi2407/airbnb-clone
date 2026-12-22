@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useAppLocale } from "@/components/IntlProvider";
 import { SafeReservation, SafeUser } from "@/types";
 import axios from "axios";
 import { useRouter } from "next/navigation";
@@ -16,6 +18,9 @@ type Props = {
 };
 
 function ReservationsClient({ reservations, currentUser }: Props) {
+  const t = useTranslations("Pages");
+  const locale = useAppLocale();
+  const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const router = useRouter();
   const [deletingId, setDeletingId] = useState("");
 
@@ -26,7 +31,7 @@ function ReservationsClient({ reservations, currentUser }: Props) {
       axios
         .delete(`/api/reservations/${id}`)
         .then(() => {
-          toast.info("Reservation cancelled");
+          toast.info(t("reservationCancelled"));
           router.refresh();
         })
         .catch((error) => {
@@ -63,25 +68,29 @@ function ReservationsClient({ reservations, currentUser }: Props) {
   return (
     <Container>
       <Heading
-        title="Reservations & Host Analytics"
-        subtitle="Track bookings and earnings on your properties"
+        title={t("reservationsTitle")}
+        subtitle={t("reservationsSubtitle")}
       />
       <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="border border-silver rounded-2xl p-4 bg-pearl shadow-sm">
-          <p className="text-xs text-slate-muted font-medium">Total Earnings</p>
+          <p className="text-xs text-slate-muted font-medium">
+            {t("totalEarnings")}
+          </p>
           <p className="text-2xl font-bold text-neutral-900 mt-1">
-            ₹{stats.totalEarnings.toLocaleString("en-IN")}
+            ₹{stats.totalEarnings.toLocaleString(numLocale)}
           </p>
         </div>
         <div className="border border-silver rounded-2xl p-4 bg-powder/35 shadow-sm">
-          <p className="text-xs text-slate-muted font-medium">Total Bookings</p>
+          <p className="text-xs text-slate-muted font-medium">
+            {t("totalBookings")}
+          </p>
           <p className="text-2xl font-bold text-neutral-900 mt-1">
             {stats.totalBookings}
           </p>
         </div>
         <div className="border border-silver rounded-2xl p-4 bg-lilac/35 shadow-sm">
           <p className="text-xs text-slate-muted font-medium">
-            Upcoming Check-ins
+            {t("upcomingCheckins")}
           </p>
           <p className="text-2xl font-bold text-emerald-700 mt-1">
             {stats.upcomingCount}
@@ -89,10 +98,10 @@ function ReservationsClient({ reservations, currentUser }: Props) {
         </div>
         <div className="border border-silver rounded-2xl p-4 bg-pearl shadow-sm">
           <p className="text-xs text-slate-muted font-medium">
-            Avg. Booking Value
+            {t("avgBookingValue")}
           </p>
           <p className="text-2xl font-bold text-neutral-900 mt-1">
-            ₹{stats.avgBooking.toLocaleString("en-IN")}
+            ₹{stats.avgBooking.toLocaleString(numLocale)}
           </p>
         </div>
       </div>
@@ -105,7 +114,7 @@ function ReservationsClient({ reservations, currentUser }: Props) {
             actionId={reservation.id}
             onAction={onCancel}
             disabled={deletingId === reservation.id}
-            actionLabel="Cancel reservation"
+            actionLabel={t("cancelReservation")}
             currentUser={currentUser}
           />
         ))}

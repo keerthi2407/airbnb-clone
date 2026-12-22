@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormatter, useTranslations } from "next-intl";
 import Avatar from "@/components/Avatar";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
@@ -16,6 +17,8 @@ type Props = {
 };
 
 function MessagesClient({ currentUser }: Props) {
+  const t = useTranslations("Pages");
+  const formatDate = useFormatter();
   const params = useSearchParams();
   const initialHostId = params?.get("hostId") || "";
   const initialHostName = params?.get("hostName") || "Host";
@@ -88,7 +91,7 @@ function MessagesClient({ currentUser }: Props) {
       };
       setMessages((prev) => [...prev, localMsg]);
       setText("");
-      toast.success("Message sent to host!");
+      toast.success(t("messageSent"));
       return;
     }
 
@@ -111,16 +114,15 @@ function MessagesClient({ currentUser }: Props) {
   return (
     <Container>
       <div className="pt-8">
-        <Heading title="Messages" subtitle="Chat with hosts and guests" />
+        <Heading title={t("messagesTitle")} subtitle={t("messagesSubtitle")} />
         <div className="mt-8 grid grid-cols-1 md:grid-cols-3 border border-silver rounded-2xl overflow-hidden min-h-[55vh] bg-pearl shadow-sm">
           <div className="border-r border-silver bg-powder/25 p-4 flex flex-col gap-2">
             <p className="text-xs font-semibold uppercase text-neutral-500 mb-2">
-              Conversations
+              {t("conversations")}
             </p>
             {partners.length === 0 ? (
               <p className="text-sm text-neutral-500">
-                No conversations yet. Visit a listing and click &ldquo;Message
-                Host&rdquo;.
+                {t("noConversations")}
               </p>
             ) : (
               partners.map((p) => (
@@ -147,7 +149,7 @@ function MessagesClient({ currentUser }: Props) {
             <div className="flex flex-col gap-3 overflow-y-auto max-h-[42vh] pr-2">
               {threadMessages.length === 0 ? (
                 <div className="text-sm text-neutral-400 text-center my-16">
-                  Start the conversation by sending a message below.
+                  {t("startConversation")}
                 </div>
               ) : (
                 threadMessages.map((msg) => {
@@ -167,7 +169,10 @@ function MessagesClient({ currentUser }: Props) {
                           isMine ? "text-neutral-300" : "text-neutral-500"
                         }`}
                       >
-                        {format(new Date(msg.createdAt), "hh:mm a")}
+                        {formatDate.dateTime(new Date(msg.createdAt), {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
                     </div>
                   );
@@ -183,14 +188,14 @@ function MessagesClient({ currentUser }: Props) {
                 disabled={!activePartnerId || isSending}
                 placeholder={
                   activePartnerId
-                    ? "Write a message..."
-                    : "Select a conversation first"
+                    ? t("writeMessage")
+                    : t("selectConversation")
                 }
                 className="flex-1 border border-neutral-300 rounded-full px-4 py-2.5 text-sm outline-none focus:border-black"
               />
               <div className="w-28">
                 <Button
-                  label={isSending ? "..." : "Send"}
+                  label={isSending ? "..." : t("send")}
                   disabled={!activePartnerId || isSending}
                   small
                   onClick={() => {}}

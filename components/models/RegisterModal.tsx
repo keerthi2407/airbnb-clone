@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import axios from "axios";
@@ -17,6 +18,7 @@ import Modal from "./Modal";
 type Props = {};
 
 function RegisterModal({}: Props) {
+  const t = useTranslations("Auth");
   const registerModel = useRegisterModal();
   const loginModel = useLoginModel();
   const [isLoading, setIsLoading] = useState(false);
@@ -39,12 +41,12 @@ function RegisterModal({}: Props) {
     axios
       .post("/api/register", data)
       .then(() => {
-        toast.success("Registered successfully!");
+        toast.success(t("registerSuccess"));
         loginModel.onOpen();
         registerModel.onClose();
       })
       .catch((err: any) =>
-        toast.error(err?.response?.data?.error || "Something Went Wrong")
+        toast.error(err?.response?.data?.error || t("somethingWrong"))
       )
       .finally(() => {
         setIsLoading(false);
@@ -59,13 +61,13 @@ function RegisterModal({}: Props) {
   const bodyContent = (
     <div className="flex flex-col gap-4">
       <Heading
-        title="Welcome to Euphoria"
-        subtitle="Create an Account!"
+        title={t("welcomeToEuphoria")}
+        subtitle={t("registerSubtitle")}
         center
       />
       <Input
         id="email"
-        label="Email Address"
+        label={t("emailLabel")}
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -73,7 +75,7 @@ function RegisterModal({}: Props) {
       />
       <Input
         id="name"
-        label="User Name"
+        label={t("userNameLabel")}
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -82,7 +84,7 @@ function RegisterModal({}: Props) {
       <Input
         id="password"
         type="password"
-        label="Password"
+        label={t("passwordLabel")}
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -96,18 +98,18 @@ function RegisterModal({}: Props) {
       <hr />
       <Button
         outline
-        label="Continue with Google"
+        label={t("continueWithGoogle")}
         icon={FcGoogle}
         onClick={() => signIn("google")}
       />
       <div className="text-neutral-500 text-center mt-4 font-light">
         <div>
-          Already have an account?{" "}
+          {t("haveAccount")}{" "}
           <span
             onClick={toggle}
             className="text-neutral-800 cursor-pointer hover:underline"
           >
-            Log in
+            {t("logIn")}
           </span>
         </div>
       </div>
@@ -118,8 +120,8 @@ function RegisterModal({}: Props) {
     <Modal
       disabled={isLoading}
       isOpen={registerModel.isOpen}
-      title="Register"
-      actionLabel="Continue"
+      title={t("registerTitle")}
+      actionLabel={t("continue")}
       onClose={registerModel.onClose}
       onSubmit={handleSubmit(onSubmit)}
       body={bodyContent}

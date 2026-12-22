@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { AiOutlineCar, AiOutlineWifi } from "react-icons/ai";
 import { BiCctv } from "react-icons/bi";
 import { BsFire } from "react-icons/bs";
@@ -10,58 +11,29 @@ import { MdOutlineBathtub, MdOutlineCoffeeMaker } from "react-icons/md";
 import { RiSafeLine } from "react-icons/ri";
 
 const offersRowOne = [
-  {
-    label: "Garden view",
-    icon: GiButterflyFlower,
-  },
-  {
-    label: "Hot water",
-    icon: BsFire,
-  },
-
-  {
-    label: "Wifi",
-    icon: AiOutlineWifi,
-  },
-  {
-    label: "Coffee",
-    icon: MdOutlineCoffeeMaker,
-  },
-  {
-    label: "Security cameras on property",
-    icon: BiCctv,
-  },
-];
+  { key: "gardenView", icon: GiButterflyFlower },
+  { key: "hotWater", icon: BsFire },
+  { key: "wifi", icon: AiOutlineWifi },
+  { key: "coffee", icon: MdOutlineCoffeeMaker },
+  { key: "securityCameras", icon: BiCctv },
+] as const;
 
 const offersRowTwo = [
-  {
-    label: "Bathtub",
-    icon: MdOutlineBathtub,
-  },
-  {
-    label: "Dedicated workspace",
-    icon: GrWorkshop,
-  },
-  {
-    label: "Safe",
-    icon: RiSafeLine,
-  },
-  {
-    label: "Free parking on premises",
-    icon: AiOutlineCar,
-  },
-  {
-    label: "Fire extinguisher",
-    icon: FaFireExtinguisher,
-  },
-];
+  { key: "bathtub", icon: MdOutlineBathtub },
+  { key: "workspace", icon: GrWorkshop },
+  { key: "safe", icon: RiSafeLine },
+  { key: "freeParking", icon: AiOutlineCar },
+  { key: "fireExtinguisher", icon: FaFireExtinguisher },
+] as const;
 
 type Props = {};
 
 function Offers({}: Props) {
+  const t = useTranslations("Listing");
+
   return (
     <div>
-      <p className="text-xl font-semibold">What this place offers</p>
+      <p className="text-xl font-semibold">{t("whatThisPlaceOffers")}</p>
       <div className="flex justify-start space-x-12 pt-6">
         <div className="flex flex-col gap-2">
           {offersRowOne.map((item, index) => (
@@ -70,7 +42,7 @@ function Offers({}: Props) {
               className="flex justify-start items-center text-center gap-4 my-1 cursor-pointer"
             >
               <item.icon size={25} className="text-gray-700" />
-              <p className="text-neutral-500">{item.label}</p>
+              <p className="text-neutral-500">{t(`amenities.${item.key}`)}</p>
             </div>
           ))}
         </div>
@@ -82,7 +54,7 @@ function Offers({}: Props) {
               className="flex justify-start items-center text-center gap-4 my-1 cursor-pointer"
             >
               <item.icon size={25} className="text-gray-700" />
-              <p className="text-neutral-500">{item.label}</p>
+              <p className="text-neutral-500">{t(`amenities.${item.key}`)}</p>
             </div>
           ))}
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useCountries from "@/hook/useCountries";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -41,6 +42,8 @@ function ListingInfo({
   category,
   locationValue,
 }: Props) {
+  const t = useTranslations("Listing");
+  const tCat = useTranslations("Categories");
   const router = useRouter();
   const { getByValue } = useCountries();
   const coordinates = getByValue(locationValue)?.latlng;
@@ -51,7 +54,7 @@ function ListingInfo({
         {user && (
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="text-xl font-semibold flex flex-row items-center gap-2">
-              <div>Hosted by {user?.name}</div>
+              <div>{t("hostedBy", { name: user?.name || "" })}</div>
               <Avatar src={user?.image} userName={user?.name} />
             </div>
             <button
@@ -66,22 +69,22 @@ function ListingInfo({
               className="flex items-center gap-2 px-4 py-2 rounded-lg border border-silver bg-pearl hover:bg-powder/40 transition text-sm font-semibold"
             >
               <AiOutlineMessage size={16} />
-              <span>Message Host</span>
+              <span>{t("messageHost")}</span>
             </button>
           </div>
         )}
         <div className="flex flex-row items-center gap-4 font-light text-neutral-500">
-          <p>{guestCount} guests</p>
-          <p>{roomCount} rooms</p>
-          <p>{bathroomCount} bathrooms</p>
+          <p>{t("guests", { count: guestCount })}</p>
+          <p>{t("rooms", { count: roomCount })}</p>
+          <p>{t("bathrooms", { count: bathroomCount })}</p>
         </div>
       </div>
       <hr />
       {category && (
         <ListingCategory
           icon={category.icon}
-          label={category?.label}
-          description={category?.description}
+          label={tCat(`${category.label}.label`)}
+          description={tCat(`${category.label}.description`)}
         />
       )}
       <hr />
@@ -89,12 +92,9 @@ function ListingInfo({
         <p className="text-4xl font-bold text-[#FF5A5F]">
           air<span className="text-black">cover</span>
         </p>
-        <p className="text-neutral-500 pt-3">
-          Every booking includes free protection from Host cancellations,
-          listing inaccuracies, and other issues like trouble checking in.
-        </p>
+        <p className="text-neutral-500 pt-3">{t("aircoverDesc")}</p>
         <p className="text-black font-bold underline pt-3 cursor-pointer">
-          Learn more
+          {t("learnMore")}
         </p>
       </div>
       <hr />
@@ -104,7 +104,7 @@ function ListingInfo({
       <hr />
       <Offers />
       <hr />
-      <p className="text-xl font-semibold">{`Where you’ll be`}</p>
+      <p className="text-xl font-semibold">{t("whereYoullBe")}</p>
       <Map center={coordinates} locationValue={locationValue} />
     </div>
   );

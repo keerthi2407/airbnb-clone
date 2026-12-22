@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Container from "@/components/Container";
 import Heading from "@/components/Heading";
 import ListingCard from "@/components/listing/ListingCard";
@@ -15,6 +16,7 @@ type Props = {
 };
 
 function TripsClient({ reservations, currentUser }: Props) {
+  const t = useTranslations("Pages");
   const router = useRouter();
   const [deletingId, setDeletingId] = useState("");
 
@@ -25,7 +27,7 @@ function TripsClient({ reservations, currentUser }: Props) {
       axios
         .delete(`/api/reservations/${id}`)
         .then(() => {
-          toast.info("Reservation cancelled");
+          toast.info(t("reservationCancelled"));
           router.refresh();
         })
         .catch((error) => {
@@ -41,19 +43,19 @@ function TripsClient({ reservations, currentUser }: Props) {
   return (
     <Container>
       <Heading
-        title="Trips"
-        subtitle="Where you've been and where you're going"
+        title={t("tripsTitle")}
+        subtitle={t("tripsSubtitle")}
       />
       <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
         {reservations.map((reservation) => (
           <div key={reservation.id} className="flex flex-col gap-2">
             <div className="flex items-center justify-between text-xs">
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                {reservation.status || "Confirmed"}
+                {reservation.status || t("confirmed")}
               </span>
               {reservation.paymentMethod && (
                 <span className="text-neutral-500">
-                  Paid via {reservation.paymentMethod}
+                  {t("paidVia", { method: reservation.paymentMethod })}
                 </span>
               )}
             </div>
@@ -63,7 +65,7 @@ function TripsClient({ reservations, currentUser }: Props) {
               actionId={reservation.id}
               onAction={onCancel}
               disabled={deletingId === reservation.id}
-              actionLabel="Cancel reservation"
+              actionLabel={t("cancelReservation")}
               currentUser={currentUser}
             />
           </div>

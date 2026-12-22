@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
+import { useAppLocale } from "@/components/IntlProvider";
 import { differenceInCalendarDays } from "date-fns";
 import { Range } from "react-date-range";
 import Calendar from "../inputs/Calendar";
@@ -25,6 +27,9 @@ function ListingReservation({
   disabled,
   disabledDates,
 }: Props) {
+  const t = useTranslations("Reservation");
+  const locale = useAppLocale();
+  const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const nightCount =
     dateRange.startDate && dateRange.endDate
       ? Math.max(
@@ -37,8 +42,10 @@ function ListingReservation({
     <div className="bg-pearl rounded-xl border border-silver overflow-hidden shadow-sm">
       <div className="flex flex-row items-center gap-1 p-4">
         <div className="flex items-baseline gap-1 text-2xl font-semibold">
-          <span>₹ {price.toLocaleString("en-IN")}</span>
-          <span className="text-base font-light text-neutral-600">night</span>
+          <span>₹ {price.toLocaleString(numLocale)}</span>
+          <span className="text-base font-light text-neutral-600">
+            {t("night")}
+          </span>
         </div>
       </div>
       <hr />
@@ -49,19 +56,18 @@ function ListingReservation({
       />
       <hr />
       <div className="p-4">
-        <Button disabled={disabled} label="Reserve" onClick={onSubmit} />
+        <Button disabled={disabled} label={t("reserve")} onClick={onSubmit} />
       </div>
       <hr />
       <div className="px-4 pt-3 flex flex-row items-center justify-between text-sm text-neutral-600">
         <span>
-          ₹{price.toLocaleString("en-IN")} × {nightCount}{" "}
-          {nightCount === 1 ? "night" : "nights"}
+          ₹{price.toLocaleString(numLocale)} × {t("nights", { count: nightCount })}
         </span>
-        <span>₹{(price * nightCount).toLocaleString("en-IN")}</span>
+        <span>₹{(price * nightCount).toLocaleString(numLocale)}</span>
       </div>
       <div className="p-4 flex flex-row items-center justify-between font-semibold text-lg">
-        <p>Total</p>
-        <p>₹ {totalPrice.toLocaleString("en-IN")}</p>
+        <p>{t("total")}</p>
+        <p>₹ {totalPrice.toLocaleString(numLocale)}</p>
       </div>
     </div>
   );

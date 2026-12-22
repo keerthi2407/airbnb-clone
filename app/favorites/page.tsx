@@ -1,3 +1,4 @@
+import { getServerTranslations } from "@/i18n/server";
 import ClientOnly from "@/components/ClientOnly";
 import EmptyState from "@/components/EmptyState";
 import React from "react";
@@ -10,11 +11,15 @@ type Props = {};
 const FavoritePage = async (props: Props) => {
   const currentUser = await getCurrentUser();
   const listings = await getFavoriteListings();
+  const t = getServerTranslations("EmptyState");
 
   if (!currentUser) {
     return (
       <ClientOnly>
-        <EmptyState title="Unauthorized" subtitle="Please login" />
+        <EmptyState
+          title={t("unauthorizedTitle")}
+          subtitle={t("unauthorizedSubtitle")}
+        />
       </ClientOnly>
     );
   }
@@ -23,8 +28,8 @@ const FavoritePage = async (props: Props) => {
     return (
       <ClientOnly>
         <EmptyState
-          title="No favorites found"
-          subtitle="Looks like you have no favorite listings."
+          title={t("noFavoritesTitle")}
+          subtitle={t("noFavoritesSubtitle")}
         />
       </ClientOnly>
     );

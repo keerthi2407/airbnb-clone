@@ -1,3 +1,5 @@
+import IntlProvider from "@/components/IntlProvider";
+import { getMessages, getRequestLocale } from "@/i18n/server";
 import ClientOnly from "@/components/ClientOnly";
 import Footer from "@/components/Footer";
 import NavigationProgress from "@/components/NavigationProgress";
@@ -31,37 +33,41 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const currentUser = await getCurrentUser();
+  const locale = getRequestLocale();
+  const messages = getMessages(locale);
 
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body className={font.className}>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none select-none fixed inset-x-0 top-28 bottom-0 z-0 flex items-center justify-center overflow-hidden"
-        >
-          <img
-            src="/euphoria-bg.jpg"
-            alt=""
-            className="w-[90vw] max-w-4xl h-auto object-contain opacity-[0.12]"
-          />
-        </div>
-        <ClientOnly>
-          <NavigationProgress />
-          <ToastContainerBar />
-          <SearchModal />
-          <FindoraModal currentUser={currentUser} />
-          <RegisterModal />
-          <LoginModal />
-          <RentModal />
-          <Navbar currentUser={currentUser} />
-        </ClientOnly>
-        <div className="relative z-[1] pb-20 pt-28">{children}</div>
-        <div className="relative z-[1]">
-          <Footer />
-        </div>
-        <ClientOnly>
-          <TravelChatbot />
-        </ClientOnly>
+        <IntlProvider locale={locale} messages={messages}>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none fixed inset-x-0 top-28 bottom-0 z-0 flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src="/euphoria-bg.jpg"
+              alt=""
+              className="w-[90vw] max-w-4xl h-auto object-contain opacity-[0.12]"
+            />
+          </div>
+          <ClientOnly>
+            <NavigationProgress />
+            <ToastContainerBar />
+            <SearchModal />
+            <FindoraModal currentUser={currentUser} />
+            <RegisterModal />
+            <LoginModal />
+            <RentModal />
+            <Navbar currentUser={currentUser} />
+          </ClientOnly>
+          <div className="relative z-[1] pb-20 pt-28">{children}</div>
+          <div className="relative z-[1]">
+            <Footer />
+          </div>
+          <ClientOnly>
+            <TravelChatbot />
+          </ClientOnly>
+        </IntlProvider>
       </body>
     </html>
   );

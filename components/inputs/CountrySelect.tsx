@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useCountries from "@/hook/useCountries";
 import Select from "react-select";
 import Flag from "react-world-flags";
@@ -18,12 +19,13 @@ type Props = {
 };
 
 function CountrySelect({ value, onChange }: Props) {
+  const t = useTranslations("Modals");
   const { getAll } = useCountries();
 
   return (
     <div>
       <Select
-        placeholder="Anywhere"
+        placeholder={t("anywhere")}
         isClearable
         options={getAll()}
         value={value}

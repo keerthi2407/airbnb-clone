@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { safeListing } from "@/types";
 import axios from "axios";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ type Props = {
 };
 
 function EditListingModal({ listing, onClose }: Props) {
+  const t = useTranslations("Modals");
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -60,11 +62,11 @@ function EditListingModal({ listing, onClose }: Props) {
     setIsLoading(true);
     try {
       await axios.patch(`/api/listings/${listing.id}`, data);
-      toast.success("Property updated!");
+      toast.success(t("propertyUpdated"));
       router.refresh();
       onClose();
     } catch (error: any) {
-      toast.error(error?.response?.data?.error || "Could not update property");
+      toast.error(error?.response?.data?.error || t("updateFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -72,10 +74,10 @@ function EditListingModal({ listing, onClose }: Props) {
 
   const bodyContent = (
     <div className="flex flex-col gap-5">
-      <Heading title="Edit your property" subtitle="Update details & pricing" />
+      <Heading title={t("editHeadingTitle")} subtitle={t("editHeadingSub")} />
       <Input
         id="title"
-        label="Title"
+        label={t("titleLabel")}
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -83,7 +85,7 @@ function EditListingModal({ listing, onClose }: Props) {
       />
       <Input
         id="description"
-        label="Description"
+        label={t("descriptionLabel")}
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -91,7 +93,7 @@ function EditListingModal({ listing, onClose }: Props) {
       />
       <Input
         id="price"
-        label="Price per night"
+        label={t("pricePerNight")}
         type="number"
         formatPrice
         disabled={isLoading}
@@ -100,20 +102,20 @@ function EditListingModal({ listing, onClose }: Props) {
         required
       />
       <Counter
-        title="Guests"
-        subtitle="Maximum guests"
+        title={t("guestsTitle")}
+        subtitle={t("maxGuests")}
         value={guestCount}
         onChange={(val) => setValue("guestCount", val)}
       />
       <Counter
-        title="Rooms"
-        subtitle="Number of bedrooms"
+        title={t("roomsTitle")}
+        subtitle={t("numBedrooms")}
         value={roomCount}
         onChange={(val) => setValue("roomCount", val)}
       />
       <Counter
-        title="Bathrooms"
-        subtitle="Number of bathrooms"
+        title={t("bathroomsTitle")}
+        subtitle={t("numBathrooms")}
         value={bathroomCount}
         onChange={(val) => setValue("bathroomCount", val)}
       />
@@ -125,9 +127,9 @@ function EditListingModal({ listing, onClose }: Props) {
       isOpen={Boolean(listing)}
       onClose={onClose}
       onSubmit={handleSubmit(onSubmit)}
-      actionLabel={isLoading ? "Saving..." : "Save changes"}
+      actionLabel={isLoading ? t("saving") : t("saveChanges")}
       disabled={isLoading}
-      title="Edit property"
+      title={t("editPropertyTitle")}
       body={bodyContent}
     />
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CldUploadWidget } from "next-cloudinary";
 import Image from "next/image";
 import React, { useCallback } from "react";
@@ -24,6 +25,7 @@ function ImageUpload({
   onChangeImages,
   maxFiles = 5,
 }: Props) {
+  const t = useTranslations("Modals");
   const handleCallback = useCallback(
     (result: any) => {
       const url = result?.info?.secure_url;
@@ -56,7 +58,7 @@ function ImageUpload({
             >
               <TbPhotoPlus size={46} />
               <div className="font-semibold text-base">
-                Click to upload (up to {maxFiles} photos)
+                {t("clickToUpload", { max: maxFiles })}
               </div>
               {value && images.length <= 1 && (
                 <div className="absolute inset-0 w-full h-full rounded-xl overflow-hidden">

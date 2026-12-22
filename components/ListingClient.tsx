@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useLoginModel from "@/hook/useLoginModal";
 import { SafeReservation, SafeReview, SafeUser, safeListing } from "@/types";
 import axios from "axios";
@@ -38,6 +39,7 @@ function ListingClient({
   listing,
   currentUser,
 }: Props) {
+  const t = useTranslations("Reservation");
   const router = useRouter();
   const loginModal = useLoginModel();
 
@@ -85,14 +87,14 @@ function ListingClient({
           paymentMethod,
         })
         .then(() => {
-          toast.success("Booking confirmed!");
+          toast.success(t("bookingConfirmed"));
           setIsCheckoutOpen(false);
           setDateRange(initialDateRange);
           router.push("/trips");
         })
         .catch((error: any) => {
           toast.error(
-            error?.response?.data?.error || "Could not complete booking"
+            error?.response?.data?.error || t("bookingFailed")
           );
         })
         .finally(() => {

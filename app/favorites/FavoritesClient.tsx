@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Container from "@/components/Container";
 import Heading from "@/components/Heading";
 import ListingCard from "@/components/listing/ListingCard";
@@ -15,6 +16,7 @@ type Props = {
 };
 
 function FavoritesClient({ listings, currentUser }: Props) {
+  const t = useTranslations("Pages");
   const [wishlists, setWishlists] = useState<SafeWishlist[]>([]);
   const [activeWishlistId, setActiveWishlistId] = useState<string>("all");
   const [newName, setNewName] = useState("");
@@ -35,7 +37,7 @@ function FavoritesClient({ listings, currentUser }: Props) {
       const res = await axios.post("/api/wishlists", { name: newName.trim() });
       setWishlists((prev) => [res.data, ...prev]);
       setNewName("");
-      toast.success("Wishlist collection created!");
+      toast.success(t("wishlistCreated"));
     } catch (error: any) {
       toast.error(error?.response?.data?.error || "Could not create wishlist");
     } finally {
@@ -55,7 +57,7 @@ function FavoritesClient({ listings, currentUser }: Props) {
       setWishlists((prev) =>
         prev.map((w) => (w.id === wishlistId ? res.data : w))
       );
-      toast.success("Wishlist updated");
+      toast.success(t("wishlistUpdated"));
     } catch {
       toast.error("Could not update wishlist");
     }
@@ -73,15 +75,15 @@ function FavoritesClient({ listings, currentUser }: Props) {
       <div className="flex flex-col gap-6">
         <div className="flex items-end justify-between flex-wrap gap-4">
           <Heading
-            title="Wishlists"
-            subtitle="Organize your favorite stays into trip collections"
+            title={t("wishlistsTitle")}
+            subtitle={t("wishlistsSubtitle")}
           />
           <form onSubmit={handleCreateWishlist} className="flex gap-2">
             <input
               type="text"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              placeholder="New collection (e.g. Goa Trip)"
+              placeholder={t("newCollectionPlaceholder")}
               className="border border-neutral-300 rounded-full px-4 py-2 text-sm outline-none focus:border-black"
             />
             <button
@@ -90,7 +92,7 @@ function FavoritesClient({ listings, currentUser }: Props) {
               className="flex items-center gap-1.5 bg-neutral-900 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-neutral-800 transition"
             >
               <AiOutlinePlus size={16} />
-              <span>Create</span>
+              <span>{t("create")}</span>
             </button>
           </form>
         </div>
@@ -105,7 +107,7 @@ function FavoritesClient({ listings, currentUser }: Props) {
                 : "bg-pearl text-neutral-700 border-silver hover:bg-powder/35"
             }`}
           >
-            All Favorites ({listings.length})
+            {t("allFavorites", { count: listings.length })}
           </button>
           {wishlists.map((w) => (
             <button
@@ -138,7 +140,7 @@ function FavoritesClient({ listings, currentUser }: Props) {
                   }}
                   className="text-xs border border-silver rounded-lg px-2.5 py-1.5 bg-pearl text-neutral-700 outline-none"
                 >
-                  <option value="">+ Add / remove from collection</option>
+                  <option value="">{t("addRemoveCollection")}</option>
                   {wishlists.map((w) => (
                     <option key={w.id} value={w.id}>
                       {w.listingIds.includes(listing.id) ? "✓ " : ""}

@@ -2,7 +2,8 @@
 
 import useCountries from "@/hook/useCountries";
 import { SafeReservation, SafeUser, safeListing } from "@/types";
-import { format } from "date-fns";
+import { useFormatter, useTranslations } from "next-intl";
+import { useAppLocale } from "@/components/IntlProvider";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useMemo, useState } from "react";
@@ -29,6 +30,9 @@ function ListingCard({
   actionId = "",
   currentUser,
 }: Props) {
+  const t = useTranslations("Home");
+  const locale = useAppLocale();
+  const format = useFormatter();
   const router = useRouter();
   const { getByValue } = useCountries();
 
@@ -61,8 +65,8 @@ function ListingCard({
     const start = new Date(reservation.startDate);
     const end = new Date(reservation.endDate);
 
-    return `${format(start, "PP")} - ${format(end, "PP")}`;
-  }, [reservation]);
+    return `${format.dateTime(start, { dateStyle: "medium" })} - ${format.dateTime(end, { dateStyle: "medium" })}`;
+  }, [reservation, format]);
 
   const rating = (data as any).rating as number | undefined;
   const isGuestFavourite = Boolean((data as any).isGuestFavourite);
@@ -130,7 +134,7 @@ function ListingCard({
           )}
           {isGuestFavourite && (
             <div className="absolute top-3 left-3 bg-pearl/95 backdrop-blur-sm border border-silver/70 text-neutral-900 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-              Guest favourite
+              {t("guestFavourite")}
             </div>
           )}
           <div className="absolute top-3 right-3">
@@ -156,10 +160,10 @@ function ListingCard({
         </div>
         <div className="flex flex-row items-center gap-1 text-sm">
           <span className="font-semibold text-neutral-900">
-            ₹{price.toLocaleString("en-IN")}
+            ₹{price.toLocaleString(locale === "hi" ? "hi-IN" : "en-IN")}
           </span>
           {!reservation && (
-            <span className="font-normal text-neutral-500">night</span>
+            <span className="font-normal text-neutral-500">{t("night")}</span>
           )}
         </div>
         {onAction && actionLabel && (

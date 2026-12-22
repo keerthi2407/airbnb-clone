@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useAppLocale } from "@/components/IntlProvider";
 import { ASSISTANT_NAMES, AssistantName, ChatListingCard } from "@/types";
 import axios from "axios";
 import Image from "next/image";
@@ -45,6 +47,9 @@ function buildWelcomeMessage(name: AssistantName): UIMessage {
 }
 
 function TravelChatbot() {
+  const t = useTranslations("Chatbot");
+  const locale = useAppLocale();
+  const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const [isOpen, setIsOpen] = useState(false);
   const [assistantName, setAssistantName] = useState<AssistantName | null>(null);
   const [messages, setMessages] = useState<UIMessage[]>([]);
@@ -55,14 +60,27 @@ function TravelChatbot() {
     null
   );
 
+  const quickPrompts = [
+    t("prompt1"),
+    t("prompt2"),
+    t("prompt3"),
+    t("prompt4"),
+  ];
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const selected = pickRandomAssistantName();
     setAssistantName(selected);
-    setMessages([buildWelcomeMessage(selected)]);
-  }, []);
+    setMessages([
+      {
+        id: "welcome",
+        role: "assistant",
+        content: t("welcome", { name: selected }),
+      },
+    ]);
+  }, [locale]);
 
   useEffect(() => {
     if (isOpen) {
@@ -106,9 +124,7 @@ function TravelChatbot() {
       };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (err: any) {
-      const message =
-        err?.response?.data?.error ||
-        "The AI travel assistant is currently unavailable. Please try again.";
+      const message = err?.response?.data?.error || t("unavailable");
       setError(message);
       setFailedMessages(conversation);
     } finally {
@@ -145,7 +161,13 @@ function TravelChatbot() {
   const handleClear = () => {
     const nextName = pickRandomAssistantName(assistantName ?? undefined);
     setAssistantName(nextName);
-    setMessages([buildWelcomeMessage(nextName)]);
+    setMessages([
+      {
+        id: "welcome",
+        role: "assistant",
+        content: t("welcome", { name: nextName }),
+      },
+    ]);
     setError(null);
     setFailedMessages(null);
   };
@@ -173,7 +195,7 @@ function TravelChatbot() {
                   {assistantName}
                 </h3>
                 <p className="text-[11px] text-slate-muted">
-                  Euphoria AI Travel Assistant
+                  {t("subtitle")}
                 </p>
               </div>
             </div>
@@ -181,8 +203,8 @@ function TravelChatbot() {
               <button
                 type="button"
                 onClick={handleClear}
-                title="Start new conversation"
-                aria-label="Start new conversation"
+                title={t("resetChat")}
+                aria-label={t("resetChat")}
                 className="rounded-full p-1.5 text-neutral-700 hover:bg-powder/60 transition"
               >
                 <FiRotateCcw size={15} />
@@ -190,7 +212,7 @@ function TravelChatbot() {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                aria-label="Close travel chat"
+                aria-label={t("closeChat")}
                 className="rounded-full p-1.5 text-neutral-700 hover:bg-powder/60 transition"
               >
                 <IoMdClose size={18} />
@@ -261,10 +283,7 @@ function TravelChatbot() {
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-bold text-neutral-900">
-                                  ${item.price}
-                                  <span className="font-normal text-neutral-500">
-                                    /night
-                                  </span>
+                                  ₹{item.price.toLocaleString(numLocale)}
                                 </span>
                                 {item.amenities.length > 0 && (
                                   <span className="truncate text-[10px] text-neutral-500">
@@ -285,10 +304,10 @@ function TravelChatbot() {
             {messages.length === 1 && !isLoading && (
               <div className="pt-1">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
-                  Try asking
+                  {t("tryAsking")}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {QUICK_PROMPTS.map((prompt) => (
+                  {quickPrompts.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
@@ -305,7 +324,7 @@ function TravelChatbot() {
             {isLoading && (
               <div className="flex justify-start">
                 <div className="rounded-2xl rounded-bl-sm border border-neutral-200 bg-white px-4 py-2.5 text-xs text-neutral-500 shadow-sm">
-                  {assistantName} is typing...
+                  {assistantName}...
                 </div>
               </div>
             )}
@@ -324,7 +343,7 @@ function TravelChatbot() {
                     className="inline-flex items-center gap-1.5 self-start rounded-lg border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-100 transition disabled:opacity-50"
                   >
                     <FiRefreshCw size={12} />
-                    <span>Retry</span>
+                    <span>{t("retry")}</span>
                   </button>
                 )}
               </div>
@@ -343,7 +362,7 @@ function TravelChatbot() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={`Ask ${assistantName} about stays or destinations...`}
+              placeholder={t("placeholder")}
               maxLength={1000}
               disabled={isLoading}
               className="flex-1 rounded-full border border-silver bg-pearl/90 px-4 py-2 text-sm text-neutral-900 placeholder:text-slate-muted focus:border-slate-muted focus:bg-pearl focus:outline-none disabled:opacity-60"
@@ -364,12 +383,12 @@ function TravelChatbot() {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? "Close travel assistant" : "Open travel assistant"}
+        aria-label={isOpen ? t("closeChat") : t("openChat")}
         className="flex items-center gap-2 rounded-full border border-silver bg-gradient-to-r from-powder to-lilac px-4 py-3 text-sm font-semibold text-neutral-900 shadow-md hover:shadow-lg transition cursor-pointer"
       >
         {isOpen ? <IoMdClose size={18} /> : <BsChatDotsFill size={17} />}
         <span className="hidden sm:inline">
-          {isOpen ? "Close" : "Ask Us"}
+          {isOpen ? t("closeChat") : t("openChat")}
         </span>
       </button>
     </div>

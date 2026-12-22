@@ -1,6 +1,7 @@
 "use client";
 
 import { SafeUser, safeListing } from "@/types";
+import { useTranslations } from "next-intl";
 import React, { useMemo, useRef, useState } from "react";
 import { AiOutlineLeft, AiOutlineRight } from "react-icons/ai";
 import Container from "./Container";
@@ -76,6 +77,7 @@ function ListingCarouselSection({
 }
 
 function HomeClient({ listings, currentUser }: Props) {
+  const t = useTranslations("Home");
   const [sortBy, setSortBy] = useState<SortOption>("newest");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -171,13 +173,12 @@ function HomeClient({ listings, currentUser }: Props) {
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div className="flex items-center flex-wrap gap-2">
             <p className="text-sm text-neutral-600 font-medium mr-2">
-              {sortedListings.length}{" "}
-              {sortedListings.length === 1 ? "stay" : "stays"} available
+              {t("stayCount", { count: sortedListings.length })}
             </p>
             <input
               type="number"
               min={0}
-              placeholder="Min ₹"
+              placeholder={t("minPrice")}
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
               className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted focus:bg-powder/25 transition"
@@ -185,7 +186,7 @@ function HomeClient({ listings, currentUser }: Props) {
             <input
               type="number"
               min={0}
-              placeholder="Max ₹"
+              placeholder={t("maxPrice")}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted focus:bg-powder/25 transition"
@@ -199,7 +200,7 @@ function HomeClient({ listings, currentUser }: Props) {
                   : "bg-pearl text-neutral-700 border-silver hover:bg-powder/40"
               }`}
             >
-              Guest favourite
+              {t("guestFavourite")}
             </button>
             {hasActiveFilters && (
               <button
@@ -211,13 +212,13 @@ function HomeClient({ listings, currentUser }: Props) {
                 }}
                 className="text-xs text-slate-muted font-semibold hover:text-neutral-900 hover:underline px-2"
               >
-                Clear
+                {t("clear")}
               </button>
             )}
           </div>
           <div className="flex items-center gap-2">
             <label htmlFor="sort-select" className="text-sm text-slate-muted">
-              Sort by:
+              {t("sortBy")}
             </label>
             <select
               id="sort-select"
@@ -225,9 +226,9 @@ function HomeClient({ listings, currentUser }: Props) {
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="text-sm border border-silver rounded-lg px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted cursor-pointer"
             >
-              <option value="newest">Featured</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
+              <option value="newest">{t("featured")}</option>
+              <option value="price_asc">{t("priceLowToHigh")}</option>
+              <option value="price_desc">{t("priceHighToLow")}</option>
             </select>
           </div>
         </div>
@@ -235,28 +236,28 @@ function HomeClient({ listings, currentUser }: Props) {
         {hasSections ? (
           <div className="flex flex-col gap-10">
             <ListingCarouselSection
-              title="Recommended for you"
+              title={t("recommendedForYou")}
               items={recommended}
               currentUser={currentUser}
             />
             <ListingCarouselSection
-              title="Relaxing Holidays Across India"
+              title={t("relaxingIndia")}
               items={indiaHolidays}
               currentUser={currentUser}
             />
             <ListingCarouselSection
-              title="Pilgrimage & Sacred Stays in India"
+              title={t("pilgrimageIndia")}
               items={pilgrimageStays}
               currentUser={currentUser}
             />
             <ListingCarouselSection
-              title="Explore stays around the world"
+              title={t("exploreWorld")}
               items={world}
               currentUser={currentUser}
             />
             <section className="flex flex-col gap-4 pt-2 border-t border-silver">
               <h2 className="text-xl font-bold text-neutral-900">
-                All destinations ({sortedListings.length})
+                {t("allDestinations", { count: sortedListings.length })}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6 overflow-x-hidden">
                 {visibleGridListings.map((list) => (
@@ -274,8 +275,9 @@ function HomeClient({ listings, currentUser }: Props) {
                     onClick={() => setVisibleCount((prev) => prev + 24)}
                     className="px-6 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold transition shadow-sm"
                   >
-                    Show more destinations ({sortedListings.length - visibleCount}{" "}
-                    remaining)
+                    {t("showMoreDestinations", {
+                      count: sortedListings.length - visibleCount,
+                    })}
                   </button>
                 </div>
               )}
@@ -299,7 +301,9 @@ function HomeClient({ listings, currentUser }: Props) {
                   onClick={() => setVisibleCount((prev) => prev + 24)}
                   className="px-6 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white text-sm font-semibold transition shadow-sm"
                 >
-                  Show more ({sortedListings.length - visibleCount} remaining)
+                  {t("showMore", {
+                    count: sortedListings.length - visibleCount,
+                  })}
                 </button>
               </div>
             )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useCountries from "@/hook/useCountries";
 import useSearchModal from "@/hook/useSearchModal";
 import { differenceInDays } from "date-fns";
@@ -10,6 +11,7 @@ import { BiSearch } from "react-icons/bi";
 type Props = {};
 
 function Search({}: Props) {
+  const t = useTranslations("Search");
   const searchModel = useSearchModal();
   const params = useSearchParams();
   const { getByValue } = useCountries();
@@ -24,8 +26,8 @@ function Search({}: Props) {
       return getByValue(locationValue as string)?.label;
     }
 
-    return "Search destinations";
-  }, [getByValue, locationValue]);
+    return t("searchDestinations");
+  }, [getByValue, locationValue, t]);
 
   const durationLabel = useMemo(() => {
     if (startDate && endDate) {
@@ -37,19 +39,19 @@ function Search({}: Props) {
         diff = 1;
       }
 
-      return `${diff} Days`;
+      return t("days", { count: diff });
     }
 
-    return "Add dates";
-  }, [startDate, endDate]);
+    return t("addDates");
+  }, [startDate, endDate, t]);
 
   const guessLabel = useMemo(() => {
     if (guestCount) {
-      return `${guestCount} Guests`;
+      return t("guests", { count: Number(guestCount) });
     }
 
-    return "Add guests";
-  }, [guestCount]);
+    return t("addGuests");
+  }, [guestCount, t]);
 
   return (
     <div
@@ -58,18 +60,24 @@ function Search({}: Props) {
     >
       <div className="flex flex-row items-center justify-between">
         <div className="px-6 flex flex-col">
-          <span className="text-[11px] font-bold text-neutral-900">Where</span>
+          <span className="text-[11px] font-bold text-neutral-900">
+            {t("where")}
+          </span>
           <span className="text-xs text-slate-muted truncate max-w-[140px]">
             {locationLabel}
           </span>
         </div>
         <div className="hidden sm:flex flex-col px-6 border-x border-silver flex-1">
-          <span className="text-[11px] font-bold text-neutral-900">When</span>
+          <span className="text-[11px] font-bold text-neutral-900">
+            {t("when")}
+          </span>
           <span className="text-xs text-slate-muted">{durationLabel}</span>
         </div>
         <div className="pl-6 pr-2 flex flex-row items-center gap-4">
           <div className="hidden sm:flex flex-col">
-            <span className="text-[11px] font-bold text-neutral-900">Who</span>
+            <span className="text-[11px] font-bold text-neutral-900">
+              {t("who")}
+            </span>
             <span className="text-xs text-slate-muted">{guessLabel}</span>
           </div>
           <div className="p-2.5 bg-neutral-900 rounded-full text-pearl">

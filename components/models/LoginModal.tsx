@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import { signIn } from "next-auth/react";
@@ -17,6 +18,7 @@ import Modal from "./Modal";
 type Props = {};
 
 function LoginModal({}: Props) {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const searchParams = useSearchParams();
   const registerModel = useRegisterModal();
@@ -26,9 +28,9 @@ function LoginModal({}: Props) {
   useEffect(() => {
     const authError = searchParams?.get("error");
     if (authError) {
-      toast.error(`Login failed (${authError}). Please check Supabase tables & auth config.`);
+      toast.error(t("authErrorToast", { error: authError }));
     }
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   const {
     register,
@@ -52,13 +54,13 @@ function LoginModal({}: Props) {
       setIsLoading(false);
 
       if (callback?.ok) {
-        toast.success("Login Successfully");
+        toast.success(t("loginSuccess"));
         router.refresh();
         loginModel.onClose();
       } else if (callback?.error) {
         toast.error(
           callback.error === "CredentialsSignin"
-            ? "Invalid email or password"
+            ? t("somethingWrong")
             : callback.error
         );
       }
@@ -73,13 +75,13 @@ function LoginModal({}: Props) {
   const bodyContent = (
     <div className="flex flex-col gap-4">
       <Heading
-        title="Welcome Back"
-        subtitle="Login to your Euphoria account"
+        title={t("welcomeBack")}
+        subtitle={t("loginSubtitle")}
         center
       />
       <Input
         id="email"
-        label="Email Address"
+        label={t("emailLabel")}
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -88,7 +90,7 @@ function LoginModal({}: Props) {
       <Input
         id="password"
         type="password"
-        label="Password"
+        label={t("passwordLabel")}
         disabled={isLoading}
         register={register}
         errors={errors}
@@ -102,18 +104,18 @@ function LoginModal({}: Props) {
       <hr />
       <Button
         outline
-        label="Continue with Google"
+        label={t("continueWithGoogle")}
         icon={FcGoogle}
         onClick={() => signIn("google")}
       />
       <div className="text-neutral-500 text-center mt-4 font-light">
         <div>
-          {`Didn't have an Account?`}{" "}
+          {t("noAccount")}{" "}
           <span
             onClick={toggle}
             className="text-neutral-800 cursor-pointer hover:underline"
           >
-            Create an Account
+            {t("createAccount")}
           </span>
         </div>
       </div>
@@ -123,8 +125,8 @@ function LoginModal({}: Props) {
     <Modal
       disabled={isLoading}
       isOpen={loginModel.isOpen}
-      title="Login"
-      actionLabel="Continue"
+      title={t("loginTitle")}
+      actionLabel={t("continue")}
       onClose={loginModel.onClose}
       onSubmit={handleSubmit(onSubmit)}
       body={bodyContent}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { useAppLocale } from "@/components/IntlProvider";
 import useCountries from "@/hook/useCountries";
 import useFindoraModal from "@/hook/useFindoraModal";
 import {
@@ -46,6 +48,9 @@ const POPULAR_CITIES = [
 ];
 
 function FindoraModal({ currentUser, availableCities = [] }: Props) {
+  const t = useTranslations("Findora");
+  const locale = useAppLocale();
+  const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const findoraModal = useFindoraModal();
   const formRef = useRef<HTMLFormElement>(null);
   const { getAll } = useCountries();
@@ -177,11 +182,10 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
             <FindoraLogo size="md" />
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-neutral-900">
-                Find Your Perfect Stay with Findora
+                {t("heading")}
               </h2>
               <p className="text-xs sm:text-sm text-neutral-500">
-                Tell us what you&apos;re looking for, and we&apos;ll find stays
-                that match your preferences.
+                {t("subheading")}
               </p>
             </div>
           </div>
@@ -205,7 +209,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                 className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 shadow-sm hover:bg-neutral-100 transition"
               >
                 <BsSliders size={14} />
-                <span>Edit Preferences</span>
+                <span>{t("modifyPreferences")}</span>
               </button>
             </div>
           )}
@@ -224,7 +228,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600"
                   >
                     <FiMapPin className="text-rose-500" size={14} />
-                    <span>Destination / City</span>
+                    <span>{t("destinationCity")}</span>
                   </label>
                   <select
                     id="findora-destination"
@@ -233,15 +237,15 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     disabled={isLoading}
                     className="w-full rounded-xl border border-neutral-300 bg-neutral-50/50 px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-rose-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition disabled:opacity-60"
                   >
-                    <option value="">Anywhere</option>
-                    <optgroup label="Cities">
+                    <option value="">{t("anywhereOption")}</option>
+                    <optgroup label={t("popularDestinations")}>
                       {cityOptions.map((city) => (
                         <option key={`city-${city}`} value={city}>
                           {city}
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="Countries">
+                    <optgroup label={t("allCountries")}>
                       {countryOptions.map((country) => (
                         <option
                           key={`country-${country.value}`}
@@ -259,13 +263,13 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                   <div className="flex items-center justify-between gap-2">
                     <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600">
                       <BiRupee className="text-rose-500" size={15} />
-                      <span>Budget / Night</span>
+                      <span>{t("budgetNight")}</span>
                     </label>
                     <span className="rounded-full bg-powder/70 px-2.5 py-0.5 text-xs font-bold text-neutral-800">
-                      ₹{minBudget.toLocaleString("en-IN")} –{" "}
+                      ₹{minBudget.toLocaleString(numLocale)} –{" "}
                       {maxBudget >= BUDGET_CEILING
-                        ? `₹${BUDGET_CEILING.toLocaleString("en-IN")}+`
-                        : `₹${maxBudget.toLocaleString("en-IN")}`}
+                        ? `₹${BUDGET_CEILING.toLocaleString(numLocale)}+`
+                        : `₹${maxBudget.toLocaleString(numLocale)}`}
                     </span>
                   </div>
                   <div className="flex flex-col justify-center rounded-xl border border-neutral-300 bg-neutral-50/50 px-3.5 py-2 h-[42px]">
@@ -312,7 +316,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                 <div className="flex flex-col gap-2">
                   <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600">
                     <FiUsers className="text-rose-500" size={14} />
-                    <span>Guests</span>
+                    <span>{t("guests")}</span>
                   </label>
                   <div className="flex items-center justify-between rounded-xl border border-neutral-300 bg-neutral-50/50 px-3 py-2 h-[42px]">
                     <button
@@ -327,7 +331,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                       <FiMinus size={14} />
                     </button>
                     <span className="text-sm font-semibold text-neutral-900">
-                      {guestCount} {guestCount === 1 ? "Guest" : "Guests"}
+                      {t("guestCount", { count: guestCount })}
                     </span>
                     <button
                       type="button"
@@ -350,7 +354,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-600"
                   >
                     <FiHome className="text-rose-500" size={14} />
-                    <span>Property Type</span>
+                    <span>{t("propertyType")}</span>
                   </label>
                   <select
                     id="findora-property-type"
@@ -359,7 +363,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     disabled={isLoading}
                     className="w-full rounded-xl border border-neutral-300 bg-neutral-50/50 px-3.5 py-2.5 text-sm font-medium text-neutral-900 focus:border-rose-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/15 transition disabled:opacity-60"
                   >
-                    <option value="">Any property type</option>
+                    <option value="">{t("anyPropertyType")}</option>
                     {SUPPORTED_PROPERTY_TYPES.map((type) => (
                       <option key={type} value={type}>
                         {type}
@@ -372,7 +376,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
               {/* Amenities */}
               <div className="mt-5 pt-4 border-t border-neutral-100">
                 <div className="text-xs font-semibold uppercase tracking-wide text-neutral-600 mb-2.5">
-                  Amenities
+                  {t("amenities")}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {SUPPORTED_AMENITIES.map((amenity) => {
@@ -414,7 +418,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                   disabled={isLoading}
                   className="rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 transition disabled:opacity-60"
                 >
-                  Reset
+                  {t("reset")}
                 </button>
                 <div className="flex items-center gap-3">
                   {hasSearched && (
@@ -423,7 +427,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                       onClick={() => setShowForm(false)}
                       className="text-sm font-medium text-neutral-500 hover:text-neutral-800 transition"
                     >
-                      Hide form
+                      {t("hideForm")}
                     </button>
                   )}
                   <button
@@ -432,7 +436,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-6 py-2.5 text-sm font-bold text-pearl shadow-sm hover:bg-neutral-800 transition disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     <BsStars size={15} />
-                    <span>{isLoading ? "Finding stays..." : "Find My Stay"}</span>
+                    <span>{isLoading ? t("searching") : t("findMyStay")}</span>
                   </button>
                 </div>
               </div>
@@ -458,12 +462,10 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
           {!isLoading && hasSearched && results.length === 0 && (
             <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center">
               <h3 className="text-base font-semibold text-neutral-900">
-                No matching stays found
+                {t("noMatchingTitle")}
               </h3>
               <p className="mt-1 text-sm text-neutral-500 max-w-md mx-auto">
-                No properties currently satisfy all of your selected filters. Try
-                widening your budget range, removing some amenities, or choosing
-                another destination.
+                {t("noMatchingDesc")}
               </p>
               <button
                 type="button"
@@ -471,7 +473,7 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
                 className="mt-4 inline-flex items-center gap-2 rounded-xl border border-neutral-900 px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-neutral-100 transition"
               >
                 <BsSliders size={14} />
-                <span>Modify Preferences</span>
+                <span>{t("modifyPreferences")}</span>
               </button>
             </div>
           )}
@@ -480,19 +482,14 @@ function FindoraModal({ currentUser, availableCities = [] }: Props) {
             <div className="flex flex-col gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-neutral-700">
-                  Found{" "}
-                  <span className="font-bold text-neutral-900">
-                    {results.length}
-                  </span>{" "}
-                  {results.length === 1 ? "stay" : "stays"} ranked by Findora
-                  score
+                  {t("resultsCount", { count: results.length })}
                 </p>
                 <button
                   type="button"
                   onClick={handleEditPreferences}
                   className="text-sm font-semibold text-rose-500 hover:text-rose-600 transition"
                 >
-                  Adjust preferences
+                  {t("modifyPreferences")}
                 </button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

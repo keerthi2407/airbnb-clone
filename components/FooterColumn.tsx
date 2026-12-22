@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 type Props = {
@@ -15,10 +16,12 @@ function toSlug(label: string): string {
 }
 
 function FooterColumn({ data }: Props) {
+  const t = useTranslations("Footer");
+
   const columnItems = data.map((item, itemIndex) =>
     itemIndex === 0 ? (
       <h5 key={item} className="font-bold text-neutral-900">
-        {item}
+        {t(`columns.${item}`)}
       </h5>
     ) : (
       <Link
@@ -26,7 +29,7 @@ function FooterColumn({ data }: Props) {
         href={`/info/${toSlug(item)}`}
         className="block w-fit text-neutral-700 hover:text-neutral-950 hover:underline transition"
       >
-        {item}
+        {t(`links.${item}`)}
       </Link>
     )
   );

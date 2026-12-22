@@ -1,6 +1,8 @@
 "use client";
 
-import { differenceInCalendarDays, format } from "date-fns";
+import { differenceInCalendarDays } from "date-fns";
+import { useFormatter, useTranslations } from "next-intl";
+import { useAppLocale } from "@/components/IntlProvider";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import { Range } from "react-date-range";
@@ -20,9 +22,9 @@ type Props = {
 };
 
 const PAYMENT_METHODS = [
-  { id: "UPI / QR", label: "UPI / QR (GPay, PhonePe, Paytm)", icon: MdQrCode2 },
-  { id: "Card", label: "Credit or Debit Card", icon: AiOutlineCreditCard },
-  { id: "Net Banking", label: "Net Banking", icon: AiOutlineBank },
+  { id: "UPI / QR", key: "upi" as const, icon: MdQrCode2 },
+  { id: "Card", key: "card" as const, icon: AiOutlineCreditCard },
+  { id: "Net Banking", key: "netBanking" as const, icon: AiOutlineBank },
 ];
 
 function CheckoutModal({
@@ -35,6 +37,10 @@ function CheckoutModal({
   pricePerNight,
   dateRange,
 }: Props) {
+  const t = useTranslations("Reservation");
+  const locale = useAppLocale();
+  const format = useFormatter();
+  const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const [paymentMethod, setPaymentMethod] = useState("UPI / QR");
 
   const { nights, baseTotal, serviceFee, gst, grandTotal } = useMemo(() => {
@@ -55,11 +61,15 @@ function CheckoutModal({
 
   const dateLabel =
     dateRange.startDate && dateRange.endDate
-      ? `${format(dateRange.startDate, "dd MMM")} – ${format(
-          dateRange.endDate,
-          "dd MMM yyyy"
-        )}`
-      : "Selected dates";
+      ? `${format.dateTime(dateRange.startDate, {
+          day: "2-digit",
+          month: "short",
+        })} – ${format.dateTime(dateRange.endDate, {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })}`
+      : "";
 
   const bodyContent = (
     <div className="flex flex-col gap-5">
@@ -76,7 +86,7 @@ function CheckoutModal({
           <p className="font-semibold text-sm truncate">{listingTitle}</p>
           <p className="text-xs text-neutral-500">{dateLabel}</p>
           <p className="text-xs text-neutral-500">
-            {nights} {nights === 1 ? "night" : "nights"}
+            {t("nights", { count: nights })}
           </p>
         </div>
       </div>
@@ -84,27 +94,27 @@ function CheckoutModal({
       <div className="flex flex-col gap-2 text-sm border-b pb-4">
         <div className="flex justify-between text-neutral-600">
           <span>
-            ₹{pricePerNight.toLocaleString("en-IN")} × {nights}{" "}
-            {nights === 1 ? "night" : "nights"}
+            ₹{pricePerNight.toLocaleString(numLocale)} ×{" "}
+            {t("nights", { count: nights })}
           </span>
-          <span>₹{baseTotal.toLocaleString("en-IN")}</span>
+          <span>₹{baseTotal.toLocaleString(numLocale)}</span>
         </div>
         <div className="flex justify-between text-neutral-600">
-          <span>Euphoria service fee (10%)</span>
-          <span>₹{serviceFee.toLocaleString("en-IN")}</span>
+          <span>{t("serviceFee")}</span>
+          <span>₹{serviceFee.toLocaleString(numLocale)}</span>
         </div>
         <div className="flex justify-between text-neutral-600">
-          <span>Taxes & GST (12%)</span>
-          <span>₹{gst.toLocaleString("en-IN")}</span>
+          <span>{t("taxesGst")}</span>
+          <span>₹{gst.toLocaleString(numLocale)}</span>
         </div>
         <div className="flex justify-between font-bold text-base pt-2 border-t">
-          <span>Total (INR)</span>
-          <span>₹{grandTotal.toLocaleString("en-IN")}</span>
+          <span>{t("totalInr")}</span>
+          <span>₹{grandTotal.toLocaleString(numLocale)}</span>
         </div>
       </div>
 
       <div className="flex flex-col gap-2">
-        <p className="font-semibold text-sm">Pay with</p>
+        <p className="font-semibold text-sm">{t("payWith")}</p>
         {PAYMENT_METHODS.map((method) => (
           <button
             key={method.id}
@@ -117,7 +127,7 @@ function CheckoutModal({
             }`}
           >
             <method.icon size={20} className="text-rose-500 shrink-0" />
-            <span>{method.label}</span>
+            <span>{t(method.key)}</span>
           </button>
         ))}
       </div>
@@ -131,11 +141,13 @@ function CheckoutModal({
       onSubmit={() => onConfirm(paymentMethod)}
       actionLabel={
         isLoading
-          ? "Processing..."
-          : `Confirm & Pay ₹${grandTotal.toLocaleString("en-IN")}`
+          ? t("processing")
+          : t("confirmPayBtn", {
+              amount: `₹${grandTotal.toLocaleString(numLocale)}`,
+            })
       }
       disabled={isLoading}
-      title="Confirm and pay"
+      title={t("confirmAndPay")}
       body={bodyContent}
     />
   );

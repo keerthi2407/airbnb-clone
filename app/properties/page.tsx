@@ -1,3 +1,4 @@
+import { getServerTranslations } from "@/i18n/server";
 import ClientOnly from "@/components/ClientOnly";
 import EmptyState from "@/components/EmptyState";
 import getCurrentUser from "../actions/getCurrentUser";
@@ -8,11 +9,15 @@ type Props = {};
 
 const PropertiesPage = async (props: Props) => {
   const currentUser = await getCurrentUser();
+  const t = getServerTranslations("EmptyState");
 
   if (!currentUser) {
     return (
       <ClientOnly>
-        <EmptyState title="Unauthorized" subtitle="Please login" />
+        <EmptyState
+          title={t("unauthorizedTitle")}
+          subtitle={t("unauthorizedSubtitle")}
+        />
       </ClientOnly>
     );
   }
@@ -23,8 +28,8 @@ const PropertiesPage = async (props: Props) => {
     return (
       <ClientOnly>
         <EmptyState
-          title="No Properties found"
-          subtitle="Looks like you have not any Properties"
+          title={t("noPropertiesTitle")}
+          subtitle={t("noPropertiesSubtitle")}
         />
       </ClientOnly>
     );

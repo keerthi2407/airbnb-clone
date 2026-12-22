@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import useRentModal from "@/hook/useRentModal";
 import axios from "axios";
 import dynamic from "next/dynamic";
@@ -29,6 +30,10 @@ enum STEPS {
 }
 
 function RentModal({}: Props) {
+  const t = useTranslations("Modals");
+  const tCat = useTranslations("Categories");
+  const tNav = useTranslations("Navbar");
+  const tAuth = useTranslations("Auth");
   const router = useRouter();
   const rentModel = useRentModal();
   const [step, setStep] = useState(STEPS.CATEGORY);
@@ -100,14 +105,14 @@ function RentModal({}: Props) {
     axios
       .post("/api/listings", data)
       .then(() => {
-        toast.success("Listing Created!");
+        toast.success(t("listingCreated"));
         router.refresh();
         reset();
         setStep(STEPS.CATEGORY);
         rentModel.onClose();
       })
       .catch(() => {
-        toast.error("Something Went Wrong");
+        toast.error(tAuth("somethingWrong"));
       })
       .finally(() => {
         setIsLoading(false);
@@ -116,41 +121,47 @@ function RentModal({}: Props) {
 
   const actionLabel = useMemo(() => {
     if (step === STEPS.PRICE) {
-      return "Create";
+      return t("create");
     }
 
-    return "Next";
-  }, [step]);
+    return t("next");
+  }, [step, t]);
 
   const secondActionLabel = useMemo(() => {
     if (step === STEPS.CATEGORY) {
       return undefined;
     }
 
-    return "Back";
-  }, [step]);
+    return t("back");
+  }, [step, t]);
 
   let bodyContent = (
     <div className="flex flex-col gap-6">
       <div className="flex gap-2">
-        {(["Homes", "Experiences", "Services"] as const).map((type) => (
+        {(
+          [
+            { value: "Homes", key: "homes" },
+            { value: "Experiences", key: "experiences" },
+            { value: "Services", key: "services" },
+          ] as const
+        ).map((type) => (
           <button
-            key={type}
+            key={type.value}
             type="button"
-            onClick={() => setCustomValue("listingType", type)}
+            onClick={() => setCustomValue("listingType", type.value)}
             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-              listingType === type
+              listingType === type.value
                 ? "bg-powder text-neutral-900 border-slate-muted"
                 : "bg-pearl text-neutral-700 border-silver hover:bg-powder/30"
             }`}
           >
-            {type}
+            {tNav(type.key)}
           </button>
         ))}
       </div>
       <Heading
-        title="Which of these best describes your place?"
-        subtitle="Pick a category"
+        title={t("pickCategoryTitle")}
+        subtitle={t("pickCategorySub")}
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto scrollbar-thin scrollbar-thumb-[#8D91A8]">
         {categories.map((item, index) => (
@@ -159,6 +170,7 @@ function RentModal({}: Props) {
               onClick={(category) => setCustomValue("category", category)}
               selected={category === item.label}
               label={item.label}
+              displayLabel={tCat(`${item.label}.label`)}
               icon={item.icon}
             />
           </div>
@@ -171,8 +183,8 @@ function RentModal({}: Props) {
     bodyContent = (
       <div className="flex flex-col gap-8">
         <Heading
-          title="Where is your place located?"
-          subtitle="Help guests find you!"
+          title={t("whereLocatedTitle")}
+          subtitle={t("whereLocatedSub")}
         />
         <CountrySelect
           value={location}
@@ -187,26 +199,26 @@ function RentModal({}: Props) {
     bodyContent = (
       <div className="flex flex-col gap-8">
         <Heading
-          title="Share some basics about your place"
-          subtitle="What amenities do you have?"
+          title={t("shareBasicsTitle")}
+          subtitle={t("shareBasicsSub")}
         />
         <Counter
-          title="Guests"
-          subtitle="How many guest do you allow?"
+          title={t("guestsTitle")}
+          subtitle={t("guestsAllowSub")}
           value={guestCount}
           onChange={(value) => setCustomValue("guestCount", value)}
         />
         <hr />
         <Counter
-          title="Rooms"
-          subtitle="How many rooms do you have?"
+          title={t("roomsTitle")}
+          subtitle={t("roomsHaveSub")}
           value={roomCount}
           onChange={(value) => setCustomValue("roomCount", value)}
         />
         <hr />
         <Counter
-          title="Bathrooms"
-          subtitle="How many Bathrooms do you have?"
+          title={t("bathroomsTitle")}
+          subtitle={t("bathsHaveSub")}
           value={bathroomCount}
           onChange={(value) => setCustomValue("bathroomCount", value)}
         />
@@ -218,8 +230,8 @@ function RentModal({}: Props) {
     bodyContent = (
       <div className="flex flex-col gap-8">
         <Heading
-          title="Add a photo of your place"
-          subtitle="Show guests what your place looks like!"
+          title={t("addPhotoTitle")}
+          subtitle={t("addPhotoSub")}
         />
         <ImageUpload
           onChange={(value) => setCustomValue("imageSrc", value)}
@@ -235,12 +247,12 @@ function RentModal({}: Props) {
     bodyContent = (
       <div className="flex flex-col gap-8">
         <Heading
-          title="Now, set your price"
-          subtitle="How much do you charge per night?"
+          title={t("describePlaceTitle")}
+          subtitle={t("describePlaceSub")}
         />
         <Input
           id="title"
-          label="Title"
+          label={t("titleLabel")}
           disabled={isLoading}
           register={register}
           errors={errors}
@@ -249,7 +261,7 @@ function RentModal({}: Props) {
         <hr />
         <Input
           id="description"
-          label="Description"
+          label={t("descriptionLabel")}
           disabled={isLoading}
           register={register}
           errors={errors}
@@ -263,12 +275,12 @@ function RentModal({}: Props) {
     bodyContent = (
       <div className="flex flex-col gap-8">
         <Heading
-          title="Now, set your price"
-          subtitle="How much do you charge per night?"
+          title={t("setPriceTitle")}
+          subtitle={t("setPriceSub")}
         />
         <Input
           id="price"
-          label="Price"
+          label={t("priceLabel")}
           formatPrice
           type="number"
           disabled={isLoading}
@@ -284,7 +296,7 @@ function RentModal({}: Props) {
     <Modal
       disabled={isLoading}
       isOpen={rentModel.isOpen}
-      title="List your home on Euphoria!"
+      title={t("hostTitle")}
       actionLabel={actionLabel}
       onSubmit={handleSubmit(onSubmit)}
       secondaryActionLabel={secondActionLabel}

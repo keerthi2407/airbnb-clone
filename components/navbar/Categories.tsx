@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { usePathname, useSearchParams } from "next/navigation";
 import { BiGlobe } from "react-icons/bi";
 import { BsSnow } from "react-icons/bs";
@@ -107,6 +108,7 @@ export const categories = [
 type Props = {};
 
 function Categories({}: Props) {
+  const t = useTranslations("Categories");
   const params = useSearchParams();
   const category = params?.get("category");
   const pathname = usePathname();
@@ -120,12 +122,18 @@ function Categories({}: Props) {
   return (
     <Container>
       <div className="pt-4 flex flex-row items-center justify-between overflow-x-auto">
-        <CategoryBox icon={BiGlobe} label="All" selected={!category} />
+        <CategoryBox
+          icon={BiGlobe}
+          label="All"
+          displayLabel={t("All.label")}
+          selected={!category}
+        />
         {categories.map((items, index) => (
           <CategoryBox
             key={index}
             icon={items.icon}
             label={items.label}
+            displayLabel={t(`${items.label}.label`)}
             selected={category === items.label}
           />
         ))}

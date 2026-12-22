@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Button from "@/components/Button";
 import Container from "@/components/Container";
 import Heading from "@/components/Heading";
@@ -17,6 +18,7 @@ type Props = {
 };
 
 function PropertiesClient({ listings, currentUser }: Props) {
+  const t = useTranslations("Pages");
   const router = useRouter();
   const [deletingId, setDeletingId] = useState("");
   const [editingListing, setEditingListing] = useState<safeListing | null>(
@@ -30,7 +32,7 @@ function PropertiesClient({ listings, currentUser }: Props) {
       axios
         .delete(`/api/listings/${id}`)
         .then(() => {
-          toast.info("Listing deleted");
+          toast.info(t("listingDeleted"));
           router.refresh();
         })
         .catch((error) => {
@@ -49,7 +51,7 @@ function PropertiesClient({ listings, currentUser }: Props) {
         listing={editingListing}
         onClose={() => setEditingListing(null)}
       />
-      <Heading title="Properties" subtitle="List of your properties" />
+      <Heading title={t("propertiesTitle")} subtitle={t("propertiesSubtitle")} />
       <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
         {listings.map((listing) => (
           <div key={listing.id} className="flex flex-col gap-2">
@@ -58,13 +60,13 @@ function PropertiesClient({ listings, currentUser }: Props) {
               actionId={listing.id}
               onAction={onDelete}
               disabled={deletingId === listing.id}
-              actionLabel="Delete property"
+              actionLabel={t("deleteProperty")}
               currentUser={currentUser}
             />
             <Button
               outline
               small
-              label="Edit property"
+              label={t("editProperty")}
               onClick={() => setEditingListing(listing)}
             />
           </div>

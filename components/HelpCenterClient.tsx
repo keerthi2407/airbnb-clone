@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import React, { useMemo, useState } from "react";
 import {
@@ -136,6 +137,7 @@ const QUICK_ACTIONS = [
 const CATEGORIES = ["All", "Bookings", "Payments", "Hosting", "Account"] as const;
 
 function HelpCenterClient() {
+  const t = useTranslations("HelpCenter");
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] =
     useState<(typeof CATEGORIES)[number]>("All");
@@ -165,13 +167,13 @@ function HelpCenterClient() {
   const handleSupportSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ticketName.trim() || !ticketEmail.trim() || !ticketMessage.trim()) {
-      toast.error("Please fill in your name, email, and message");
+      toast.error(t("fillFieldsError"));
       return;
     }
     const refId = `EUP-${Math.floor(100000 + Math.random() * 900000)}`;
     setSubmittedRef(refId);
     setTicketMessage("");
-    toast.success(`Support request ${refId} submitted!`);
+    toast.success(t("ticketSuccess", { refId }));
   };
 
   return (
@@ -179,13 +181,13 @@ function HelpCenterClient() {
       {/* Header + Search */}
       <div className="rounded-2xl bg-gradient-to-r from-rose-50 via-white to-rose-50 border border-neutral-200 p-6 md:p-8 flex flex-col gap-4">
         <span className="text-xs font-bold tracking-wider uppercase text-rose-500">
-          SUPPORT
+          {t("badge")}
         </span>
         <h1 className="text-3xl font-bold text-neutral-900">
-          Euphoria Help Center
+          {t("title")}
         </h1>
         <p className="text-neutral-600 text-sm md:text-base">
-          Search guides, manage your bookings, or contact our support team.
+          {t("subtitle")}
         </p>
         <div className="relative mt-1">
           <AiOutlineSearch
@@ -196,7 +198,7 @@ function HelpCenterClient() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search help topics (e.g., refund, UPI, hosting, AirCover)..."
+            placeholder={t("searchPlaceholder")}
             className="w-full pl-11 pr-4 py-3 rounded-full border border-neutral-300 bg-white text-sm outline-none focus:border-black shadow-sm"
           />
         </div>
@@ -204,7 +206,9 @@ function HelpCenterClient() {
 
       {/* Quick Action Shortcuts */}
       <section className="flex flex-col gap-4">
-        <h2 className="text-xl font-bold text-neutral-900">Quick Actions</h2>
+        <h2 className="text-xl font-bold text-neutral-900">
+          {t("quickActions")}
+        </h2>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {QUICK_ACTIONS.map((action) => (
             <Link
@@ -228,7 +232,7 @@ function HelpCenterClient() {
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <h2 className="text-xl font-bold text-neutral-900">
-            Frequently Asked Questions
+            {t("faqTitle")}
           </h2>
           <div className="flex items-center gap-2 flex-wrap">
             {CATEGORIES.map((cat) => (
@@ -251,8 +255,7 @@ function HelpCenterClient() {
         <div className="flex flex-col gap-3">
           {filteredFaqs.length === 0 ? (
             <div className="border rounded-2xl p-6 text-center text-sm text-neutral-500 bg-white">
-              No matching help articles found. Try another keyword or submit a
-              support request below.
+              {t("noResults")}
             </div>
           ) : (
             filteredFaqs.map((faq) => {
@@ -298,17 +301,16 @@ function HelpCenterClient() {
       <section className="border border-neutral-200 rounded-2xl p-6 bg-white shadow-sm flex flex-col gap-4">
         <div>
           <h2 className="text-xl font-bold text-neutral-900">
-            Still need help? Contact Support
+            {t("contactTitle")}
           </h2>
           <p className="text-sm text-neutral-500 mt-1">
-            Send us a message and we&apos;ll get back to you within 24 hours.
+            {t("contactSubtitle")}
           </p>
         </div>
 
         {submittedRef && (
           <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
-            Request received! Your support ticket ID is{" "}
-            <span className="font-bold">{submittedRef}</span>.
+            {t("ticketSuccess", { refId: submittedRef })}
           </div>
         )}
 
@@ -318,14 +320,14 @@ function HelpCenterClient() {
               type="text"
               value={ticketName}
               onChange={(e) => setTicketName(e.target.value)}
-              placeholder="Your full name"
+              placeholder={t("namePlaceholder")}
               className="border border-neutral-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-black"
             />
             <input
               type="email"
               value={ticketEmail}
               onChange={(e) => setTicketEmail(e.target.value)}
-              placeholder="Email address"
+              placeholder={t("emailPlaceholder")}
               className="border border-neutral-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-black"
             />
           </div>
@@ -343,7 +345,7 @@ function HelpCenterClient() {
             rows={3}
             value={ticketMessage}
             onChange={(e) => setTicketMessage(e.target.value)}
-            placeholder="Describe how we can help..."
+            placeholder={t("messagePlaceholder")}
             className="border border-neutral-300 rounded-lg px-3.5 py-2.5 text-sm outline-none focus:border-black"
           />
           <div className="flex items-center gap-3">
@@ -351,13 +353,13 @@ function HelpCenterClient() {
               type="submit"
               className="px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold transition"
             >
-              Submit Request
+              {t("submitRequest")}
             </button>
             <Link
               href="/"
               className="px-5 py-2.5 rounded-full border border-neutral-300 hover:border-black text-neutral-800 text-sm font-semibold transition"
             >
-              Back to Home
+              {t("backToHome")}
             </Link>
           </div>
         </form>
