@@ -1,5 +1,6 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
 import { getDemoListingById } from "@/lib/demoListings";
+import { safeParseJson } from "@/lib/parseRequestJson";
 import { getSupabase } from "@/lib/supabase";
 import { differenceInCalendarDays } from "date-fns";
 import { cookies } from "next/headers";
@@ -12,7 +13,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
+  const parsed = await safeParseJson(request);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  const body = parsed.data;
   const { listingId, startDate, endDate, paymentMethod } = body;
 
   if (!listingId || !startDate || !endDate) {

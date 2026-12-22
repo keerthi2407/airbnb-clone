@@ -24,15 +24,17 @@ export const authOptions: AuthOptions = {
           throw new Error("Invalid credentials");
         }
 
+        const normalizedEmail = credentials.email.trim().toLowerCase();
+
         const supabase = getSupabase();
         const { data: user, error } = await supabase
           .from("users")
           .select("*")
-          .eq("email", credentials.email)
+          .ilike("email", normalizedEmail)
           .maybeSingle();
 
         if (error || !user || !user?.hashedPassword) {
-          throw new Error("Invalid credentials");
+          throw new Error("Invalid email or password");
         }
 
         const isCorrectPassword = await bcrypt.compare(
@@ -40,7 +42,7 @@ export const authOptions: AuthOptions = {
           user.hashedPassword
         );
         if (!isCorrectPassword) {
-          throw new Error("Invalid credentials");
+          throw new Error("Invalid email or password");
         }
         return user;
       },

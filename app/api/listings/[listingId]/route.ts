@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/app/actions/getCurrentUser";
+import { safeParseJson } from "@/lib/parseRequestJson";
 import { getSupabase } from "@/lib/supabase";
 
 interface IParams {
@@ -53,7 +54,11 @@ export async function PATCH(
     return NextResponse.json({ error: "Invalid Id" }, { status: 400 });
   }
 
-  const body = await request.json();
+  const parsed = await safeParseJson(request);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+  const body = parsed.data;
   const { title, description, price, roomCount, bathroomCount, guestCount } =
     body;
 

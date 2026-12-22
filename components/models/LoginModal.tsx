@@ -45,7 +45,8 @@ function LoginModal({}: Props) {
     setIsLoading(true);
 
     signIn("credentials", {
-      ...data,
+      email: String(data.email || "").trim().toLowerCase(),
+      password: data.password,
       redirect: false,
     }).then((callback) => {
       setIsLoading(false);
@@ -55,7 +56,11 @@ function LoginModal({}: Props) {
         router.refresh();
         loginModel.onClose();
       } else if (callback?.error) {
-        toast.error("Something Went Wrong");
+        toast.error(
+          callback.error === "CredentialsSignin"
+            ? "Invalid email or password"
+            : callback.error
+        );
       }
     });
   };
