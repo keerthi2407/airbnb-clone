@@ -6,10 +6,12 @@ import { SafeReservation, SafeUser } from "@/types";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useMemo, useState } from "react";
 
+import Avatar from "@/components/Avatar";
 import Container from "@/components/Container";
 import Heading from "@/components/Heading";
 import ListingCard from "@/components/listing/ListingCard";
 import CancelReservationModal from "@/components/models/CancelReservationModal";
+import Link from "next/link";
 
 type Props = {
   reservations: SafeReservation[];
@@ -100,16 +102,57 @@ function ReservationsClient({ reservations, currentUser }: Props) {
       </div>
       <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-5 gap-8">
         {reservations.map((reservation) => (
-          <ListingCard
-            key={reservation.id}
-            data={reservation.listing}
-            reservation={reservation}
-            actionId={reservation.id}
-            onAction={onCancelClick}
-            disabled={false}
-            actionLabel={t("cancelReservation")}
-            currentUser={currentUser}
-          />
+          <div key={reservation.id} className="flex flex-col gap-2">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-silver bg-powder/25 px-3 py-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Avatar
+                  src={reservation.guest?.image}
+                  userName={reservation.guest?.name || t("guestLabel")}
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-neutral-900 truncate">
+                    {t("bookedBy", {
+                      name: reservation.guest?.name || t("guestLabel"),
+                    })}
+                  </p>
+                  {reservation.guest?.email && (
+                    <p className="text-[11px] text-neutral-500 truncate">
+                      {reservation.guest.email}
+                    </p>
+                  )}
+                </div>
+              </div>
+              {reservation.guest?.id && (
+                <Link
+                  href={`/messages?hostId=${reservation.guest.id}&hostName=${encodeURIComponent(
+                    reservation.guest.name || "Guest"
+                  )}`}
+                  className="shrink-0 text-[11px] font-semibold text-neutral-800 hover:underline"
+                >
+                  {t("messageGuest")}
+                </Link>
+              )}
+            </div>
+            <div className="flex items-center justify-between text-xs">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                {reservation.status || t("confirmed")}
+              </span>
+              {reservation.paymentMethod && (
+                <span className="text-neutral-500">
+                  {t("paidVia", { method: reservation.paymentMethod })}
+                </span>
+              )}
+            </div>
+            <ListingCard
+              data={reservation.listing}
+              reservation={reservation}
+              actionId={reservation.id}
+              onAction={onCancelClick}
+              disabled={false}
+              actionLabel={t("cancelReservation")}
+              currentUser={currentUser}
+            />
+          </div>
         ))}
       </div>
     </Container>

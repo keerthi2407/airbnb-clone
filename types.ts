@@ -81,6 +81,12 @@ export type SafeReservation = Omit<
   startDate: string;
   endDate: string;
   listing: safeListing;
+  guest?: {
+    id: string;
+    name: string | null;
+    email: string | null;
+    image: string | null;
+  } | null;
 };
 
 export type SafeUser = Omit<

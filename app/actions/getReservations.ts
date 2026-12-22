@@ -47,7 +47,7 @@ export default async function getReservation(params: IParams) {
 
     const supabase = getSupabase();
     const selectClause = authorId
-      ? "*, listing:listings!inner(*)"
+      ? "*, listing:listings!inner(*), user:users(id, name, email, image)"
       : "*, listing:listings(*)";
 
     let query = supabase
@@ -78,6 +78,14 @@ export default async function getReservation(params: IParams) {
       createdAt: new Date(reservation.createdAt).toISOString(),
       startDate: new Date(reservation.startDate).toISOString(),
       endDate: new Date(reservation.endDate).toISOString(),
+      guest: reservation.user
+        ? {
+            id: reservation.user.id,
+            name: reservation.user.name ?? null,
+            email: reservation.user.email ?? null,
+            image: reservation.user.image ?? null,
+          }
+        : null,
       listing: {
         ...reservation.listing,
         createdAt: new Date(reservation.listing.createdAt).toISOString(),

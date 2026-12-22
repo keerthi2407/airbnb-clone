@@ -111,6 +111,9 @@ function UserMenu({ currentUser }: Props) {
                 <Link href="/favorites" onClick={() => setIsOpen(false)}>
                   <MenuItem onClick={() => {}} label={t("myFavorites")} />
                 </Link>
+                <Link href="/reservations" onClick={() => setIsOpen(false)}>
+                  <MenuItem onClick={() => {}} label={t("myReservations")} />
+                </Link>
                 <Link href="/properties" onClick={() => setIsOpen(false)}>
                   <MenuItem onClick={() => {}} label={t("myProperties")} />
                 </Link>
