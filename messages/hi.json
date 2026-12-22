@@ -347,5 +347,22 @@
     "submitRequest": "अनुरोध भेजें",
     "backToHome": "होम पर वापस जाएँ",
     "fillFieldsError": "कृपया अपना नाम, ईमेल और संदेश भरें"
+  },
+  "CancelModal": {
+    "title": "बुकिंग रद्द करें",
+    "heading": "यात्रा रद्दीकरण की पुष्टि करें",
+    "subheading": "बुकिंग रद्द करने पर 10% रद्दीकरण शुल्क लागू होता है।",
+    "totalPaid": "कुल भुगतान",
+    "cancellationCharge": "रद्दीकरण शुल्क (10%)",
+    "refundAmount": "अनुमानित रिफंड (90%)",
+    "captchaTitle": "सुरक्षा सत्यापन (CAPTCHA)",
+    "captchaDesc": "अपनी बुकिंग रद्द करने की पुष्टि के लिए नीचे दिया गया 6-अक्षरों का कोड दर्ज करें।",
+    "captchaPlaceholder": "6-अक्षरों का कोड दर्ज करें",
+    "refreshCaptcha": "कोड बदलें",
+    "captchaRequired": "कृपया 6-अक्षरों का सत्यापन कोड दर्ज करें।",
+    "confirmCancel": "रद्दीकरण की पुष्टि करें",
+    "cancelling": "रद्द किया जा रहा है...",
+    "cancelledWithRefund": "बुकिंग रद्द हो गई। 10% शुल्क: {fee}, रिफंड: {refund}",
+    "cancelFailed": "बुकिंग रद्द नहीं की जा सकी"
   }
 }

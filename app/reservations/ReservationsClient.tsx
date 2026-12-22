@@ -3,14 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useAppLocale } from "@/components/IntlProvider";
 import { SafeReservation, SafeUser } from "@/types";
-import axios from "axios";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useMemo, useState } from "react";
-import { toast } from "react-toastify";
 
 import Container from "@/components/Container";
 import Heading from "@/components/Heading";
 import ListingCard from "@/components/listing/ListingCard";
+import CancelReservationModal from "@/components/models/CancelReservationModal";
 
 type Props = {
   reservations: SafeReservation[];
@@ -22,26 +21,15 @@ function ReservationsClient({ reservations, currentUser }: Props) {
   const locale = useAppLocale();
   const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const router = useRouter();
-  const [deletingId, setDeletingId] = useState("");
+  const [cancellingReservation, setCancellingReservation] =
+    useState<SafeReservation | null>(null);
 
-  const onCancel = useCallback(
+  const onCancelClick = useCallback(
     (id: string) => {
-      setDeletingId(id);
-
-      axios
-        .delete(`/api/reservations/${id}`)
-        .then(() => {
-          toast.info(t("reservationCancelled"));
-          router.refresh();
-        })
-        .catch((error) => {
-          toast.error(error?.response?.data?.error);
-        })
-        .finally(() => {
-          setDeletingId("");
-        });
+      const found = reservations.find((r) => r.id === id) || null;
+      setCancellingReservation(found);
     },
-    [router]
+    [reservations]
   );
 
   const stats = useMemo(() => {
@@ -67,6 +55,11 @@ function ReservationsClient({ reservations, currentUser }: Props) {
 
   return (
     <Container>
+      <CancelReservationModal
+        reservation={cancellingReservation}
+        onClose={() => setCancellingReservation(null)}
+        onCancelled={() => router.refresh()}
+      />
       <Heading
         title={t("reservationsTitle")}
         subtitle={t("reservationsSubtitle")}
@@ -112,8 +105,8 @@ function ReservationsClient({ reservations, currentUser }: Props) {
             data={reservation.listing}
             reservation={reservation}
             actionId={reservation.id}
-            onAction={onCancel}
-            disabled={deletingId === reservation.id}
+            onAction={onCancelClick}
+            disabled={false}
             actionLabel={t("cancelReservation")}
             currentUser={currentUser}
           />

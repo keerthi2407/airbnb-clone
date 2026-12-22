@@ -347,5 +347,22 @@
     "submitRequest": "Submit Request",
     "backToHome": "Back to Home",
     "fillFieldsError": "Please fill in your name, email, and message"
+  },
+  "CancelModal": {
+    "title": "Cancel reservation",
+    "heading": "Confirm trip cancellation",
+    "subheading": "A 10% cancellation charge applies to cancelled bookings.",
+    "totalPaid": "Total Paid",
+    "cancellationCharge": "Cancellation Charge (10%)",
+    "refundAmount": "Estimated Refund (90%)",
+    "captchaTitle": "Security Verification (CAPTCHA)",
+    "captchaDesc": "Enter the 6-character code below to verify and cancel your booking.",
+    "captchaPlaceholder": "Enter 6-character code",
+    "refreshCaptcha": "Refresh code",
+    "captchaRequired": "Please enter the 6-character verification code.",
+    "confirmCancel": "Confirm Cancellation",
+    "cancelling": "Cancelling...",
+    "cancelledWithRefund": "Reservation cancelled. 10% charge: {fee}, Refund: {refund}",
+    "cancelFailed": "Could not cancel reservation"
   }
 }

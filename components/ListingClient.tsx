@@ -116,6 +116,7 @@ function ListingClient({
           setIsCheckoutOpen(false);
           setDateRange(initialDateRange);
           router.push("/trips");
+          router.refresh();
         })
         .catch((error: any) => {
           toast.error(

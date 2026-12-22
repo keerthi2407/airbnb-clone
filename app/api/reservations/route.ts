@@ -63,7 +63,7 @@ export async function POST(request: Request) {
       existing = [];
     }
 
-    const nextTrips = [newReservation, ...existing].slice(0, 20);
+    const nextTrips = [newReservation, ...existing].slice(0, 10);
     const res = NextResponse.json(newReservation);
     res.cookies.set("euphoria_demo_trips", JSON.stringify(nextTrips), {
       path: "/",

@@ -16,7 +16,7 @@ export interface DemoListing extends safeListing {
 
 const demoHost: SafeUser = {
   id: "demo-host-1",
-  name: "Aarav & Meera",
+  name: "Team Euphoria",
   email: "host@euphoria.example",
   emailVerified: null,
   image: null,
