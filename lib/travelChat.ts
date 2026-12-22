@@ -32,6 +32,7 @@ export interface ChatSearchContext {
   startDate?: string;
   endDate?: string;
   guestCount?: number;
+  canInstantBook?: boolean;
 }
 
 export class TravelChatError extends Error {
@@ -1008,7 +1009,7 @@ export async function generateTravelChatReply(
     "- You CANNOT finalize, lock in, or confirm a reservation directly inside chat.",
     "- NEVER say 'your reservation is all set', 'booking is locked in', 'confirmed under your email', or anything implying a booking was completed in chat.",
     "- NEVER ask for the user's email, phone number, or payment details in chat.",
-    "- To book a stay, ALWAYS direct the user to click the 'View Property' button on the property card below (which opens the property page with their dates prefilled) and complete Reserve -> Confirm & Pay in Euphoria's checkout modal. Only after Confirm & Pay succeeds will the booking appear in My Trips.",
+    "- To book a stay, ALWAYS direct the user to click the 'Book Now' button on the property card below (when dates are selected) or 'View Property' to pick dates and complete Confirm & Pay. Only after Confirm & Pay succeeds will the reservation be created and appear in My Trips.",
     "CONVERSATION RULES:",
     "- Use the full conversation history so follow-up answers build on what was already discussed.",
     "- NEVER say you cannot check live availability or cannot access the calendar. You ARE connected to the live Supabase availability results provided below.",
@@ -1092,6 +1093,9 @@ export async function generateTravelChatReply(
         startDate: prefs.startDate,
         endDate: prefs.endDate,
         guestCount: prefs.guestCount,
+        canInstantBook: Boolean(
+          prefs.startDate && prefs.endDate && matchedListings.length > 0
+        ),
       },
     };
   } catch (err: any) {

@@ -2,15 +2,21 @@
 
 import { useTranslations } from "next-intl";
 import { useAppLocale } from "@/components/IntlProvider";
+import CheckoutModal from "@/components/models/CheckoutModal";
+import useLoginModel from "@/hook/useLoginModal";
 import { ASSISTANT_NAMES, AssistantName, ChatListingCard } from "@/types";
 import axios from "axios";
+import { differenceInCalendarDays } from "date-fns";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
+import { Range } from "react-date-range";
 import { AiFillStar } from "react-icons/ai";
 import { BsChatDotsFill, BsStars } from "react-icons/bs";
 import { FiRefreshCw, FiRotateCcw, FiSend } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
+import { toast } from "react-toastify";
 
 interface SearchContext {
   startDate?: string;
@@ -55,7 +61,10 @@ function buildWelcomeMessage(name: AssistantName): UIMessage {
 
 function TravelChatbot() {
   const t = useTranslations("Chatbot");
+  const tRes = useTranslations("Reservation");
   const locale = useAppLocale();
+  const router = useRouter();
+  const loginModal = useLoginModel();
   const numLocale = locale === "hi" ? "hi-IN" : "en-IN";
   const [isOpen, setIsOpen] = useState(false);
   const [assistantName, setAssistantName] = useState<AssistantName | null>(null);
@@ -66,6 +75,12 @@ function TravelChatbot() {
   const [failedMessages, setFailedMessages] = useState<UIMessage[] | null>(
     null
   );
+  const [bookingTarget, setBookingTarget] = useState<{
+    listing: ChatListingCard;
+    dateRange: Range;
+    guestCount?: number;
+  } | null>(null);
+  const [isBookingSubmitting, setIsBookingSubmitting] = useState(false);
 
   const quickPrompts = [
     t("prompt1"),
@@ -181,12 +196,100 @@ function TravelChatbot() {
     setFailedMessages(null);
   };
 
+  const handleOpenBooking = async (
+    listing: ChatListingCard,
+    searchContext?: SearchContext
+  ) => {
+    if (!searchContext?.startDate || !searchContext?.endDate) {
+      setIsOpen(false);
+      router.push(`/listings/${listing.id}`);
+      return;
+    }
+
+    try {
+      const sessionRes = await fetch("/api/auth/session");
+      const session = sessionRes.ok ? await sessionRes.json() : null;
+      if (!session?.user?.email) {
+        loginModal.onOpen();
+        return;
+      }
+    } catch {
+      loginModal.onOpen();
+      return;
+    }
+
+    setBookingTarget({
+      listing,
+      dateRange: {
+        startDate: new Date(searchContext.startDate),
+        endDate: new Date(searchContext.endDate),
+        key: "selection",
+      },
+      guestCount: searchContext.guestCount,
+    });
+  };
+
+  const handleConfirmChatBooking = async (paymentMethod: string) => {
+    if (!bookingTarget) return;
+    const { listing, dateRange, guestCount } = bookingTarget;
+    const start = dateRange.startDate || new Date();
+    const end = dateRange.endDate || new Date();
+    const dayCount = Math.max(1, differenceInCalendarDays(end, start));
+    const totalPrice = dayCount * listing.price;
+
+    setIsBookingSubmitting(true);
+    try {
+      await axios.post("/api/reservations", {
+        totalPrice,
+        startDate: start,
+        endDate: end,
+        listingId: listing.id,
+        paymentMethod,
+        guestCount,
+      });
+
+      toast.success(tRes("bookingConfirmed"));
+      setBookingTarget(null);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `confirmed-${Date.now()}`,
+          role: "assistant",
+          content: `Booking confirmed for ${listing.title}! Your reservation is now saved in My Trips.`,
+        },
+      ]);
+      router.refresh();
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        setBookingTarget(null);
+        loginModal.onOpen();
+        return;
+      }
+      toast.error(err?.response?.data?.error || tRes("bookingFailed"));
+    } finally {
+      setIsBookingSubmitting(false);
+    }
+  };
+
   if (!assistantName) {
     return null;
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <>
+      {bookingTarget && (
+        <CheckoutModal
+          isOpen={Boolean(bookingTarget)}
+          onClose={() => setBookingTarget(null)}
+          onConfirm={handleConfirmChatBooking}
+          isLoading={isBookingSubmitting}
+          listingTitle={bookingTarget.listing.title}
+          listingImage={bookingTarget.listing.imageSrc}
+          pricePerNight={bookingTarget.listing.price}
+          dateRange={bookingTarget.dateRange}
+        />
+      )}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
       {isOpen && (
         <div
           role="dialog"
@@ -327,13 +430,30 @@ function TravelChatbot() {
                                       : "○ Check calendar"}
                                   </span>
                                 </div>
-                                <Link
-                                  href={href}
-                                  onClick={() => setIsOpen(false)}
-                                  className="shrink-0 rounded-lg bg-neutral-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-neutral-800 transition"
-                                >
-                                  View Property
-                                </Link>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  {msg.searchContext?.startDate &&
+                                    msg.searchContext?.endDate && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleOpenBooking(
+                                            item,
+                                            msg.searchContext
+                                          )
+                                        }
+                                        className="rounded-lg bg-rose-500 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-rose-600 transition"
+                                      >
+                                        Book Now
+                                      </button>
+                                    )}
+                                  <Link
+                                    href={href}
+                                    onClick={() => setIsOpen(false)}
+                                    className="rounded-lg bg-neutral-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-neutral-800 transition"
+                                  >
+                                    View Property
+                                  </Link>
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -436,6 +556,7 @@ function TravelChatbot() {
         </span>
       </button>
     </div>
+    </>
   );
 }
 
