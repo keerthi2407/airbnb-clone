@@ -27,6 +27,8 @@ function ImageUpload({
 }: Props) {
   const t = useTranslations("Modals");
   const [urlInput, setUrlInput] = useState("");
+  const cloudinaryPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const addPhotoUrl = useCallback(
     (url: string) => {
@@ -84,44 +86,65 @@ function ImageUpload({
 
   return (
     <div className="flex flex-col gap-3">
-      <CldUploadWidget
-        onUpload={handleCallback}
-        uploadPreset={
-          process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || "cptcecyi"
-        }
-        options={{
-          maxFiles,
-        }}
-      >
-        {({ open }) => {
-          return (
-            <div
-              onClick={() => open?.()}
-              className="relative cursor-pointer hover:opacity-70 transition border-dashed border-2 p-16 border-neutral-300 flex flex-col justify-center items-center gap-4 text-neutral-600 rounded-xl"
-            >
-              <TbPhotoPlus size={46} />
-              <div className="font-semibold text-base">
-                {t("clickToUpload", { max: maxFiles })}
-              </div>
-              {value && images.length <= 1 && (
-                <div className="absolute inset-0 w-full h-full rounded-xl overflow-hidden">
-                  <Image
-                    alt="uploaded"
-                    fill
-                    style={{ objectFit: "cover" }}
-                    src={value}
-                  />
+      {cloudinaryPreset ? (
+        <CldUploadWidget
+          onUpload={handleCallback}
+          uploadPreset={cloudinaryPreset}
+          options={{
+            maxFiles,
+          }}
+        >
+          {({ open }) => {
+            return (
+              <div
+                onClick={() => open?.()}
+                className="relative cursor-pointer hover:opacity-70 transition border-dashed border-2 p-16 border-neutral-300 flex flex-col justify-center items-center gap-4 text-neutral-600 rounded-xl"
+              >
+                <TbPhotoPlus size={46} />
+                <div className="font-semibold text-base">
+                  {t("clickToUpload", { max: maxFiles })}
                 </div>
-              )}
+                {value && images.length <= 1 && (
+                  <div className="absolute inset-0 w-full h-full rounded-xl overflow-hidden">
+                    <Image
+                      alt="uploaded"
+                      fill
+                      style={{ objectFit: "cover" }}
+                      src={value}
+                    />
+                  </div>
+                )}
+              </div>
+            );
+          }}
+        </CldUploadWidget>
+      ) : (
+        <div
+          onClick={() => fileInputRef.current?.click()}
+          className="relative cursor-pointer hover:opacity-70 transition border-dashed border-2 p-16 border-neutral-300 flex flex-col justify-center items-center gap-4 text-neutral-600 rounded-xl"
+        >
+          <TbPhotoPlus size={46} />
+          <div className="font-semibold text-base">
+            {t("clickToUpload", { max: maxFiles })}
+          </div>
+          {value && images.length <= 1 && (
+            <div className="absolute inset-0 w-full h-full rounded-xl overflow-hidden">
+              <Image
+                alt="uploaded"
+                fill
+                style={{ objectFit: "cover" }}
+                src={value}
+              />
             </div>
-          );
-        }}
-      </CldUploadWidget>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <label className="cursor-pointer rounded-lg border border-silver bg-powder/40 hover:bg-powder/70 px-3.5 py-2 text-xs font-semibold text-neutral-900 text-center transition shrink-0">
           Upload from device
           <input
+            ref={fileInputRef}
             type="file"
             accept="image/*"
             multiple
