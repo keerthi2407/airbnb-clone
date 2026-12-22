@@ -1,3 +1,4 @@
+import { DEMO_LISTINGS } from "@/lib/demoListings";
 import { getSupabase } from "@/lib/supabase";
 import {
   ASSISTANT_NAMES,
@@ -25,6 +26,12 @@ export interface ChatValidationResult {
 export interface ChatValidationError {
   ok: false;
   error: string;
+}
+
+export interface ChatSearchContext {
+  startDate?: string;
+  endDate?: string;
+  guestCount?: number;
 }
 
 export class TravelChatError extends Error {
@@ -64,7 +71,7 @@ export function validateChatInput(
   const rawName = (body as { assistantName?: unknown }).assistantName;
   const assistantName: AssistantName =
     typeof rawName === "string" &&
-    (ASSISTANT_NAMES as readonly string[]).includes(rawName)
+      (ASSISTANT_NAMES as readonly string[]).includes(rawName)
       ? (rawName as AssistantName)
       : ASSISTANT_NAMES[0];
 
@@ -111,11 +118,13 @@ interface ExtractedPreferences {
   wantsStaySuggestions: boolean;
   guestCount?: number;
   maxBudget?: number;
+  minBudget?: number;
   destinationText?: string;
   countryCodes: string[];
   amenities: string[];
   startDate?: string;
   endDate?: string;
+  dateError?: string;
 }
 
 const AMENITY_KEYWORDS: Array<{ pattern: RegExp; amenity: string }> = [
@@ -129,58 +138,399 @@ const AMENITY_KEYWORDS: Array<{ pattern: RegExp; amenity: string }> = [
   { pattern: /\b(washer|laundry)\b/i, amenity: "Washer" },
 ];
 
+const MONTHS: Record<string, number> = {
+  jan: 0,
+  january: 0,
+  feb: 1,
+  february: 1,
+  mar: 2,
+  march: 2,
+  apr: 3,
+  april: 3,
+  may: 4,
+  jun: 5,
+  june: 5,
+  jul: 6,
+  july: 6,
+  aug: 7,
+  august: 7,
+  sep: 8,
+  sept: 8,
+  september: 8,
+  oct: 9,
+  october: 9,
+  nov: 10,
+  november: 10,
+  dec: 11,
+  december: 11,
+};
+
+function makeUtcDate(year: number, monthIndex: number, day: number): Date | null {
+  const d = new Date(Date.UTC(year, monthIndex, day));
+  if (
+    Number.isNaN(d.getTime()) ||
+    d.getUTCFullYear() !== year ||
+    d.getUTCMonth() !== monthIndex ||
+    d.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return d;
+}
+
+function inferYear(monthIndex: number, day: number, explicitYear?: number): number {
+  if (explicitYear) return explicitYear;
+  const now = new Date();
+  const currentYear = now.getUTCFullYear();
+  const candidate = makeUtcDate(currentYear, monthIndex, day);
+  if (!candidate) return currentYear;
+  const todayUtc = makeUtcDate(
+    currentYear,
+    now.getUTCMonth(),
+    now.getUTCDate()
+  )!;
+  // If that month/day already passed more than 2 days ago this year, assume next year
+  if (candidate.getTime() < todayUtc.getTime() - 2 * 86400000) {
+    return currentYear + 1;
+  }
+  return currentYear;
+}
+
+function extractDateRangeFromText(text: string): {
+  startDate?: string;
+  endDate?: string;
+  dateError?: string;
+} {
+  const today = new Date();
+  const todayUtc = makeUtcDate(
+    today.getUTCFullYear(),
+    today.getUTCMonth(),
+    today.getUTCDate()
+  )!;
+
+  const validatePair = (start: Date | null, end: Date | null) => {
+    if (!start || !end) {
+      return { dateError: "I couldn't recognize those calendar dates." };
+    }
+    if (end.getTime() < start.getTime()) {
+      return {
+        dateError: "Check-out date must be after the check-in date.",
+      };
+    }
+    if (start.getTime() < todayUtc.getTime() - 86400000) {
+      return {
+        dateError: "Check-in date appears to be in the past.",
+      };
+    }
+    const finalEnd =
+      end.getTime() === start.getTime()
+        ? new Date(start.getTime() + 86400000)
+        : end;
+    return {
+      startDate: start.toISOString(),
+      endDate: finalEnd.toISOString(),
+    };
+  };
+
+  // 1. ISO dates: YYYY-MM-DD
+  const isoMatches = text.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g);
+  if (isoMatches && isoMatches.length >= 2) {
+    const parseIso = (s: string) => {
+      const [y, m, d] = s.split("-").map(Number);
+      return makeUtcDate(y, m - 1, d);
+    };
+    return validatePair(parseIso(isoMatches[0]), parseIso(isoMatches[1]));
+  }
+
+  // 2. DD/MM/YYYY or DD-MM-YYYY
+  const dmyMatches = Array.from(
+    text.matchAll(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})\b/g)
+  );
+  if (dmyMatches.length >= 2) {
+    const d1 = makeUtcDate(
+      Number(dmyMatches[0][3]),
+      Number(dmyMatches[0][2]) - 1,
+      Number(dmyMatches[0][1])
+    );
+    const d2 = makeUtcDate(
+      Number(dmyMatches[1][3]),
+      Number(dmyMatches[1][2]) - 1,
+      Number(dmyMatches[1][1])
+    );
+    return validatePair(d1, d2);
+  }
+
+  // 3. Same-month compact range: "Dec 25-28, 2026" or "25-28 Dec 2026"
+  const compactMonthFirst = text.match(
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?\s*(?:-|to|–|—)\s*(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?\b/i
+  );
+  if (compactMonthFirst) {
+    const m = MONTHS[compactMonthFirst[1].toLowerCase()];
+    const day1 = Number(compactMonthFirst[2]);
+    const day2 = Number(compactMonthFirst[3]);
+    const y = inferYear(m, day1, compactMonthFirst[4] ? Number(compactMonthFirst[4]) : undefined);
+    return validatePair(makeUtcDate(y, m, day1), makeUtcDate(y, m, day2));
+  }
+
+  // 4. Natural month-day or day-month occurrences: "Dec 25 to Dec 28" / "25 Dec 2026 to 28 Dec 2026"
+  const monthTokenRegex =
+    /\b(?:(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:,?\s*(\d{4}))?|(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(\d{4}))?)\b/gi;
+  const naturalMatches = Array.from(text.matchAll(monthTokenRegex));
+  if (naturalMatches.length >= 2) {
+    const parseNatural = (m: RegExpMatchArray) => {
+      if (m[1] && m[2]) {
+        const monthIdx = MONTHS[m[2].toLowerCase()];
+        const day = Number(m[1]);
+        const year = inferYear(monthIdx, day, m[3] ? Number(m[3]) : undefined);
+        return makeUtcDate(year, monthIdx, day);
+      }
+      if (m[4] && m[5]) {
+        const monthIdx = MONTHS[m[4].toLowerCase()];
+        const day = Number(m[5]);
+        const year = inferYear(monthIdx, day, m[6] ? Number(m[6]) : undefined);
+        return makeUtcDate(year, monthIdx, day);
+      }
+      return null;
+    };
+    return validatePair(
+      parseNatural(naturalMatches[0]),
+      parseNatural(naturalMatches[1])
+    );
+  }
+
+  // 5. Relative: "tomorrow for 3 nights" or "today for 2 nights"
+  const relMatch = text.match(
+    /\b(today|tomorrow)\b.*?\bfor\s+(\d{1,2})\s+(?:nights?|days?)\b/i
+  );
+  if (relMatch) {
+    const offset = relMatch[1].toLowerCase() === "tomorrow" ? 1 : 0;
+    const nights = Math.max(1, Number(relMatch[2]));
+    const start = new Date(todayUtc.getTime() + offset * 86400000);
+    const end = new Date(start.getTime() + nights * 86400000);
+    return {
+      startDate: start.toISOString(),
+      endDate: end.toISOString(),
+    };
+  }
+
+  return {};
+}
+
+const KNOWN_DESTINATIONS = [
+  "Goa",
+  "Jaipur",
+  "Manali",
+  "Udaipur",
+  "Rishikesh",
+  "Varanasi",
+  "Munnar",
+  "Coorg",
+  "Shimla",
+  "Darjeeling",
+  "Alleppey",
+  "Kochi",
+  "Ooty",
+  "Kodaikanal",
+  "Lonavala",
+  "Mussoorie",
+  "Nainital",
+  "Ladakh",
+  "Leh",
+  "Srinagar",
+  "Amritsar",
+  "Haridwar",
+  "Tirupati",
+  "Shirdi",
+  "Puri",
+  "Dwarka",
+  "Rameswaram",
+  "Kashi",
+  "Ayodhya",
+  "Kedarnath",
+  "Badrinath",
+  "Mumbai",
+  "Delhi",
+  "Bengaluru",
+  "Bangalore",
+  "Hyderabad",
+  "Chennai",
+  "Kolkata",
+  "Pondicherry",
+  "Puducherry",
+  "Andaman",
+  "Bali",
+  "Phuket",
+  "Dubai",
+  "Paris",
+  "London",
+  "Tokyo",
+  "Bangkok",
+  "Singapore",
+  "Maldives",
+  "Switzerland",
+  "Santorini",
+];
+
+const STOP_DESTINATION_WORDS = new Set([
+  "jan",
+  "january",
+  "feb",
+  "february",
+  "mar",
+  "march",
+  "apr",
+  "april",
+  "may",
+  "jun",
+  "june",
+  "jul",
+  "july",
+  "aug",
+  "august",
+  "sep",
+  "sept",
+  "september",
+  "oct",
+  "october",
+  "nov",
+  "november",
+  "dec",
+  "december",
+  "guests",
+  "guest",
+  "people",
+  "nights",
+  "night",
+  "days",
+  "day",
+  "today",
+  "tomorrow",
+  "budget",
+  "under",
+  "below",
+  "euphoria",
+  "findora",
+]);
+
+function extractDestinationFromText(text: string): {
+  destinationText?: string;
+  countryCodes: string[];
+} {
+  const countryCodes: string[] = [];
+  const lower = text.toLowerCase();
+
+  for (const country of countries) {
+    const name = country.name.common.toLowerCase();
+    if (
+      name.length >= 4 &&
+      new RegExp(
+        `\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`,
+        "i"
+      ).test(lower)
+    ) {
+      countryCodes.push(country.cca2);
+    }
+  }
+
+  let destinationText: string | undefined;
+
+  // Check known destination names first (case-insensitive)
+  for (const place of KNOWN_DESTINATIONS) {
+    if (new RegExp(`\\b${place}\\b`, "i").test(text)) {
+      destinationText = place;
+      break;
+    }
+  }
+
+  // Fallback to prepositions like "in <place>", "to <place>" (case-insensitive)
+  if (!destinationText) {
+    const destMatch = text.match(
+      /\b(?:in|to|visit|visiting|near|around|at)\s+([a-zA-Z]{3,}(?:\s+[a-zA-Z]{3,})?)/i
+    );
+    if (destMatch) {
+      const candidate = destMatch[1]
+        .replace(/\b(from|for|under|below|with|on|between|this|next)\b.*$/i, "")
+        .replace(/[,()%_*\\]/g, "")
+        .trim();
+      if (
+        candidate.length >= 3 &&
+        !STOP_DESTINATION_WORDS.has(candidate.toLowerCase())
+      ) {
+        destinationText = candidate;
+      }
+    }
+  }
+
+  return {
+    destinationText,
+    countryCodes: Array.from(new Set(countryCodes)),
+  };
+}
+
 export function extractTravelPreferences(
   messages: ChatMessage[]
 ): ExtractedPreferences {
-  const userText = messages
-    .filter((m) => m.role === "user")
-    .map((m) => m.content)
-    .join(" \n ");
+  const userMessages = messages.filter((m) => m.role === "user");
+  const userText = userMessages.map((m) => m.content).join(" \n ");
   const latestText = messages[messages.length - 1]?.content || "";
 
   const wantsStaySuggestions =
-    /\b(stay|stays|accommodation|hotel|villa|apartment|house|cabin|bungalow|studio|guesthouse|book|booking|property|properties|listing|listings|place|places|room|rooms|available|availability|recommend|suggest|find)\b/i.test(
+    /\b(stay|stays|accommodation|hotel|villa|apartment|house|cabin|bungalow|studio|guesthouse|book|booking|property|properties|listing|listings|place|places|room|rooms|available|availability|recommend|suggest|find|check|dates?|check-?in|check-?out)\b/i.test(
       latestText
     ) ||
-    /\b(stay|accommodation|villa|apartment|house|property|properties)\b/i.test(
+    /\b(stay|accommodation|villa|apartment|house|property|properties|available|availability)\b/i.test(
       userText
     );
 
-  // Guest count extraction (handles couples + children, or explicit guest counts)
+  // Guest count extraction: scan from latest message backward so updated counts win
   let guestCount: number | undefined;
-  const couplesMatch = userText.match(/(\d+)\s+couples?/i);
-  const childrenMatch = userText.match(/(\d+)\s+(?:children|kids?|child)/i);
-  if (couplesMatch || childrenMatch) {
-    const couples = couplesMatch ? parseInt(couplesMatch[1], 10) : 0;
-    const children = childrenMatch ? parseInt(childrenMatch[1], 10) : 0;
-    const total = couples * 2 + children;
-    if (total > 0) guestCount = total;
-  } else {
-    const guestMatch = userText.match(
-      /(?:for\s+)?(\d+)\s+(?:guests?|people|persons?|adults?|travelers?)/i
+  for (let i = userMessages.length - 1; i >= 0; i--) {
+    const msgText = userMessages[i].content;
+    const couplesMatch = msgText.match(/(\d+)\s+couples?/i);
+    const childrenMatch = msgText.match(/(\d+)\s+(?:children|kids?|child)/i);
+    if (couplesMatch || childrenMatch) {
+      const couples = couplesMatch ? parseInt(couplesMatch[1], 10) : 0;
+      const children = childrenMatch ? parseInt(childrenMatch[1], 10) : 0;
+      const total = couples * 2 + children;
+      if (total > 0) {
+        guestCount = total;
+        break;
+      }
+    }
+    const guestMatch = msgText.match(
+      /(?:for\s+)?(\d+)\s+(?:guests?|people|persons?|adults?|travelers?|members?)/i
     );
     if (guestMatch) {
       guestCount = parseInt(guestMatch[1], 10);
-    } else if (/\ba\s+couple\b|\bjust\s+(?:us\s+)?two\b/i.test(userText)) {
+      break;
+    }
+    if (/\ba\s+couple\b|\bjust\s+(?:us\s+)?two\b/i.test(msgText)) {
       guestCount = 2;
+      break;
     }
   }
 
-  // Max budget extraction
+  // Max budget extraction (supports ₹, Rs, INR, $, and commas)
   let maxBudget: number | undefined;
-  const budgetMatch = userText.match(
-    /(?:under|below|max|maximum|budget(?:\s+is)?(?:\s+around)?|up\s+to|around)\s*\$?\s*(\d{2,5})/i
-  );
-  if (budgetMatch) {
-    maxBudget = parseInt(budgetMatch[1], 10);
-  } else {
-    const dollarMatch = userText.match(/\$\s*(\d{2,5})\s*(?:\/\s*night|per\s+night)?/i);
-    if (dollarMatch) {
-      maxBudget = parseInt(dollarMatch[1], 10);
+  for (let i = userMessages.length - 1; i >= 0; i--) {
+    const msgText = userMessages[i].content.replace(/,/g, "");
+    const budgetMatch = msgText.match(
+      /(?:under|below|max|maximum|budget(?:\s+is)?(?:\s+around)?|up\s+to|within|less\s+than)\s*(?:₹|rs\.?|inr|\$)?\s*(\d{3,6})/i
+    );
+    if (budgetMatch) {
+      maxBudget = parseInt(budgetMatch[1], 10);
+      break;
+    }
+    const currencyMatch = msgText.match(
+      /(?:₹|rs\.?|inr|\$)\s*(\d{3,6})\s*(?:\/\s*night|per\s+night)?/i
+    );
+    if (currencyMatch) {
+      maxBudget = parseInt(currencyMatch[1], 10);
+      break;
     }
   }
 
-  // Amenities extraction
+  // Amenities extraction across user conversation
   const amenities: string[] = [];
   for (const { pattern, amenity } of AMENITY_KEYWORDS) {
     if (
@@ -191,34 +541,32 @@ export function extractTravelPreferences(
     }
   }
 
-  // Destination extraction (countries + "in/to <Place>")
-  const countryCodes: string[] = [];
-  const lowerUser = userText.toLowerCase();
-  for (const country of countries) {
-    const name = country.name.common.toLowerCase();
-    if (name.length >= 4 && new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lowerUser)) {
-      countryCodes.push(country.cca2);
+  // Destination extraction: scan from latest message backward
+  let destinationText: string | undefined;
+  let countryCodes: string[] = [];
+  for (let i = userMessages.length - 1; i >= 0; i--) {
+    const found = extractDestinationFromText(userMessages[i].content);
+    if (found.destinationText || found.countryCodes.length > 0) {
+      destinationText = found.destinationText;
+      countryCodes = found.countryCodes;
+      break;
     }
   }
 
-  let destinationText: string | undefined;
-  const destMatch = userText.match(
-    /\b(?:in|to|visit|visiting|near|around)\s+([A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)?)/
-  );
-  if (destMatch) {
-    destinationText = destMatch[1].replace(/[,()%_*\\]/g, "").trim();
-  }
-
-  // ISO Date range extraction (YYYY-MM-DD)
-  const isoDates = userText.match(/\b\d{4}-\d{2}-\d{2}\b/g);
+  // Date range extraction: scan from latest message backward
   let startDate: string | undefined;
   let endDate: string | undefined;
-  if (isoDates && isoDates.length >= 2) {
-    const d1 = new Date(isoDates[0]);
-    const d2 = new Date(isoDates[1]);
-    if (!Number.isNaN(d1.getTime()) && !Number.isNaN(d2.getTime()) && d1 <= d2) {
-      startDate = d1.toISOString();
-      endDate = d2.toISOString();
+  let dateError: string | undefined;
+  for (let i = userMessages.length - 1; i >= 0; i--) {
+    const foundDates = extractDateRangeFromText(userMessages[i].content);
+    if (foundDates.startDate && foundDates.endDate) {
+      startDate = foundDates.startDate;
+      endDate = foundDates.endDate;
+      break;
+    }
+    if (foundDates.dateError && i === userMessages.length - 1) {
+      dateError = foundDates.dateError;
+      break;
     }
   }
 
@@ -227,109 +575,405 @@ export function extractTravelPreferences(
     guestCount,
     maxBudget,
     destinationText,
-    countryCodes: Array.from(new Set(countryCodes)),
+    countryCodes,
     amenities,
     startDate,
     endDate,
+    dateError,
   };
 }
 
-async function findMatchingListings(prefs: ExtractedPreferences): Promise<{
+interface AvailabilityResult {
   listings: ChatListingCard[];
   checkedAvailability: boolean;
-}> {
+  matchType: "exact" | "relaxed_filters" | "popular_available" | "none";
+  upcomingBookedByListing: Record<string, Array<{ startDate: string; endDate: string }>>;
+  diagnostic: {
+    databaseReachable: boolean;
+    catalogSource: "supabase" | "demo_catalog";
+    totalMatchingBeforeDates: number;
+    blockedByReservationsCount: number;
+    destinationHasListingsWithoutCapacityOrBudget: boolean;
+    alternativeCities: string[];
+  };
+}
+
+export interface DemoTripReservation {
+  listingId: string;
+  startDate: string;
+  endDate: string;
+  status?: string;
+}
+
+export async function findMatchingListings(
+  prefs: ExtractedPreferences,
+  demoReservations: DemoTripReservation[] = []
+): Promise<AvailabilityResult> {
+  const emptyDiagnostic = {
+    databaseReachable: false,
+    catalogSource: "demo_catalog" as const,
+    totalMatchingBeforeDates: 0,
+    blockedByReservationsCount: 0,
+    destinationHasListingsWithoutCapacityOrBudget: false,
+    alternativeCities: [],
+  };
+
   try {
     const supabase = getSupabase();
-    let query = supabase
+
+    // Check whether Supabase `listings` table has any rows at all
+    const { count: dbListingsCount, error: countError } = await supabase
       .from("listings")
-      .select(
-        'id, title, "imageSrc", city, "locationValue", category, "propertyType", price, "guestCount", "roomCount", "bathroomCount", amenities, rating'
-      )
-      .order("createdAt", { ascending: false })
-      .limit(12);
+      .select("id", { count: "exact", head: true });
 
-    if (prefs.guestCount !== undefined) {
-      query = query.gte("guestCount", prefs.guestCount);
-    }
+    const useSupabaseListings = !countError && (dbListingsCount ?? 0) > 0;
+    const catalogSource = useSupabaseListings ? "supabase" : "demo_catalog";
 
-    if (prefs.maxBudget !== undefined) {
-      query = query.lte("price", prefs.maxBudget);
-    }
+    const queryListings = async (opts: {
+      useDest: boolean;
+      useGuest: boolean;
+      useBudget: boolean;
+      useAmenities: boolean;
+    }): Promise<any[]> => {
+      if (useSupabaseListings) {
+        let query = supabase
+          .from("listings")
+          .select(
+            'id, title, "imageSrc", city, "locationValue", category, "propertyType", price, "guestCount", "roomCount", "bathroomCount", amenities, rating'
+          )
+          .order("rating", { ascending: false, nullsFirst: false })
+          .order("createdAt", { ascending: false })
+          .limit(24);
 
-    if (prefs.amenities.length > 0) {
-      query = query.contains("amenities", prefs.amenities);
-    }
+        if (opts.useGuest && prefs.guestCount !== undefined) {
+          query = query.gte("guestCount", prefs.guestCount);
+        }
+        if (opts.useBudget && prefs.maxBudget !== undefined) {
+          query = query.lte("price", prefs.maxBudget);
+        }
+        if (opts.useAmenities && prefs.amenities.length > 0) {
+          query = query.contains("amenities", prefs.amenities);
+        }
+        if (opts.useDest) {
+          if (prefs.countryCodes.length > 0 && prefs.destinationText) {
+            query = query.or(
+              `city.ilike.%${prefs.destinationText}%,title.ilike.%${prefs.destinationText}%,locationValue.in.(${prefs.countryCodes.join(
+                ","
+              )})`
+            );
+          } else if (prefs.countryCodes.length > 0) {
+            query = query.in("locationValue", prefs.countryCodes);
+          } else if (prefs.destinationText) {
+            query = query.or(
+              `city.ilike.%${prefs.destinationText}%,title.ilike.%${prefs.destinationText}%`
+            );
+          }
+        }
 
-    if (prefs.countryCodes.length > 0 && prefs.destinationText) {
-      query = query.or(
-        `city.ilike.%${prefs.destinationText}%,locationValue.in.(${prefs.countryCodes.join(
-          ","
-        )})`
-      );
-    } else if (prefs.countryCodes.length > 0) {
-      query = query.in("locationValue", prefs.countryCodes);
-    } else if (prefs.destinationText) {
-      query = query.ilike("city", `%${prefs.destinationText}%`);
-    }
+        const { data, error } = await query;
+        if (error) return [];
+        return (data || []) as any[];
+      }
 
-    const { data, error } = await query;
-    if (error || !data || data.length === 0) {
-      return { listings: [], checkedAvailability: Boolean(prefs.startDate && prefs.endDate) };
-    }
+      const destLower = (prefs.destinationText || "").toLowerCase();
+      return DEMO_LISTINGS.filter((item) => {
+        if (
+          opts.useGuest &&
+          prefs.guestCount !== undefined &&
+          item.guestCount < prefs.guestCount
+        ) {
+          return false;
+        }
+        if (
+          opts.useBudget &&
+          prefs.maxBudget !== undefined &&
+          item.price > prefs.maxBudget
+        ) {
+          return false;
+        }
+        if (opts.useAmenities && prefs.amenities.length > 0) {
+          const itemAmenities = Array.isArray(item.amenities)
+            ? item.amenities
+            : [];
+          if (!prefs.amenities.every((a) => itemAmenities.includes(a))) {
+            return false;
+          }
+        }
+        if (opts.useDest) {
+          if (prefs.countryCodes.length > 0 && destLower) {
+            const matchesCity =
+              (item.city || "").toLowerCase().includes(destLower) ||
+              item.title.toLowerCase().includes(destLower);
+            const matchesCountry = prefs.countryCodes.includes(
+              item.locationValue
+            );
+            if (!matchesCity && !matchesCountry) return false;
+          } else if (prefs.countryCodes.length > 0) {
+            if (!prefs.countryCodes.includes(item.locationValue)) return false;
+          } else if (destLower) {
+            const matchesCity =
+              (item.city || "").toLowerCase().includes(destLower) ||
+              item.title.toLowerCase().includes(destLower) ||
+              (item.description || "").toLowerCase().includes(destLower);
+            if (!matchesCity) return false;
+          }
+        }
+        return true;
+      }).sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+    };
 
-    let candidateRows = data as any[];
-    let checkedAvailability = false;
-
-    if (prefs.startDate && prefs.endDate) {
-      checkedAvailability = true;
-      const candidateIds = candidateRows.map((r) => r.id);
+    const filterByDates = async (rows: any[]) => {
+      if (!prefs.startDate || !prefs.endDate || rows.length === 0) {
+        return { rows, blockedCount: 0 };
+      }
+      const ids = rows.map((r) => r.id);
       const { data: conflicts } = await supabase
         .from("reservations")
         .select('"listingId", status')
-        .in("listingId", candidateIds)
-        .lte("startDate", prefs.endDate)
-        .gte("endDate", prefs.startDate);
+        .in("listingId", ids)
+        .lt("startDate", prefs.endDate)
+        .gt("endDate", prefs.startDate);
 
       const blockedIds = new Set(
         (conflicts || [])
           .filter((c: any) => c.status !== "Cancelled")
           .map((c: any) => c.listingId)
       );
-      candidateRows = candidateRows.filter((r) => !blockedIds.has(r.id));
+
+      const reqStartMs = new Date(prefs.startDate).getTime();
+      const reqEndMs = new Date(prefs.endDate).getTime();
+      for (const dr of demoReservations) {
+        if (!dr || dr.status === "Cancelled") continue;
+        const rStart = new Date(dr.startDate).getTime();
+        const rEnd = new Date(dr.endDate).getTime();
+        if (rStart < reqEndMs && rEnd > reqStartMs) {
+          blockedIds.add(dr.listingId);
+        }
+      }
+
+      const available = rows.filter((r) => !blockedIds.has(r.id));
+      return { rows: available, blockedCount: rows.length - available.length };
+    };
+
+    let candidateRows = await queryListings({
+      useDest: true,
+      useGuest: true,
+      useBudget: true,
+      useAmenities: true,
+    });
+    const totalMatchingBeforeDates = candidateRows.length;
+    const checkedAvailability = Boolean(prefs.startDate && prefs.endDate);
+    let blockedByReservationsCount = 0;
+    let matchType: AvailabilityResult["matchType"] = "exact";
+
+    if (checkedAvailability) {
+      const filtered = await filterByDates(candidateRows);
+      candidateRows = filtered.rows;
+      blockedByReservationsCount = filtered.blockedCount;
     }
 
-    const listings: ChatListingCard[] = candidateRows.slice(0, 4).map((row) => ({
-      id: row.id,
-      title: row.title,
-      imageSrc: row.imageSrc,
-      city: row.city ?? null,
-      country: getCountryLabel(row.locationValue),
-      category: row.category,
-      propertyType: row.propertyType ?? null,
-      price: row.price,
-      guestCount: row.guestCount,
-      roomCount: row.roomCount,
-      bathroomCount: row.bathroomCount,
-      amenities: Array.isArray(row.amenities) ? row.amenities : [],
-      rating:
-        row.rating !== null && row.rating !== undefined
-          ? Number(row.rating)
-          : null,
-    }));
+    // If no exact match (and not solely because all exact matches were booked),
+    // relax budget/amenities or fall back to popular available Euphoria stays.
+    if (candidateRows.length === 0 && blockedByReservationsCount === 0) {
+      const relaxed = await queryListings({
+        useDest: true,
+        useGuest: true,
+        useBudget: false,
+        useAmenities: false,
+      });
+      const relaxedFiltered = checkedAvailability
+        ? (await filterByDates(relaxed)).rows
+        : relaxed;
 
-    return { listings, checkedAvailability };
+      if (relaxedFiltered.length > 0) {
+        candidateRows = relaxedFiltered;
+        matchType = "relaxed_filters";
+      } else {
+        const popular = await queryListings({
+          useDest: false,
+          useGuest: true,
+          useBudget: false,
+          useAmenities: false,
+        });
+        const popularFiltered = checkedAvailability
+          ? (await filterByDates(popular)).rows
+          : popular;
+
+        if (popularFiltered.length > 0) {
+          candidateRows = popularFiltered;
+          matchType = "popular_available";
+        } else {
+          matchType = "none";
+        }
+      }
+    } else if (candidateRows.length === 0) {
+      matchType = "none";
+    }
+
+    let destinationHasListingsWithoutCapacityOrBudget = false;
+    let alternativeCities: string[] = [];
+
+    if (matchType !== "exact") {
+      if (useSupabaseListings) {
+        if (prefs.destinationText || prefs.countryCodes.length > 0) {
+          let destCheck = supabase.from("listings").select("id").limit(1);
+          if (prefs.destinationText) {
+            destCheck = destCheck.or(
+              `city.ilike.%${prefs.destinationText}%,title.ilike.%${prefs.destinationText}%`
+            );
+          } else {
+            destCheck = destCheck.in("locationValue", prefs.countryCodes);
+          }
+          const { data: destRows } = await destCheck;
+          destinationHasListingsWithoutCapacityOrBudget = Boolean(
+            destRows && destRows.length > 0
+          );
+        }
+
+        const { data: sampleCities } = await supabase
+          .from("listings")
+          .select("city")
+          .not("city", "is", null)
+          .limit(15);
+
+        alternativeCities = Array.from(
+          new Set(
+            (sampleCities || [])
+              .map((r: any) => r.city)
+              .filter(
+                (c: any) =>
+                  typeof c === "string" &&
+                  c.trim().length > 0 &&
+                  c.toLowerCase() !== (prefs.destinationText || "").toLowerCase()
+              )
+          )
+        ).slice(0, 5);
+      } else {
+        const destLower = (prefs.destinationText || "").toLowerCase();
+        destinationHasListingsWithoutCapacityOrBudget = DEMO_LISTINGS.some(
+          (item) =>
+            (destLower &&
+              ((item.city || "").toLowerCase().includes(destLower) ||
+                item.title.toLowerCase().includes(destLower))) ||
+            (prefs.countryCodes.length > 0 &&
+              prefs.countryCodes.includes(item.locationValue))
+        );
+        alternativeCities = Array.from(
+          new Set(
+            DEMO_LISTINGS.map((r) => r.city).filter(
+              (c): c is string =>
+                typeof c === "string" &&
+                c.trim().length > 0 &&
+                c.toLowerCase() !== destLower
+            )
+          )
+        ).slice(0, 5);
+      }
+    }
+
+    const topRows = candidateRows.slice(0, 4);
+    const topIds = topRows.map((r) => r.id);
+    const upcomingBookedByListing: Record<
+      string,
+      Array<{ startDate: string; endDate: string }>
+    > = {};
+
+    if (topIds.length > 0 && !checkedAvailability) {
+      const todayIso = new Date().toISOString();
+      const { data: upcoming } = await supabase
+        .from("reservations")
+        .select('"listingId", "startDate", "endDate", status')
+        .in("listingId", topIds)
+        .gte("endDate", todayIso);
+
+      for (const row of upcoming || []) {
+        if ((row as any).status === "Cancelled") continue;
+        const lid = (row as any).listingId;
+        if (!upcomingBookedByListing[lid]) upcomingBookedByListing[lid] = [];
+        upcomingBookedByListing[lid].push({
+          startDate: new Date((row as any).startDate).toISOString().slice(0, 10),
+          endDate: new Date((row as any).endDate).toISOString().slice(0, 10),
+        });
+      }
+
+      for (const dr of demoReservations) {
+        if (!dr || dr.status === "Cancelled" || !topIds.includes(dr.listingId)) {
+          continue;
+        }
+        if (dr.endDate >= todayIso) {
+          if (!upcomingBookedByListing[dr.listingId]) {
+            upcomingBookedByListing[dr.listingId] = [];
+          }
+          upcomingBookedByListing[dr.listingId].push({
+            startDate: new Date(dr.startDate).toISOString().slice(0, 10),
+            endDate: new Date(dr.endDate).toISOString().slice(0, 10),
+          });
+        }
+      }
+    }
+
+    const listings: ChatListingCard[] = topRows.map((row) => {
+      const hasBookings =
+        (upcomingBookedByListing[row.id]?.length ?? 0) > 0;
+      return {
+        id: row.id,
+        title: row.title,
+        imageSrc: row.imageSrc,
+        city: row.city ?? null,
+        country: getCountryLabel(row.locationValue),
+        category: row.category,
+        propertyType: row.propertyType ?? null,
+        price: row.price,
+        guestCount: row.guestCount,
+        roomCount: row.roomCount,
+        bathroomCount: row.bathroomCount,
+        amenities: Array.isArray(row.amenities) ? row.amenities : [],
+        rating:
+          row.rating !== null && row.rating !== undefined
+            ? Number(row.rating)
+            : null,
+        availabilityStatus: checkedAvailability
+          ? "available"
+          : hasBookings
+          ? "dates_needed"
+          : "available",
+      };
+    });
+
+    return {
+      listings,
+      checkedAvailability,
+      matchType,
+      upcomingBookedByListing,
+      diagnostic: {
+        databaseReachable: true,
+        catalogSource,
+        totalMatchingBeforeDates,
+        blockedByReservationsCount,
+        destinationHasListingsWithoutCapacityOrBudget,
+        alternativeCities,
+      },
+    };
   } catch {
-    return { listings: [], checkedAvailability: false };
+    return {
+      listings: [],
+      checkedAvailability: false,
+      matchType: "none",
+      upcomingBookedByListing: {},
+      diagnostic: emptyDiagnostic,
+    };
   }
 }
 
 export async function generateTravelChatReply(
   messages: ChatMessage[],
-  assistantName: AssistantName
+  assistantName: AssistantName,
+  demoReservations: DemoTripReservation[] = []
 ): Promise<{
   reply: string;
   source: "gemini";
   listings: ChatListingCard[];
+  searchContext: ChatSearchContext;
 }> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
@@ -341,32 +985,56 @@ export async function generateTravelChatReply(
 
   const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const prefs = extractTravelPreferences(messages);
-  const { listings: matchedListings, checkedAvailability } =
-    await findMatchingListings(prefs);
+  const {
+    listings: matchedListings,
+    checkedAvailability,
+    matchType,
+    upcomingBookedByListing,
+    diagnostic,
+  } = await findMatchingListings(prefs, demoReservations);
+
+  const missingInfo: string[] = [];
+  if (!prefs.destinationText && prefs.countryCodes.length === 0) {
+    missingInfo.push("destination");
+  }
+  if (!prefs.startDate || !prefs.endDate) {
+    missingInfo.push("dates");
+  }
 
   const systemInstruction = [
-    `You are ${assistantName}, a warm, knowledgeable AI travel assistant at Euphoria.`,
-    "Be natural, conversational, and concise.",
+    `You are ${assistantName}, Euphoria's AI travel assistant with LIVE access to Euphoria's Supabase property and reservation database.`,
+    "Be natural, conversational, warm, and concise.",
     "CONVERSATION RULES:",
     "- Use the full conversation history so follow-up answers build on what was already discussed.",
-    "- Do NOT repeat advice or details you already stated in earlier turns.",
-    "- Do NOT repeatedly mention Findora unless the user asks how to filter/search or no database matches exist.",
-    "- Ask 1–2 natural follow-up questions when key details (destination, dates, budget, or group layout) are missing.",
+    "- NEVER say you cannot check live availability or cannot access the calendar. You ARE connected to the live Supabase availability results provided below.",
+    "- If `dateError` is present, politely explain the date issue and ask the user for valid check-in and check-out dates.",
+    "- If the user asks about stays/availability and `missingInfo` includes `destination` or `dates`, naturally ask for the missing information (e.g., destination city or check-in/check-out dates) instead of guessing.",
     "- When planning for groups (couples, children, families), tailor bedroom/layout advice specifically to their group.",
     "DATABASE & AVAILABILITY RULES (STRICT):",
-    "- Only recommend or mention specific Euphoria properties if they appear in `matchedListings` below.",
+    "- All prices are in Indian Rupees (₹ INR) per night.",
+    "- ONLY recommend or mention specific Euphoria properties that appear in `matchedListings` below.",
     "- NEVER invent property names, prices, ratings, amenities, or availability.",
-    "- If `checkedAvailability` is false, do NOT claim specific dates are available—invite the user to share dates (YYYY-MM-DD) or check the listing page.",
-    "- If `matchedListings` is empty and the user asked for specific stays, honestly explain that no matching Euphoria properties were found for those criteria.",
+    "- When `matchedListings` is non-empty, ALWAYS recommend those exact properties with their real titles, locations, ₹ prices, and date availability (`checkedAvailability` or `upcomingBookedByListing` — if a listing has no entries in `upcomingBookedByListing`, state that it is open across upcoming dates!).",
+    "- If `matchType` is `relaxed_filters` or `popular_available`, briefly mention you broadened the search to show the closest available Euphoria properties in `matchedListings`.",
+    "- NEVER say there are no properties in the system when `matchedListings` is non-empty.",
+    "- When `matchedListings` is empty (`matchType` is `none`), clearly explain why based on `diagnostic`: if `blockedByReservationsCount > 0`, explain that matching stays exist but are already reserved for those dates and suggest trying alternative dates or `alternativeCities`; otherwise suggest `alternativeCities`.",
     "",
     `extractedPreferences: ${JSON.stringify({
       guestCount: prefs.guestCount ?? null,
       maxBudget: prefs.maxBudget ?? null,
-      destination: prefs.destinationText ?? (prefs.countryCodes.length ? prefs.countryCodes : null),
+      destination:
+        prefs.destinationText ??
+        (prefs.countryCodes.length ? prefs.countryCodes : null),
       amenities: prefs.amenities,
-      datesProvided: Boolean(prefs.startDate && prefs.endDate),
+      startDate: prefs.startDate ? prefs.startDate.slice(0, 10) : null,
+      endDate: prefs.endDate ? prefs.endDate.slice(0, 10) : null,
+      dateError: prefs.dateError ?? null,
     })}`,
+    `missingInfo: ${JSON.stringify(missingInfo)}`,
     `checkedAvailability: ${checkedAvailability}`,
+    `matchType: ${matchType}`,
+    `upcomingBookedByListing: ${JSON.stringify(upcomingBookedByListing)}`,
+    `diagnostic: ${JSON.stringify(diagnostic)}`,
     `matchedListings: ${JSON.stringify(matchedListings)}`,
   ].join("\n");
 
@@ -384,7 +1052,7 @@ export async function generateTravelChatReply(
         systemInstruction: { parts: [{ text: systemInstruction }] },
         contents,
         generationConfig: {
-          temperature: 0.7,
+          temperature: 0.6,
           maxOutputTokens: 2048,
         },
       },
@@ -398,9 +1066,9 @@ export async function generateTravelChatReply(
     const parts = payload?.candidates?.[0]?.content?.parts;
     const text = Array.isArray(parts)
       ? parts
-          .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
-          .join("")
-          .trim()
+        .map((p: any) => (typeof p?.text === "string" ? p.text : ""))
+        .join("")
+        .trim()
       : "";
 
     if (!text) {
@@ -413,7 +1081,13 @@ export async function generateTravelChatReply(
     return {
       reply: text,
       source: "gemini",
-      listings: prefs.wantsStaySuggestions ? matchedListings : [],
+      listings:
+        prefs.wantsStaySuggestions && !prefs.dateError ? matchedListings : [],
+      searchContext: {
+        startDate: prefs.startDate,
+        endDate: prefs.endDate,
+        guestCount: prefs.guestCount,
+      },
     };
   } catch (err: any) {
     if (err instanceof TravelChatError) {

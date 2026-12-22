@@ -64,16 +64,21 @@ export default async function getListings(params: IListingsParams) {
     if (startDate && endDate) {
       const { data: overlapping, error: overlapError } = await supabase
         .from("reservations")
-        .select("listingId")
-        .lte("startDate", endDate)
-        .gte("endDate", startDate);
+        .select("listingId, status")
+        .lt("startDate", endDate)
+        .gt("endDate", startDate);
 
       if (overlapError) {
         throw new Error(overlapError.message);
       }
 
       const excludedIds = Array.from(
-        new Set((overlapping || []).map((r) => r.listingId).filter(Boolean))
+        new Set(
+          (overlapping || [])
+            .filter((r: any) => r.status !== "Cancelled")
+            .map((r) => r.listingId)
+            .filter(Boolean)
+        )
       );
 
       if (excludedIds.length > 0) {

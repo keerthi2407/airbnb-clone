@@ -157,4 +157,5 @@ export interface ChatListingCard {
   bathroomCount: number;
   amenities: string[];
   rating: number | null;
+  availabilityStatus?: "available" | "dates_needed";
 }

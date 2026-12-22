@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import {
+  DemoTripReservation,
   TravelChatError,
   generateTravelChatReply,
   validateChatInput,
@@ -25,9 +27,21 @@ export async function POST(request: Request) {
   }
 
   try {
+    let demoReservations: DemoTripReservation[] = [];
+    try {
+      const raw = cookies().get("euphoria_demo_trips")?.value;
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) demoReservations = parsed;
+      }
+    } catch {
+      demoReservations = [];
+    }
+
     const result = await generateTravelChatReply(
       validation.messages,
-      validation.assistantName
+      validation.assistantName,
+      demoReservations
     );
     return NextResponse.json(result);
   } catch (error: any) {

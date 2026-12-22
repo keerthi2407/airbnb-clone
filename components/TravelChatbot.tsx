@@ -12,11 +12,18 @@ import { BsChatDotsFill, BsStars } from "react-icons/bs";
 import { FiRefreshCw, FiRotateCcw, FiSend } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
 
+interface SearchContext {
+  startDate?: string;
+  endDate?: string;
+  guestCount?: number;
+}
+
 interface UIMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   listings?: ChatListingCard[];
+  searchContext?: SearchContext;
 }
 
 const QUICK_PROMPTS = [
@@ -111,6 +118,7 @@ function TravelChatbot() {
         reply: string;
         source: "gemini";
         listings?: ChatListingCard[];
+        searchContext?: SearchContext;
       }>("/api/chat", {
         assistantName: activeName,
         messages: payloadMessages,
@@ -121,6 +129,7 @@ function TravelChatbot() {
         role: "assistant",
         content: response.data.reply,
         listings: response.data.listings || [],
+        searchContext: response.data.searchContext,
       };
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (err: any) {
@@ -241,19 +250,36 @@ function TravelChatbot() {
                   </div>
 
                   {!isUser && msg.listings && msg.listings.length > 0 && (
-                    <div className="flex flex-col gap-2 pl-1">
+                    <div className="flex flex-col gap-2.5 pl-1">
                       {msg.listings.map((item) => {
                         const loc = item.city
                           ? `${item.city}, ${item.country}`
                           : item.country;
+                        const query = new URLSearchParams();
+                        if (msg.searchContext?.startDate) {
+                          query.set("startDate", msg.searchContext.startDate);
+                        }
+                        if (msg.searchContext?.endDate) {
+                          query.set("endDate", msg.searchContext.endDate);
+                        }
+                        if (msg.searchContext?.guestCount) {
+                          query.set(
+                            "guestCount",
+                            String(msg.searchContext.guestCount)
+                          );
+                        }
+                        const qsStr = query.toString();
+                        const href = `/listings/${item.id}${
+                          qsStr ? `?${qsStr}` : ""
+                        }`;
+                        const isAvailable =
+                          item.availabilityStatus === "available";
                         return (
-                          <Link
+                          <div
                             key={item.id}
-                            href={`/listings/${item.id}`}
-                            onClick={() => setIsOpen(false)}
-                            className="flex gap-3 rounded-xl border border-neutral-200 bg-white p-2 shadow-sm hover:border-rose-300 hover:shadow transition"
+                            className="flex gap-3 rounded-xl border border-neutral-200 bg-white p-2.5 shadow-sm hover:border-rose-300 hover:shadow transition"
                           >
-                            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
+                            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
                               <Image
                                 src={item.imageSrc}
                                 alt={item.title}
@@ -261,7 +287,7 @@ function TravelChatbot() {
                                 className="object-cover"
                               />
                             </div>
-                            <div className="flex flex-1 flex-col justify-between min-w-0">
+                            <div className="flex flex-1 flex-col justify-between min-w-0 gap-1">
                               <div>
                                 <div className="flex items-center justify-between gap-1">
                                   <p className="truncate text-xs font-semibold text-neutral-900">
@@ -278,21 +304,39 @@ function TravelChatbot() {
                                   )}
                                 </div>
                                 <p className="truncate text-[11px] text-neutral-500">
-                                  {loc} · Up to {item.guestCount} guests
+                                  {loc} · {item.guestCount} guests
                                 </p>
                               </div>
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-bold text-neutral-900">
-                                  ₹{item.price.toLocaleString(numLocale)}
-                                </span>
-                                {item.amenities.length > 0 && (
-                                  <span className="truncate text-[10px] text-neutral-500">
-                                    {item.amenities.slice(0, 2).join(" · ")}
+                              <div className="flex items-center justify-between gap-2 pt-0.5">
+                                <div className="flex flex-col">
+                                  <span className="text-xs font-bold text-neutral-900">
+                                    ₹{item.price.toLocaleString(numLocale)}
+                                    <span className="font-normal text-neutral-500">
+                                      /night
+                                    </span>
                                   </span>
-                                )}
+                                  <span
+                                    className={`text-[10px] font-semibold ${
+                                      isAvailable
+                                        ? "text-emerald-700"
+                                        : "text-amber-700"
+                                    }`}
+                                  >
+                                    {isAvailable
+                                      ? "● Available for dates"
+                                      : "○ Check calendar"}
+                                  </span>
+                                </div>
+                                <Link
+                                  href={href}
+                                  onClick={() => setIsOpen(false)}
+                                  className="shrink-0 rounded-lg bg-neutral-900 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-neutral-800 transition"
+                                >
+                                  View Property
+                                </Link>
                               </div>
                             </div>
-                          </Link>
+                          </div>
                         );
                       })}
                     </div>

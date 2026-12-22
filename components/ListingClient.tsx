@@ -5,7 +5,7 @@ import useLoginModel from "@/hook/useLoginModal";
 import { SafeReservation, SafeReview, SafeUser, safeListing } from "@/types";
 import axios from "axios";
 import { differenceInCalendarDays, eachDayOfInterval } from "date-fns";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Range } from "react-date-range";
 import { toast } from "react-toastify";
@@ -41,7 +41,15 @@ function ListingClient({
 }: Props) {
   const t = useTranslations("Reservation");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const loginModal = useLoginModel();
+
+  const paramStartDate = searchParams?.get("startDate");
+  const paramEndDate = searchParams?.get("endDate");
+  const paramGuestCount = searchParams?.get("guestCount");
+  const requestedGuestCount = paramGuestCount
+    ? Number(paramGuestCount)
+    : undefined;
 
   const disableDates = useMemo(() => {
     let dates: Date[] = [];
@@ -61,7 +69,20 @@ function ListingClient({
   const [isLoading, setIsLoading] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [totalPrice, setTotalPrice] = useState(listing.price);
-  const [dateRange, setDateRange] = useState<Range>(initialDateRange);
+  const [dateRange, setDateRange] = useState<Range>(() => {
+    if (paramStartDate && paramEndDate) {
+      const start = new Date(paramStartDate);
+      const end = new Date(paramEndDate);
+      if (
+        !Number.isNaN(start.getTime()) &&
+        !Number.isNaN(end.getTime()) &&
+        end >= start
+      ) {
+        return { startDate: start, endDate: end, key: "selection" };
+      }
+    }
+    return initialDateRange;
+  });
 
   const onReserveClick = useCallback(() => {
     if (!currentUser) {
@@ -85,6 +106,10 @@ function ListingClient({
           endDate: dateRange.endDate,
           listingId: listing?.id,
           paymentMethod,
+          guestCount:
+            requestedGuestCount && !Number.isNaN(requestedGuestCount)
+              ? requestedGuestCount
+              : undefined,
         })
         .then(() => {
           toast.success(t("bookingConfirmed"));

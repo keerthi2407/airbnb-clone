@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
   const body = parsed.data;
-  const { listingId, startDate, endDate, paymentMethod } = body;
+  const { listingId, startDate, endDate, paymentMethod, guestCount } = body;
 
   if (!listingId || !startDate || !endDate) {
     return NextResponse.json(
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 
   const { data: listing, error: listingError } = await supabase
     .from("listings")
-    .select("id, price")
+    .select('id, price, "guestCount"')
     .eq("id", listingId)
     .maybeSingle();
 
@@ -89,19 +89,38 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Listing not found" }, { status: 404 });
   }
 
+  if (
+    typeof guestCount === "number" &&
+    guestCount > 0 &&
+    typeof listing.guestCount === "number" &&
+    guestCount > listing.guestCount
+  ) {
+    return NextResponse.json(
+      {
+        error: `This property accommodates up to ${listing.guestCount} guests.`,
+      },
+      { status: 400 }
+    );
+  }
+
+  // Half-open interval [start, end) allows same-day checkout and next-guest check-in,
+  // while ignoring cancelled reservations.
   const { data: overlapping, error: overlapError } = await supabase
     .from("reservations")
-    .select("id")
+    .select("id, status")
     .eq("listingId", listingId)
-    .lte("startDate", end.toISOString())
-    .gte("endDate", start.toISOString())
-    .limit(1);
+    .lt("startDate", end.toISOString())
+    .gt("endDate", start.toISOString());
 
   if (overlapError) {
     return NextResponse.json({ error: overlapError.message }, { status: 500 });
   }
 
-  if (overlapping && overlapping.length > 0) {
+  const activeConflicts = (overlapping || []).filter(
+    (r: any) => r.status !== "Cancelled"
+  );
+
+  if (activeConflicts.length > 0) {
     return NextResponse.json(
       { error: "Selected dates are already reserved" },
       { status: 409 }
