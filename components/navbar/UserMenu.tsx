@@ -24,6 +24,7 @@ function UserMenu({ currentUser }: Props) {
   const loginModel = useLoginModel();
   const rentModel = useRentModal();
   const [isOpen, setIsOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [sessionUser, setSessionUser] = useState<{
     name?: string | null;
     email?: string | null;
@@ -47,6 +48,50 @@ function UserMenu({ currentUser }: Props) {
 
   const activeUser = currentUser || sessionUser;
 
+  useEffect(() => {
+    const userId = currentUser?.id;
+    if (!userId) {
+      setUnreadCount(0);
+      return;
+    }
+
+    const fetchUnread = async () => {
+      try {
+        const res = await fetch("/api/messages", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data)) return;
+        const lastSeenRaw =
+          typeof window !== "undefined"
+            ? window.localStorage.getItem(`euphoria_messages_seen_${userId}`)
+            : null;
+        const lastSeenMs = lastSeenRaw ? new Date(lastSeenRaw).getTime() : 0;
+        const count = data.filter((m: any) => {
+          if (m.receiverId !== userId) return false;
+          const createdMs = new Date(m.createdAt).getTime();
+          return Number.isFinite(createdMs) && createdMs > lastSeenMs;
+        }).length;
+        setUnreadCount(count);
+      } catch {
+        // Ignore transient polling errors
+      }
+    };
+
+    fetchUnread();
+    const onSeen = () => setUnreadCount(0);
+    window.addEventListener("euphoria-messages-seen", onSeen);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchUnread();
+      }
+    }, 30000);
+
+    return () => {
+      window.removeEventListener("euphoria-messages-seen", onSeen);
+      window.clearInterval(interval);
+    };
+  }, [currentUser?.id]);
+
   const toggleOpen = useCallback(() => {
     setIsOpen((value) => !value);
   }, []);
@@ -66,8 +111,16 @@ function UserMenu({ currentUser }: Props) {
         type="button"
         onClick={toggleOpen}
         aria-label={t("myProfile")}
-        className="flex flex-row items-center gap-2.5 rounded-full border border-silver bg-pearl pl-3 pr-2 py-1.5 shadow-sm hover:bg-powder/40 hover:shadow-md transition cursor-pointer text-neutral-800"
+        className="relative flex flex-row items-center gap-2.5 rounded-full border border-silver bg-pearl pl-3 pr-2 py-1.5 shadow-sm hover:bg-powder/40 hover:shadow-md transition cursor-pointer text-neutral-800"
       >
+        {unreadCount > 0 && (
+          <span
+            aria-label={`${unreadCount} unread messages`}
+            className="absolute -top-1 -right-1 inline-flex min-w-[20px] h-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white shadow ring-2 ring-pearl"
+          >
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
         <AiOutlineMenu size={16} />
         <div className="hidden md:flex items-center gap-2">
           {activeUser ? (
@@ -112,7 +165,11 @@ function UserMenu({ currentUser }: Props) {
                   <MenuItem onClick={() => {}} label={t("myProperties")} />
                 </Link>
                 <Link href="/messages" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label={t("messages")} />
+                  <MenuItem
+                    onClick={() => {}}
+                    label={t("messages")}
+                    badgeCount={unreadCount}
+                  />
                 </Link>
                 <Link href="/profile" onClick={() => setIsOpen(false)}>
                   <MenuItem onClick={() => {}} label={t("myProfile")} />

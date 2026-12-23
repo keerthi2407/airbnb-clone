@@ -32,9 +32,21 @@ function MessagesClient({ currentUser }: Props) {
   useEffect(() => {
     axios
       .get("/api/messages")
-      .then((res) => setMessages(Array.isArray(res.data) ? res.data : []))
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [];
+        setMessages(list);
+        try {
+          window.localStorage.setItem(
+            `euphoria_messages_seen_${currentUser.id}`,
+            new Date().toISOString()
+          );
+          window.dispatchEvent(new Event("euphoria-messages-seen"));
+        } catch {
+          // Ignore storage errors
+        }
+      })
       .catch(() => setMessages([]));
-  }, []);
+  }, [currentUser.id]);
 
   const partners = useMemo(() => {
     const map = new Map<
