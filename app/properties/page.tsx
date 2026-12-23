@@ -5,6 +5,8 @@ import getCurrentUser from "../actions/getCurrentUser";
 import getListings from "../actions/getListings";
 import PropertiesClient from "./PropertiesClient";
 
+export const dynamic = "force-dynamic";
+
 type Props = {};
 
 const PropertiesPage = async (props: Props) => {

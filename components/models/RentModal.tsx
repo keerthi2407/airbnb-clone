@@ -106,10 +106,11 @@ function RentModal({}: Props) {
       .post("/api/listings", data)
       .then(() => {
         toast.success(t("listingCreated"));
-        router.refresh();
         reset();
         setStep(STEPS.CATEGORY);
         rentModel.onClose();
+        router.push("/properties");
+        router.refresh();
       })
       .catch((err: any) => {
         toast.error(err?.response?.data?.error || tAuth("somethingWrong"));
