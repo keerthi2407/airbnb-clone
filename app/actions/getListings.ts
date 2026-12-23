@@ -97,8 +97,8 @@ export default async function getListings(params: IListingsParams) {
       createdAt: new Date(list.createdAt).toISOString(),
     }));
 
-    if (safeListings.length === 0 && !userId) {
-      return filterDemoListings(params);
+    if (!userId) {
+      return [...safeListings, ...filterDemoListings(params)];
     }
 
     return safeListings;
