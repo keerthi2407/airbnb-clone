@@ -14,28 +14,55 @@ export async function DELETE(
   const currentUser = await getCurrentUser();
 
   if (!currentUser) {
-    return NextResponse.error();
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const { listingId } = params;
 
   if (!listingId || typeof listingId !== "string") {
-    throw new Error("Invalid Id");
+    return NextResponse.json({ error: "Invalid listing ID" }, { status: 400 });
   }
 
   const supabase = getSupabase();
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("listings")
+    .select("id, userId")
+    .eq("id", listingId)
+    .maybeSingle();
+
+  if (fetchError) {
+    return NextResponse.json({ error: fetchError.message }, { status: 500 });
+  }
+
+  if (!existing) {
+    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
+  }
+
+  if (existing.userId !== currentUser.id) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  // Clean up dependent records that may reference listingId without ON DELETE CASCADE
+  await supabase.from("reservations").delete().eq("listingId", listingId);
+  await supabase.from("reviews").delete().eq("listingId", listingId);
+  await supabase
+    .from("messages")
+    .update({ listingId: null })
+    .eq("listingId", listingId);
+
   const { data: listing, error } = await supabase
     .from("listings")
     .delete()
     .eq("id", listingId)
     .eq("userId", currentUser.id)
-    .select("*");
+    .select("id");
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json(listing);
+  return NextResponse.json({ deleted: true, id: listingId, listing });
 }
 
 export async function PATCH(
