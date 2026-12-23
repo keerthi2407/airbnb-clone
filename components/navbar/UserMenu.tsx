@@ -84,7 +84,7 @@ function UserMenu({ currentUser }: Props) {
       if (document.visibilityState === "visible") {
         fetchUnread();
       }
-    }, 30000);
+    }, 60000);
 
     return () => {
       window.removeEventListener("euphoria-messages-seen", onSeen);

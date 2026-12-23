@@ -30,7 +30,9 @@ export default async function getListings(params: IListingsParams) {
     const supabase = getSupabase();
     let query = supabase
       .from("listings")
-      .select("*")
+      .select(
+        'id, title, description, "imageSrc", "listingType", "createdAt", category, "propertyType", "roomCount", "bathroomCount", "guestCount", "locationValue", city, amenities, rating, price, "userId"'
+      )
       .order("createdAt", { ascending: false });
 
     if (userId) {

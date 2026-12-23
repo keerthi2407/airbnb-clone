@@ -106,6 +106,11 @@ function HomeClient({ listings, currentUser }: Props) {
 
   const hasActiveFilters = Boolean(minPrice || maxPrice || onlyFavourite);
 
+  const communityListings = useMemo(
+    () => sortedListings.filter((l: any) => !String(l.id).startsWith("demo-")),
+    [sortedListings]
+  );
+
   const recommended = useMemo(
     () =>
       sortedListings
@@ -154,7 +159,8 @@ function HomeClient({ listings, currentUser }: Props) {
   const hasSections =
     sortBy === "newest" &&
     !hasActiveFilters &&
-    (recommended.length > 0 ||
+    (communityListings.length > 0 ||
+      recommended.length > 0 ||
       indiaHolidays.length > 0 ||
       pilgrimageStays.length > 0 ||
       getaways.length > 0 ||
@@ -235,6 +241,11 @@ function HomeClient({ listings, currentUser }: Props) {
 
         {hasSections ? (
           <div className="flex flex-col gap-16">
+            <ListingCarouselSection
+              title={t("recentlyHosted")}
+              items={communityListings}
+              currentUser={currentUser}
+            />
             <ListingCarouselSection
               title={t("recommendedForYou")}
               items={recommended}
