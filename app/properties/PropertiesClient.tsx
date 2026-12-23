@@ -44,7 +44,7 @@ function PropertiesClient({ listings, currentUser }: Props) {
         .catch((error) => {
           if (error?.response?.status === 404) {
             setItems((prev) => prev.filter((l) => l.id !== id));
-            toast.info(t("listingDeleted"));
+            toast.info("Property was already removed.");
             router.refresh();
             return;
           }

@@ -26,45 +26,25 @@ export async function DELETE(
   }
 
   const supabase = getSupabase();
-
-  const { data: existing, error: fetchError } = await supabase
-    .from("listings")
-    .select("id, userId")
-    .eq("id", listingId)
-    .maybeSingle();
-
-  if (fetchError) {
-    return NextResponse.json({ error: fetchError.message }, { status: 500 });
-  }
-
-  if (!existing) {
-    return NextResponse.json({ error: "Listing not found" }, { status: 404 });
-  }
-
-  if (existing.userId !== currentUser.id) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
-  // Clean up dependent records that may reference listingId without ON DELETE CASCADE
-  await supabase.from("reservations").delete().eq("listingId", listingId);
-  await supabase.from("reviews").delete().eq("listingId", listingId);
-  await supabase
-    .from("messages")
-    .update({ listingId: null })
-    .eq("listingId", listingId);
-
-  const { data: listing, error } = await supabase
+  const { data: deleted, error } = await supabase
     .from("listings")
     .delete()
     .eq("id", listingId)
     .eq("userId", currentUser.id)
-    .select("id");
+    .select("*");
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ deleted: true, id: listingId, listing });
+  if (!deleted || deleted.length === 0) {
+    return NextResponse.json(
+      { error: "Property not found or you do not have permission to delete it." },
+      { status: 404 }
+    );
+  }
+
+  return NextResponse.json(deleted[0]);
 }
 
 export async function PATCH(
