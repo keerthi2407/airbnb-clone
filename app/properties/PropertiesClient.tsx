@@ -42,6 +42,12 @@ function PropertiesClient({ listings, currentUser }: Props) {
           router.refresh();
         })
         .catch((error) => {
+          if (error?.response?.status === 404) {
+            setItems((prev) => prev.filter((l) => l.id !== id));
+            toast.info(t("listingDeleted"));
+            router.refresh();
+            return;
+          }
           toast.error(
             error?.response?.data?.error || "Could not delete property"
           );
