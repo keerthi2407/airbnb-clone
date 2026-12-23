@@ -6,6 +6,7 @@ import getListings from "../actions/getListings";
 import PropertiesClient from "./PropertiesClient";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type Props = {};
 

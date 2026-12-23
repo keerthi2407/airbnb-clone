@@ -3,6 +3,8 @@ import getCurrentUser from "@/app/actions/getCurrentUser";
 import { safeParseJson } from "@/lib/parseRequestJson";
 import { getSupabase } from "@/lib/supabase";
 
+export const dynamic = "force-dynamic";
+
 interface IParams {
   listingId?: string;
 }

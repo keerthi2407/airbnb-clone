@@ -5,6 +5,7 @@ import getCurrentUser from "./actions/getCurrentUser";
 import getListings, { IListingsParams } from "./actions/getListings";
 
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 interface HomeProps {
   searchParams: IListingsParams;
