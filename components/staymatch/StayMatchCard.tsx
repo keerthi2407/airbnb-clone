@@ -44,7 +44,7 @@ function StayMatchCard({ data, currentUser, onSelect }: Props) {
         onSelect?.();
         router.push(`/listings/${data.id}`);
       }}
-      className="col-span-1 cursor-pointer group flex flex-col justify-between rounded-2xl border border-silver bg-pearl p-3 shadow-sm hover:shadow-md transition"
+      className="col-span-1 cursor-pointer group flex flex-col justify-between rounded-2xl border border-silver bg-pearl p-3 shadow-sm hover:shadow-euphoria-lg transition-all duration-300"
     >
       <div className="flex flex-col gap-2.5 w-full">
         <div className="aspect-square w-full relative overflow-hidden rounded-xl bg-powder/30">

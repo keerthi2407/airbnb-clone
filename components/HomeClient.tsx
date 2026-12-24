@@ -45,7 +45,7 @@ function ListingCarouselSection({
             type="button"
             onClick={() => scrollBy(-500)}
             aria-label="Scroll left"
-            className="h-8 w-8 rounded-full border border-silver flex items-center justify-center hover:bg-powder/40 hover:shadow-sm transition bg-pearl"
+            className="h-8 w-8 rounded-full border border-silver flex items-center justify-center hover:bg-powder/40 hover:shadow-euphoria transition-all duration-300 bg-pearl"
           >
             <AiOutlineLeft size={14} />
           </button>
@@ -53,7 +53,7 @@ function ListingCarouselSection({
             type="button"
             onClick={() => scrollBy(500)}
             aria-label="Scroll right"
-            className="h-8 w-8 rounded-full border border-silver flex items-center justify-center hover:bg-powder/40 hover:shadow-sm transition bg-pearl"
+            className="h-8 w-8 rounded-full border border-silver flex items-center justify-center hover:bg-powder/40 hover:shadow-euphoria transition-all duration-300 bg-pearl"
           >
             <AiOutlineRight size={14} />
           </button>
@@ -187,7 +187,7 @@ function HomeClient({ listings, currentUser }: Props) {
               placeholder={t("minPrice")}
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
-              className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted focus:bg-powder/25 transition"
+              className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none hover:shadow-euphoria focus:border-slate-muted focus:bg-powder/25 transition-all duration-300"
             />
             <input
               type="number"
@@ -195,12 +195,12 @@ function HomeClient({ listings, currentUser }: Props) {
               placeholder={t("maxPrice")}
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
-              className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none focus:border-slate-muted focus:bg-powder/25 transition"
+              className="w-24 text-xs border border-silver rounded-full px-3 py-1.5 bg-pearl outline-none hover:shadow-euphoria focus:border-slate-muted focus:bg-powder/25 transition-all duration-300"
             />
             <button
               type="button"
               onClick={() => setOnlyFavourite((prev) => !prev)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-full border transition ${
+              className={`text-xs font-medium px-3 py-1.5 rounded-full border hover:shadow-euphoria transition-all duration-300 ${
                 onlyFavourite
                   ? "bg-powder text-neutral-900 border-slate-muted"
                   : "bg-pearl text-neutral-700 border-silver hover:bg-powder/40"

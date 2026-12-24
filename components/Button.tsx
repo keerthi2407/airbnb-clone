@@ -26,7 +26,7 @@ function Button({
     <button
       disabled={disabled}
       onClick={onClick}
-      className={`relative disabled:opacity-70 disabled:cursor-not-allowed rounded-lg hover:opacity-90 transition w-full ${
+      className={`relative disabled:opacity-70 disabled:cursor-not-allowed rounded-lg hover:opacity-95 hover:shadow-euphoria transition-all duration-300 w-full ${
         outline
           ? "bg-pearl border-silver text-neutral-900 hover:bg-powder/40"
           : "bg-gradient-to-r from-[#7B92C9] to-[#A77BCA] border-transparent text-white shadow-sm"

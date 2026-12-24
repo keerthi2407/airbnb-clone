@@ -380,7 +380,7 @@ function TravelChatbot() {
                         return (
                           <div
                             key={item.id}
-                            className="flex gap-3 rounded-xl border border-silver bg-pearl p-2.5 shadow-sm hover:border-[#7B92C9] hover:shadow transition"
+                            className="flex gap-3 rounded-xl border border-silver bg-pearl p-2.5 shadow-sm hover:border-[#7B92C9] hover:shadow-euphoria transition-all duration-300"
                           >
                             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-100">
                               <Image
@@ -548,7 +548,7 @@ function TravelChatbot() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? t("closeChat") : t("openChat")}
-        className="flex items-center gap-2 rounded-full border border-silver bg-gradient-to-r from-powder to-lilac px-4 py-3 text-sm font-semibold text-neutral-900 shadow-md hover:shadow-lg transition cursor-pointer"
+        className="flex items-center gap-2 rounded-full border border-silver bg-gradient-to-r from-powder to-lilac px-4 py-3 text-sm font-semibold text-neutral-900 shadow-md hover:shadow-euphoria-lg transition-all duration-300 cursor-pointer"
       >
         {isOpen ? <IoMdClose size={18} /> : <BsChatDotsFill size={17} />}
         <span className="hidden sm:inline">

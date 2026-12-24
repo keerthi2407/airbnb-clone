@@ -33,7 +33,7 @@ function Navbar({ currentUser }: Props) {
                 type="button"
                 onClick={findoraModal.onOpen}
                 aria-label="Open Findora Stay Finder"
-                className="group relative inline-flex items-center gap-2 rounded-full border border-silver bg-gradient-to-r from-powder/80 via-pearl to-lilac/80 px-4 py-2 text-sm font-semibold text-neutral-900 shadow-sm hover:from-powder hover:to-lilac transition-all duration-300 cursor-pointer shrink-0 whitespace-nowrap"
+                className="group relative inline-flex items-center gap-2 rounded-full border border-silver bg-gradient-to-r from-powder/80 via-pearl to-lilac/80 px-4 py-2 text-sm font-semibold text-neutral-900 shadow-sm hover:from-powder hover:to-lilac hover:shadow-euphoria transition-all duration-300 cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <FindoraLogo size="sm" />
                 <span className="hidden sm:inline tracking-wide text-neutral-900">
@@ -45,7 +45,7 @@ function Navbar({ currentUser }: Props) {
               <Link
                 href="/"
                 aria-label={t("home")}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs sm:text-sm font-medium transition shrink-0 whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs sm:text-sm font-medium transition-all duration-300 shrink-0 whitespace-nowrap hover:shadow-euphoria ${
                   pathname === "/"
                     ? "border-slate-muted bg-powder/70 text-neutral-900 font-semibold"
                     : "border-silver bg-pearl text-neutral-800 hover:bg-powder/40 hover:shadow-sm"

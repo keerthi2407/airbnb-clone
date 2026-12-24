@@ -111,7 +111,7 @@ function UserMenu({ currentUser }: Props) {
         type="button"
         onClick={toggleOpen}
         aria-label={t("myProfile")}
-        className="relative flex flex-row items-center gap-2.5 rounded-full border border-silver bg-pearl pl-3 pr-2 py-1.5 shadow-sm hover:bg-powder/40 hover:shadow-md transition cursor-pointer text-neutral-800"
+        className="relative flex flex-row items-center gap-2.5 rounded-full border border-silver bg-pearl pl-3 pr-2 py-1.5 shadow-sm hover:bg-powder/40 hover:shadow-euphoria transition-all duration-300 cursor-pointer text-neutral-800"
       >
         {unreadCount > 0 && (
           <span

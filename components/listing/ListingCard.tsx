@@ -92,7 +92,7 @@ function ListingCard({
       onClick={() => router.push(`/listings/${data.id}`)}
       className="col-span-1 cursor-pointer group"
     >
-      <div className="flex flex-col gap-1.5 w-full">
+      <div className="flex flex-col gap-1.5 w-full rounded-2xl p-1.5 -m-1.5 transition-all duration-300 group-hover:shadow-euphoria-lg group-hover:bg-pearl/70">
         <div className="aspect-square w-full relative overflow-hidden rounded-2xl bg-powder/30 border border-silver/60">
           <Image
             fill
