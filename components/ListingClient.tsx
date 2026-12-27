@@ -115,8 +115,7 @@ function ListingClient({
           toast.success(t("bookingConfirmed"));
           setIsCheckoutOpen(false);
           setDateRange(initialDateRange);
-          router.push("/trips");
-          router.refresh();
+          window.location.assign("/trips");
         })
         .catch((error: any) => {
           toast.error(

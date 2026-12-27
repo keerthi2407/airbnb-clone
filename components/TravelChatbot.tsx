@@ -258,7 +258,11 @@ function TravelChatbot() {
           content: `Booking confirmed for ${listing.title}! Your reservation is now saved in My Trips.`,
         },
       ]);
-      router.refresh();
+      if (window.location.pathname === "/trips") {
+        window.location.reload();
+      } else {
+        router.refresh();
+      }
     } catch (err: any) {
       if (err?.response?.status === 401) {
         setBookingTarget(null);
