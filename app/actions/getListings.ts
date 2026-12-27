@@ -13,7 +13,7 @@ export interface IListingsParams {
   listingType?: string;
 }
 
-const CACHE_TTL_MS = 30 * 1000;
+const CACHE_TTL_MS = 60 * 1000;
 const globalForCache = globalThis as unknown as {
   __euphoriaListingsCache?: Map<string, { data: any[]; expiresAt: number }>;
 };
@@ -67,7 +67,7 @@ export default async function getListings(params: IListingsParams) {
     let query = supabase
       .from("listings")
       .select(
-        'id, title, description, "imageSrc", "listingType", "createdAt", category, "propertyType", "roomCount", "bathroomCount", "guestCount", "locationValue", city, amenities, rating, price, "userId"'
+        'id, title, "imageSrc", "listingType", "createdAt", category, "roomCount", "bathroomCount", "guestCount", "locationValue", rating, price, "userId"'
       )
       .order("createdAt", { ascending: false });
 

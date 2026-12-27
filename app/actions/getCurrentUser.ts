@@ -1,12 +1,13 @@
 import { getSupabase } from "@/lib/supabase";
 import { authOptions } from "@/pages/api/auth/[...nextauth]";
 import { getServerSession } from "next-auth/next";
+import { cache } from "react";
 
 export async function getSession() {
   return await getServerSession(authOptions);
 }
 
-export default async function getCurrentUser() {
+const getCurrentUser = cache(async () => {
   try {
     const session = await getSession();
 
@@ -17,7 +18,9 @@ export default async function getCurrentUser() {
     const supabase = getSupabase();
     const { data: currentUser, error } = await supabase
       .from("users")
-      .select("*")
+      .select(
+        'id, name, email, "emailVerified", image, "favoriteIds", "createdAt", "updatedAt"'
+      )
       .eq("email", session.user.email as string)
       .maybeSingle();
 
@@ -27,6 +30,7 @@ export default async function getCurrentUser() {
 
     return {
       ...currentUser,
+      hashedPassword: null,
       createdAt: new Date(currentUser.createdAt).toISOString(),
       updatedAt: new Date(currentUser.updatedAt).toISOString(),
       emailVerified: currentUser.emailVerified
@@ -40,4 +44,6 @@ export default async function getCurrentUser() {
     );
     return null;
   }
-}
+});
+
+export default getCurrentUser;

@@ -66,6 +66,8 @@ export default async function RootLayout({
             <img
               src="/euphoria-bg.jpg"
               alt=""
+              loading="lazy"
+              decoding="async"
               className="w-[90vw] max-w-4xl h-auto object-contain opacity-[0.12]"
             />
           </div>
