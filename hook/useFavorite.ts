@@ -1,7 +1,9 @@
+"use client";
+
 import { SafeUser } from "@/types";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import useLoginModel from "./useLoginModal";
 
@@ -14,11 +16,12 @@ function useFavorite({ listingId, currentUser }: Props) {
   const router = useRouter();
   const loginModel = useLoginModel();
 
-  const hasFavorite = useMemo(() => {
-    const list = currentUser?.favoriteIds || [];
+  const serverFav = Boolean(currentUser?.favoriteIds?.includes(listingId));
+  const [hasFavorite, setHasFavorite] = useState(serverFav);
 
-    return list.includes(listingId);
-  }, [currentUser, listingId]);
+  useEffect(() => {
+    setHasFavorite(serverFav);
+  }, [serverFav]);
 
   const toggleFavorite = useCallback(
     async (e: React.MouseEvent<HTMLDivElement>) => {
@@ -28,23 +31,22 @@ function useFavorite({ listingId, currentUser }: Props) {
         return loginModel.onOpen();
       }
 
+      const nextState = !hasFavorite;
+      setHasFavorite(nextState);
+
       try {
-        let request;
-
-        if (hasFavorite) {
-          request = () => axios.delete(`/api/favorites/${listingId}`);
+        if (nextState) {
+          await axios.post(`/api/favorites/${listingId}`);
         } else {
-          request = () => axios.post(`/api/favorites/${listingId}`);
+          await axios.delete(`/api/favorites/${listingId}`);
         }
-
-        await request();
         router.refresh();
-        toast.success("Success");
-      } catch (error: any) {
-        toast.error("Something Went Wrong");
+      } catch {
+        setHasFavorite(!nextState);
+        toast.error("Could not update favorite");
       }
     },
-    [currentUser, hasFavorite, listingId, loginModel]
+    [currentUser, hasFavorite, listingId, loginModel, router]
   );
 
   return {
