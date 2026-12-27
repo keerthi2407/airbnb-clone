@@ -40,9 +40,10 @@ const QUICK_PROMPTS = [
 ];
 
 function pickRandomAssistantName(exclude?: AssistantName): AssistantName {
-  const pool = exclude
+  const filtered = exclude
     ? ASSISTANT_NAMES.filter((n) => n !== exclude)
     : [...ASSISTANT_NAMES];
+  const pool = filtered.length > 0 ? filtered : [...ASSISTANT_NAMES];
   if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
     const buf = new Uint32Array(1);
     window.crypto.getRandomValues(buf);

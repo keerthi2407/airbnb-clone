@@ -147,7 +147,7 @@ export interface StayMatchResult extends Omit<safeListing, "userId"> {
   explanationSource: "ai" | "rule-based";
 }
 
-export const ASSISTANT_NAMES = ["Saishh", "Kushagra", "Mayur"] as const;
+export const ASSISTANT_NAMES = ["Peter Parker"] as const;
 export type AssistantName = (typeof ASSISTANT_NAMES)[number];
 
 export interface ChatListingCard {

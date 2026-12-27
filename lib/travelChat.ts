@@ -50,9 +50,10 @@ const MAX_ASSISTANT_MESSAGE_LENGTH = 4000;
 const GEMINI_TIMEOUT_MS = 30000;
 
 export function pickRandomAssistantName(exclude?: AssistantName): AssistantName {
-  const pool = exclude
+  const filtered = exclude
     ? ASSISTANT_NAMES.filter((n) => n !== exclude)
     : [...ASSISTANT_NAMES];
+  const pool = filtered.length > 0 ? filtered : [...ASSISTANT_NAMES];
   const index = Math.floor(Math.random() * pool.length);
   return pool[index];
 }
