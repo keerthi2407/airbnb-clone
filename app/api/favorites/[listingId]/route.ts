@@ -19,8 +19,9 @@ export async function POST(request: Request, { params }: { params: IParams }) {
     throw new Error("Invalid Id");
   }
 
-  const favoriteIds = [...(currentUser.favoriteIds || [])];
-  favoriteIds.push(listingId);
+  const favoriteIds = Array.from(
+    new Set([...(currentUser.favoriteIds || []), listingId])
+  );
 
   const supabase = getSupabase();
   const { data: user, error } = await supabase
