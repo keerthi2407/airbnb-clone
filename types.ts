@@ -119,8 +119,17 @@ export interface SafeMessage {
   listingId: string | null;
   content: string;
   createdAt: string;
-  sender?: { id: string; name: string | null; image: string | null };
-  receiver?: { id: string; name: string | null; image: string | null };
+  sender?: { id: string; name: string | null; email?: string | null; image: string | null };
+  receiver?: { id: string; name: string | null; email?: string | null; image: string | null };
+  listing?: {
+    id: string;
+    title: string;
+    imageSrc: string;
+    price: number;
+    city?: string | null;
+    locationValue?: string;
+    userId?: string;
+  } | null;
 }
 
 export interface SafeWishlist {

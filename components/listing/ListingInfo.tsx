@@ -18,6 +18,8 @@ const Map = dynamic(() => import("../Map"), {
 });
 
 type Props = {
+  listingId?: string;
+  listingTitle?: string;
   user?: SafeUser;
   description: string;
   guestCount: number;
@@ -34,6 +36,8 @@ type Props = {
 };
 
 function ListingInfo({
+  listingId,
+  listingTitle,
   user,
   description,
   guestCount,
@@ -59,13 +63,14 @@ function ListingInfo({
             </div>
             <button
               type="button"
-              onClick={() =>
-                router.push(
-                  `/messages?hostId=${user?.id}&hostName=${encodeURIComponent(
-                    user?.name || "Host"
-                  )}`
-                )
-              }
+              onClick={() => {
+                const params = new URLSearchParams();
+                if (user?.id) params.set("hostId", user.id);
+                params.set("hostName", user?.name || "Host");
+                if (listingId) params.set("listingId", listingId);
+                if (listingTitle) params.set("listingTitle", listingTitle);
+                router.push(`/messages?${params.toString()}`);
+              }}
               className="flex items-center gap-2 px-4 py-2 rounded-lg border border-silver bg-pearl hover:bg-powder/40 transition text-sm font-semibold"
             >
               <AiOutlineMessage size={16} />

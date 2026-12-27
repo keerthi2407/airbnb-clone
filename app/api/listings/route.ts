@@ -1,4 +1,5 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
+import { invalidateListingsCache } from "@/app/actions/getListings";
 import { safeParseJson } from "@/lib/parseRequestJson";
 import { getSupabase } from "@/lib/supabase";
 import { NextResponse } from "next/server";
@@ -82,5 +83,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  invalidateListingsCache();
   return NextResponse.json(listing);
 }

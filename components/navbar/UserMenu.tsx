@@ -77,7 +77,7 @@ function UserMenu({ currentUser }: Props) {
       }
     };
 
-    fetchUnread();
+    const initialTimer = window.setTimeout(fetchUnread, 2500);
     const onSeen = () => setUnreadCount(0);
     window.addEventListener("euphoria-messages-seen", onSeen);
     const interval = window.setInterval(() => {
@@ -87,6 +87,7 @@ function UserMenu({ currentUser }: Props) {
     }, 60000);
 
     return () => {
+      window.clearTimeout(initialTimer);
       window.removeEventListener("euphoria-messages-seen", onSeen);
       window.clearInterval(interval);
     };
