@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { flushFavoriteRequests } from "@/hook/useFavorite";
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import useRentModal from "@/hook/useRentModal";
@@ -106,6 +107,12 @@ function UserMenu({ currentUser }: Props) {
     rentModel.onOpen();
   }, [currentUser, loginModel, rentModel]);
 
+  const onFavorites = useCallback(async () => {
+    setIsOpen(false);
+    await flushFavoriteRequests();
+    window.location.assign("/favorites");
+  }, []);
+
   return (
     <div className="relative shrink-0">
       <button
@@ -156,9 +163,7 @@ function UserMenu({ currentUser }: Props) {
                 <Link href="/trips" onClick={() => setIsOpen(false)}>
                   <MenuItem onClick={() => {}} label={t("myTrips")} />
                 </Link>
-                <Link href="/favorites" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label={t("myFavorites")} />
-                </Link>
+                <MenuItem onClick={onFavorites} label={t("myFavorites")} />
                 <Link href="/reservations" onClick={() => setIsOpen(false)}>
                   <MenuItem onClick={() => {}} label={t("myReservations")} />
                 </Link>
