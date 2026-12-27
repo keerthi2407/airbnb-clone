@@ -4,16 +4,35 @@ import ClientOnly from "@/components/ClientOnly";
 import Footer from "@/components/Footer";
 import NavigationProgress from "@/components/NavigationProgress";
 import ToastContainerBar from "@/components/ToastContainerBar";
-import TravelChatbot from "@/components/TravelChatbot";
-import FindoraModal from "@/components/models/FindoraModal";
-import LoginModal from "@/components/models/LoginModal";
-import RegisterModal from "@/components/models/RegisterModal";
-import RentModal from "@/components/models/RentModal";
-import SearchModal from "@/components/models/SearchModal";
 import Navbar from "@/components/navbar/Navbar";
+import dynamicImport from "next/dynamic";
 import { Nunito } from "next/font/google";
 import "../styles/globals.css";
 import getCurrentUser from "./actions/getCurrentUser";
+
+const TravelChatbot = dynamicImport(() => import("@/components/TravelChatbot"), {
+  ssr: false,
+});
+const FindoraModal = dynamicImport(
+  () => import("@/components/models/FindoraModal"),
+  { ssr: false }
+);
+const LoginModal = dynamicImport(
+  () => import("@/components/models/LoginModal"),
+  { ssr: false }
+);
+const RegisterModal = dynamicImport(
+  () => import("@/components/models/RegisterModal"),
+  { ssr: false }
+);
+const RentModal = dynamicImport(
+  () => import("@/components/models/RentModal"),
+  { ssr: false }
+);
+const SearchModal = dynamicImport(
+  () => import("@/components/models/SearchModal"),
+  { ssr: false }
+);
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +66,8 @@ export default async function RootLayout({
             <img
               src="/euphoria-bg.jpg"
               alt=""
+              loading="lazy"
+              decoding="async"
               className="w-[90vw] max-w-4xl h-auto object-contain opacity-[0.12]"
             />
           </div>

@@ -151,7 +151,6 @@ const INDIA_PILGRIMAGE_STAYS: CompactStay[] = [
   ["Har Ki Pauri Courtyard Stay", "Haridwar, Uttarakhand", "Pilgrimage", 3400, 4.91, 2, 2, 4, "1515263487990-61b07816b324", "Clean family stay steps from Har Ki Pauri evening Ganga Aarti."],
   ["Kedarnath Valley Stone Lodge", "Guptkashi, Uttarakhand", "Pilgrimage", 4900, 4.93, 2, 1, 4, "1464822759023-fed622ff2c3b", "Warm Himalayan base lodge on the Kedarnath Dham yatra route."],
   ["Badrinath Alaknanda View Stay", "Badrinath, Uttarakhand", "Pilgrimage", 5200, 4.94, 2, 2, 4, "1531366936337-7c912a4589a7", "Heated mountain guest stay near Badrinath Temple and Tapt Kund."],
-  ["Gangotri Pine Sanctuary", "Harsil, Uttarakhand", "Pilgrimage", 4600, 4.92, 2, 1, 4, "1518780664697-55e3ad937233", "Tranquil Bhagirathi riverside lodge en route to Gangotri Dham."],
   ["Yamunotri Mountain Homestay", "Barkot, Uttarakhand", "Pilgrimage", 3900, 4.89, 2, 1, 4, "1449158743715-0a90ebb6d2d8", "Welcoming hill stay for families embarking on the Yamunotri pilgrimage."],
   ["Tirumala Hills Serenity Villa", "Tirupati, Andhra Pradesh", "Pilgrimage", 4500, 4.94, 3, 2, 6, "1512917774080-9991f1c4c750", "Spacious family home near Tirumala foothills with peaceful prayer corner."],
   ["Sai Darshan Courtyard in Shirdi", "Shirdi, Maharashtra", "Pilgrimage", 3200, 4.92, 2, 2, 4, "1522708323590-d24dbb6b0267", "Calm family-friendly stay 400m from Shri Sai Baba Samadhi Mandir."],

@@ -75,7 +75,7 @@ export default function LanguageSelector() {
         aria-label={t("language")}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
-        className="inline-flex items-center gap-1.5 rounded-full border border-silver bg-pearl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-neutral-800 hover:bg-powder/40 hover:shadow-sm transition cursor-pointer shrink-0"
+        className="inline-flex items-center gap-1.5 rounded-full border border-silver bg-pearl px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-neutral-800 hover:bg-powder/40 hover:shadow-euphoria transition-all duration-300 cursor-pointer shrink-0"
       >
         <FiGlobe className="w-4 h-4 text-neutral-700 shrink-0" />
         <span className="hidden md:inline">{currentOption.nativeName}</span>

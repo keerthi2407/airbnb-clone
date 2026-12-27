@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { flushFavoriteRequests } from "@/hook/useFavorite";
 import useLoginModel from "@/hook/useLoginModal";
 import useRegisterModal from "@/hook/useRegisterModal";
 import useRentModal from "@/hook/useRentModal";
@@ -77,7 +78,7 @@ function UserMenu({ currentUser }: Props) {
       }
     };
 
-    fetchUnread();
+    const initialTimer = window.setTimeout(fetchUnread, 2500);
     const onSeen = () => setUnreadCount(0);
     window.addEventListener("euphoria-messages-seen", onSeen);
     const interval = window.setInterval(() => {
@@ -87,6 +88,7 @@ function UserMenu({ currentUser }: Props) {
     }, 60000);
 
     return () => {
+      window.clearTimeout(initialTimer);
       window.removeEventListener("euphoria-messages-seen", onSeen);
       window.clearInterval(interval);
     };
@@ -105,13 +107,19 @@ function UserMenu({ currentUser }: Props) {
     rentModel.onOpen();
   }, [currentUser, loginModel, rentModel]);
 
+  const onFavorites = useCallback(async () => {
+    setIsOpen(false);
+    await flushFavoriteRequests();
+    window.location.assign("/favorites");
+  }, []);
+
   return (
     <div className="relative shrink-0">
       <button
         type="button"
         onClick={toggleOpen}
         aria-label={t("myProfile")}
-        className="relative flex flex-row items-center gap-2.5 rounded-full border border-silver bg-pearl pl-3 pr-2 py-1.5 shadow-sm hover:bg-powder/40 hover:shadow-md transition cursor-pointer text-neutral-800"
+        className="relative flex flex-row items-center gap-2.5 rounded-full border border-silver bg-pearl pl-3 pr-2 py-1.5 shadow-sm hover:bg-powder/40 hover:shadow-euphoria transition-all duration-300 cursor-pointer text-neutral-800"
       >
         {unreadCount > 0 && (
           <span
@@ -155,9 +163,7 @@ function UserMenu({ currentUser }: Props) {
                 <Link href="/trips" onClick={() => setIsOpen(false)}>
                   <MenuItem onClick={() => {}} label={t("myTrips")} />
                 </Link>
-                <Link href="/favorites" onClick={() => setIsOpen(false)}>
-                  <MenuItem onClick={() => {}} label={t("myFavorites")} />
-                </Link>
+                <MenuItem onClick={onFavorites} label={t("myFavorites")} />
                 <Link href="/reservations" onClick={() => setIsOpen(false)}>
                   <MenuItem onClick={() => {}} label={t("myReservations")} />
                 </Link>

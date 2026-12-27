@@ -92,7 +92,7 @@ function ListingCard({
       onClick={() => router.push(`/listings/${data.id}`)}
       className="col-span-1 cursor-pointer group"
     >
-      <div className="flex flex-col gap-1.5 w-full">
+      <div className="flex flex-col gap-1.5 w-full rounded-2xl p-1.5 -m-1.5 transition-shadow duration-200 group-hover:shadow-euphoria-lg group-hover:bg-pearl/70">
         <div className="aspect-square w-full relative overflow-hidden rounded-2xl bg-powder/30 border border-silver/60">
           <Image
             fill
@@ -133,7 +133,7 @@ function ListingCard({
             </>
           )}
           {isGuestFavourite && (
-            <div className="absolute top-3 left-3 bg-pearl/95 backdrop-blur-sm border border-silver/70 text-neutral-900 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            <div className="absolute top-3 left-3 bg-pearl/95 border border-silver/70 text-neutral-900 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
               {t("guestFavourite")}
             </div>
           )}

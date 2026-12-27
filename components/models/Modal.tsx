@@ -46,6 +46,17 @@ function Modal({
     }, 300);
   }, [disabled, onClose]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, handleClose]);
+
   const handleSubmit = useCallback(() => {
     if (disabled) {
       return;
@@ -68,25 +79,33 @@ function Modal({
 
   return (
     <>
-      <div className="justify-center items-center flex overflow-x-hidden overflow-y-auto fixed inset-0 z-50 outline-none focus:outline-none bg-neutral-900/45 backdrop-blur-sm">
-        <div className="relative w-full md:w-4/6 lg:w-3/6 xl:w-2/5 my-6 mx-auto h-full lg:h-auto md:h-auto">
+      <div
+        onClick={handleClose}
+        className="justify-center items-center flex overflow-hidden fixed inset-0 z-50 p-4 outline-none focus:outline-none bg-neutral-900/45 backdrop-blur-sm"
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="relative w-full md:w-4/6 lg:w-3/6 xl:w-2/5 max-h-[90vh] mx-auto flex flex-col"
+        >
           <div
-            className={`translate duration-300 h-full ${
+            className={`translate duration-300 flex flex-col max-h-[90vh] ${
               showModal ? "translate-y-0" : "translate-y-full"
             } ${showModal ? "opacity-100" : "opacity-0"}`}
           >
-            <div className="translate h-full lg:h-auto md:h-auto border border-silver rounded-lg shadow-lg relative flex flex-col w-full bg-pearl outline-none focus:outline-none">
-              <div className="flex items-center p-6 rounded-t justify-center relative border-b border-silver">
+            <div className="translate max-h-[90vh] border border-silver rounded-2xl shadow-xl relative flex flex-col w-full bg-pearl outline-none focus:outline-none overflow-hidden">
+              <div className="shrink-0 flex items-center px-6 py-4 justify-center relative border-b border-silver bg-pearl">
+                <div className="text-lg font-semibold pr-8">{title}</div>
                 <button
-                  className="p-1 border-0 hover:opacity-70 transition absolute left-9"
+                  type="button"
+                  aria-label="Close"
+                  className="p-2 rounded-full border-0 text-neutral-700 hover:bg-powder/50 hover:text-neutral-900 transition absolute right-4 cursor-pointer"
                   onClick={handleClose}
                 >
-                  <IoMdClose size={18} />
+                  <IoMdClose size={20} />
                 </button>
-                <div className="text-lg font-semibold">{title}</div>
               </div>
-              <div className="relative p-6 flex-auto">{body}</div>
-              <div className="flex flex-col gap-2 p-6">
+              <div className="relative p-6 flex-auto overflow-y-auto">{body}</div>
+              <div className="shrink-0 flex flex-col gap-2 p-5 border-t border-silver/70 bg-pearl">
                 <div className="flex flex-row items-center gap-4 w-full">
                   {secondaryAction && secondaryActionLabel && (
                     <Button

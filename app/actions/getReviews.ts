@@ -1,6 +1,7 @@
 import { getDemoReviews } from "@/lib/demoListings";
 import { getSupabase } from "@/lib/supabase";
 import { SafeReview } from "@/types";
+import { cookies } from "next/headers";
 
 interface IParams {
   listingId?: string;
@@ -16,7 +17,21 @@ export default async function getReviews(
     }
 
     if (listingId.startsWith("demo-")) {
-      return getDemoReviews(listingId);
+      let cookieReviews: SafeReview[] = [];
+      try {
+        const raw = cookies().get("euphoria_demo_reviews")?.value;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            cookieReviews = parsed.filter(
+              (r: any) => r && r.listingId === listingId
+            );
+          }
+        }
+      } catch {
+        cookieReviews = [];
+      }
+      return [...cookieReviews, ...getDemoReviews(listingId)];
     }
 
     const supabase = getSupabase();

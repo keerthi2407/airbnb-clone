@@ -115,8 +115,7 @@ function ListingClient({
           toast.success(t("bookingConfirmed"));
           setIsCheckoutOpen(false);
           setDateRange(initialDateRange);
-          router.push("/trips");
-          router.refresh();
+          window.location.assign("/trips");
         })
         .catch((error: any) => {
           toast.error(
@@ -173,6 +172,8 @@ function ListingClient({
           />
           <div className="grid grid-cols-1 md:grid-cols-7 md:gap-10 mt-6">
             <ListingInfo
+              listingId={listing.id}
+              listingTitle={listing.title}
               user={listing.user}
               category={category}
               description={listing.description}

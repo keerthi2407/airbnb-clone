@@ -6,6 +6,9 @@ import getCurrentUser from "../actions/getCurrentUser";
 import getReservation from "../actions/getReservations";
 import TripsClient from "./TripsClient";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 type Props = {};
 
 const TripsPage = async (props: Props) => {

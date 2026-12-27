@@ -4,6 +4,9 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  swcMinify: true,
+  poweredByHeader: false,
+  compress: true,
   experimental: {
     appDir: true,
   },

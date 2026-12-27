@@ -1,7 +1,57 @@
 import getCurrentUser from "@/app/actions/getCurrentUser";
+import { getDemoListingById } from "@/lib/demoListings";
 import { safeParseJson } from "@/lib/parseRequestJson";
 import { getSupabase } from "@/lib/supabase";
 import { NextResponse } from "next/server";
+
+async function attachListings(
+  supabase: ReturnType<typeof getSupabase>,
+  messages: any[]
+) {
+  const uniqueIds = Array.from(
+    new Set(
+      messages
+        .map((m) => m.listingId)
+        .filter((id): id is string => typeof id === "string" && id.length > 0)
+    )
+  );
+
+  const listingMap = new Map<string, any>();
+
+  const dbIds = uniqueIds.filter((id) => !id.startsWith("demo-"));
+  const demoIds = uniqueIds.filter((id) => id.startsWith("demo-"));
+
+  for (const id of demoIds) {
+    const demo = getDemoListingById(id);
+    if (demo) {
+      listingMap.set(id, {
+        id: demo.id,
+        title: demo.title,
+        imageSrc: demo.imageSrc,
+        price: demo.price,
+        city: demo.city ?? null,
+        locationValue: demo.locationValue,
+        userId: demo.userId,
+      });
+    }
+  }
+
+  if (dbIds.length > 0) {
+    const { data: listings } = await supabase
+      .from("listings")
+      .select('id, title, "imageSrc", price, city, "locationValue", "userId"')
+      .in("id", dbIds);
+
+    for (const row of listings || []) {
+      listingMap.set(row.id, row);
+    }
+  }
+
+  return messages.map((m) => ({
+    ...m,
+    listing: m.listingId ? listingMap.get(m.listingId) ?? null : null,
+  }));
+}
 
 export async function GET() {
   const currentUser = await getCurrentUser();
@@ -14,7 +64,7 @@ export async function GET() {
     const { data, error } = await supabase
       .from("messages")
       .select(
-        "*, sender:users!messages_senderId_fkey(id, name, image), receiver:users!messages_receiverId_fkey(id, name, image)"
+        "*, sender:users!messages_senderId_fkey(id, name, email, image), receiver:users!messages_receiverId_fkey(id, name, email, image)"
       )
       .or(`senderId.eq.${currentUser.id},receiverId.eq.${currentUser.id}`)
       .order("createdAt", { ascending: true });
@@ -23,7 +73,8 @@ export async function GET() {
       return NextResponse.json([]);
     }
 
-    return NextResponse.json(data || []);
+    const enriched = await attachListings(supabase, data || []);
+    return NextResponse.json(enriched);
   } catch {
     return NextResponse.json([]);
   }
@@ -58,12 +109,15 @@ export async function POST(request: Request) {
       listingId: listingId || null,
       content: content.trim(),
     })
-    .select("*")
+    .select(
+      "*, sender:users!messages_senderId_fkey(id, name, email, image), receiver:users!messages_receiverId_fkey(id, name, email, image)"
+    )
     .single();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json(data);
+  const [enriched] = await attachListings(supabase, [data]);
+  return NextResponse.json(enriched);
 }

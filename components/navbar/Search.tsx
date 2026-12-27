@@ -56,7 +56,7 @@ function Search({}: Props) {
   return (
     <div
       onClick={searchModel.onOpen}
-      className="border border-silver w-full md:w-auto py-1.5 rounded-full shadow-sm hover:shadow-md transition cursor-pointer bg-powder/40 hover:bg-powder/60 shrink-0"
+      className="border border-silver w-full md:w-auto py-1.5 rounded-full shadow-sm hover:shadow-euphoria transition-all duration-300 cursor-pointer bg-powder/40 hover:bg-powder/60 shrink-0"
     >
       <div className="flex flex-row items-center justify-between">
         <div className="px-5 flex flex-col">

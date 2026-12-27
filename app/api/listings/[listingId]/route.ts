@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/app/actions/getCurrentUser";
+import { invalidateListingsCache } from "@/app/actions/getListings";
 import { safeParseJson } from "@/lib/parseRequestJson";
 import { getSupabase } from "@/lib/supabase";
 
@@ -44,6 +45,7 @@ export async function DELETE(
     );
   }
 
+  invalidateListingsCache();
   return NextResponse.json(deleted[0]);
 }
 
@@ -102,5 +104,6 @@ export async function PATCH(
     return NextResponse.json({ error: "Listing not found" }, { status: 404 });
   }
 
+  invalidateListingsCache();
   return NextResponse.json(listing);
 }

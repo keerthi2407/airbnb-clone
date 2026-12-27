@@ -13,6 +13,22 @@ export interface IListingsParams {
   listingType?: string;
 }
 
+const CACHE_TTL_MS = 60 * 1000;
+const globalForCache = globalThis as unknown as {
+  __euphoriaListingsCache?: Map<string, { data: any[]; expiresAt: number }>;
+};
+
+function getCache() {
+  if (!globalForCache.__euphoriaListingsCache) {
+    globalForCache.__euphoriaListingsCache = new Map();
+  }
+  return globalForCache.__euphoriaListingsCache;
+}
+
+export function invalidateListingsCache() {
+  globalForCache.__euphoriaListingsCache?.clear();
+}
+
 export default async function getListings(params: IListingsParams) {
   try {
     const {
@@ -27,11 +43,31 @@ export default async function getListings(params: IListingsParams) {
       listingType,
     } = params;
 
+    // Cache non-user, non-date listing queries briefly to eliminate repeated DB latency
+    const canCache = !userId && !startDate && !endDate;
+    const cacheKey = canCache
+      ? JSON.stringify({
+          roomCount,
+          guestCount,
+          bathroomCount,
+          locationValue,
+          category,
+          listingType,
+        })
+      : "";
+
+    if (canCache) {
+      const cached = getCache().get(cacheKey);
+      if (cached && cached.expiresAt > Date.now()) {
+        return cached.data;
+      }
+    }
+
     const supabase = getSupabase();
     let query = supabase
       .from("listings")
       .select(
-        'id, title, description, "imageSrc", "listingType", "createdAt", category, "propertyType", "roomCount", "bathroomCount", "guestCount", "locationValue", city, amenities, rating, price, "userId"'
+        'id, title, "imageSrc", "listingType", "createdAt", category, "roomCount", "bathroomCount", "guestCount", "locationValue", rating, price, "userId"'
       )
       .order("createdAt", { ascending: false });
 
@@ -100,7 +136,14 @@ export default async function getListings(params: IListingsParams) {
     }));
 
     if (!userId) {
-      return [...safeListings, ...filterDemoListings(params)];
+      const combined = [...safeListings, ...filterDemoListings(params)];
+      if (canCache) {
+        getCache().set(cacheKey, {
+          data: combined,
+          expiresAt: Date.now() + CACHE_TTL_MS,
+        });
+      }
+      return combined;
     }
 
     return safeListings;

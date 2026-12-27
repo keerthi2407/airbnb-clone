@@ -5,7 +5,7 @@ import { SafeReview, SafeUser } from "@/types";
 import axios from "axios";
 import { useFormatter, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AiFillStar, AiOutlineStar } from "react-icons/ai";
 import { toast } from "react-toastify";
 import Avatar from "../Avatar";
@@ -22,20 +22,29 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
   const format = useFormatter();
   const router = useRouter();
   const loginModal = useLoginModel();
-  const [rating, setRating] = useState(5);
+  const [reviewList, setReviewList] = useState<SafeReview[]>(reviews);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const averageRating = useMemo(() => {
-    if (reviews.length === 0) return null;
-    const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
-    return (sum / reviews.length).toFixed(1);
+  useEffect(() => {
+    setReviewList(reviews);
   }, [reviews]);
+
+  const averageRating = useMemo(() => {
+    if (reviewList.length === 0) return null;
+    const sum = reviewList.reduce((acc, r) => acc + r.rating, 0);
+    return (sum / reviewList.length).toFixed(1);
+  }, [reviewList]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) {
       return loginModal.onOpen();
+    }
+    if (rating < 1) {
+      toast.error("Please select a star rating (1-5)");
+      return;
     }
     if (!comment.trim()) {
       toast.error(t("writeCommentError"));
@@ -44,13 +53,28 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
 
     setIsSubmitting(true);
     try {
-      await axios.post("/api/reviews", {
+      const res = await axios.post("/api/reviews", {
         listingId,
         rating,
         comment: comment.trim(),
       });
+      const created = res.data;
+      const newReview: SafeReview = {
+        id: created?.id || `local-${Date.now()}`,
+        userId: currentUser.id,
+        listingId,
+        rating,
+        comment: comment.trim(),
+        createdAt: created?.createdAt || new Date().toISOString(),
+        user: {
+          id: currentUser.id,
+          name: currentUser.name || "Guest",
+          image: currentUser.image || null,
+        },
+      };
+      setReviewList((prev) => [newReview, ...prev]);
       setComment("");
-      setRating(5);
+      setRating(0);
       toast.success(t("reviewSubmitted"));
       router.refresh();
     } catch (error: any) {
@@ -63,6 +87,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
   const handleDelete = async (reviewId: string) => {
     try {
       await axios.delete(`/api/reviews?reviewId=${reviewId}`);
+      setReviewList((prev) => prev.filter((r) => r.id !== reviewId));
       toast.info(t("reviewDeleted"));
       router.refresh();
     } catch {
@@ -76,7 +101,7 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
         <AiFillStar className="text-[#7B92C9]" size={24} />
         {averageRating ? (
           <span>
-            {t("reviewSummary", { avg: averageRating, count: reviews.length })}
+            {t("reviewSummary", { avg: averageRating, count: reviewList.length })}
           </span>
         ) : (
           <span>{t("noReviewsYet")}</span>
@@ -129,9 +154,9 @@ function ListingReviews({ listingId, reviews, currentUser }: Props) {
         </div>
       </form>
 
-      {reviews.length > 0 && (
+      {reviewList.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {reviews.map((review) => (
+          {reviewList.map((review) => (
             <div
               key={review.id}
               className="border border-silver rounded-xl p-4 flex flex-col gap-3 bg-pearl"

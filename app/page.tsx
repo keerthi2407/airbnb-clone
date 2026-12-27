@@ -25,9 +25,32 @@ export default async function Home({ searchParams }: HomeProps) {
     );
   }
 
+  // Strip heavy unused fields (descriptions, multi-image galleries, amenities)
+  // before serializing props to the client component so the homepage HTML is much smaller & faster.
+  const slimListings = listings.map((item: any) => ({
+    id: item.id,
+    title: item.title,
+    description: "",
+    imageSrc:
+      typeof item.imageSrc === "string" && item.imageSrc.startsWith("data:")
+        ? `/api/listings/${item.id}/image`
+        : item.imageSrc,
+    createdAt: item.createdAt,
+    category: item.category,
+    roomCount: item.roomCount,
+    bathroomCount: item.bathroomCount,
+    guestCount: item.guestCount,
+    locationValue: item.locationValue,
+    userId: item.userId,
+    price: item.price,
+    rating: item.rating ?? null,
+    isGuestFavourite: Boolean(item.isGuestFavourite),
+    section: item.section,
+  }));
+
   return (
     <ClientOnly>
-      <HomeClient listings={listings} currentUser={currentUser} />
+      <HomeClient listings={slimListings} currentUser={currentUser} />
     </ClientOnly>
   );
 }
