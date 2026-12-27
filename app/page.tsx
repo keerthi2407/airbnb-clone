@@ -31,7 +31,10 @@ export default async function Home({ searchParams }: HomeProps) {
     id: item.id,
     title: item.title,
     description: "",
-    imageSrc: item.imageSrc,
+    imageSrc:
+      typeof item.imageSrc === "string" && item.imageSrc.startsWith("data:")
+        ? `/api/listings/${item.id}/image`
+        : item.imageSrc,
     createdAt: item.createdAt,
     category: item.category,
     roomCount: item.roomCount,

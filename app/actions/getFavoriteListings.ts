@@ -39,6 +39,11 @@ export default async function getFavoriteListings() {
       if (!error && favorites) {
         safeDbFavorites = favorites.map((favorite) => ({
           ...favorite,
+          imageSrc:
+            typeof favorite.imageSrc === "string" &&
+            favorite.imageSrc.startsWith("data:")
+              ? `/api/listings/${favorite.id}/image`
+              : favorite.imageSrc,
           createdAt: new Date(favorite.createdAt).toISOString(),
         }));
       }
